@@ -487,11 +487,13 @@ def render_dashboard(uploads_dir: Path, output_path: Path) -> None:
     # Per-hour BS/CW revenue = BS qty × $12.50 + CW qty × $14.50.
     BS_PRICE_NEED = 12.50
     CW_PRICE_NEED = 14.50
+    BB_PRICE_NEED = 13.50
     other_sales_proj: Dict[Tuple[int, int], float] = {}
     for (dow_k, h_k), total in sales_proj.items():
         bs_q = item_hourly.get((dow_k, h_k, "Breakfast Sandwich"), 0.0)
         cw_q = item_hourly.get((dow_k, h_k, "Chicken Caesar Wrap"), 0.0)
-        bscw = bs_q * BS_PRICE_NEED + cw_q * CW_PRICE_NEED
+        bb_q = item_hourly.get((dow_k, h_k, "Galbi Breakfast Burrito"), 0.0)
+        bscw = bs_q * BS_PRICE_NEED + cw_q * CW_PRICE_NEED + bb_q * BB_PRICE_NEED
         other_sales_proj[(dow_k, h_k)] = max(0, total - min(bscw, total))
 
     day_names = ["Monday", "Tuesday", "Wednesday", "Thursday",
@@ -1432,12 +1434,14 @@ def _day_block(d, max_orders, max_sales, max_per_item, include_donut=False) -> s
     # above. Share max across both rows so they're directly comparable.
     BS_PRICE = 12.50
     CW_PRICE = 14.50
+    BB_PRICE = 13.50
     bscw_sales_hourly: List[float] = []
     other_sales_hourly: List[float] = []
     for hd in d["hours_data"]:
         bs_qty = hd["items"].get("Breakfast Sandwich", 0.0)
         cw_qty = hd["items"].get("Chicken Caesar Wrap", 0.0)
-        bscw = bs_qty * BS_PRICE + cw_qty * CW_PRICE
+        bb_qty = hd["items"].get("Galbi Breakfast Burrito", 0.0)
+        bscw = bs_qty * BS_PRICE + cw_qty * CW_PRICE + bb_qty * BB_PRICE
         bscw = min(bscw, hd["sales"])
         other = max(0, hd["sales"] - bscw)
         bscw_sales_hourly.append(bscw)
@@ -1502,12 +1506,13 @@ def _day_block(d, max_orders, max_sales, max_per_item, include_donut=False) -> s
       </div>
       {heat_row("Orders", "/hr", orders_cells)}
       {heat_row("Sales", "/hr", sales_cells)}
-      {heat_row("BS+CW sales", "/hr", bscw_sales_cells, total_line=f'<span class="total-proj">${bscw_sales_day:.0f}</span><span class="total-avg">/ day</span>')}
+      {heat_row("BS+CW+BB sales", "/hr", bscw_sales_cells, total_line=f'<span class="total-proj">${bscw_sales_day:.0f}</span><span class="total-avg">/ day</span>')}
       {heat_row("Other sales", "/hr", other_sales_cells, total_line=f'<span class="total-proj">${other_sales_day:.0f}</span><span class="total-avg">/ day</span>')}
       {heat_row("FOH need", "people", need_cells, compare=True)}
       {heat_row("FOH sched", "people", sched_cells, compare=True)}
       {heat_row(ITEM_LABELS["Breakfast Sandwich"], "/hr", item_cells["Breakfast Sandwich"], total_line=f'<span class="total-proj">{item_totals["Breakfast Sandwich"]:.0f}</span><span class="total-avg">/ day</span>')}
       {heat_row(ITEM_LABELS["Chicken Caesar Wrap"], "/hr", item_cells["Chicken Caesar Wrap"], total_line=f'<span class="total-proj">{item_totals["Chicken Caesar Wrap"]:.0f}</span><span class="total-avg">/ day</span>')}
+      {heat_row(ITEM_LABELS["Galbi Breakfast Burrito"], "/hr", item_cells["Galbi Breakfast Burrito"], total_line=f'<span class="total-proj">{item_totals["Galbi Breakfast Burrito"]:.0f}</span><span class="total-avg">/ day</span>')}
     </div>
   </div>
 </section>
