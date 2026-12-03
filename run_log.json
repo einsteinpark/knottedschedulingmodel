@@ -1,9 +1,8 @@
 {
-  "ran_at": "2026-12-02T12:04:33",
+  "ran_at": "2026-12-03T16:11:08",
   "toast": {
-    "orders": 6782,
+    "orders": 6772,
     "days": [
-      "2026-10-27",
       "2026-10-28",
       "2026-10-29",
       "2026-10-30",
@@ -38,21 +37,22 @@
       "2026-11-28",
       "2026-11-29",
       "2026-11-30",
-      "2026-12-01"
+      "2026-12-01",
+      "2026-12-02"
     ],
-    "net_total": 121303.44
+    "net_total": 121533.26
   },
   "toast_labor": {
-    "days": 2,
-    "foh_cost": 799.49,
-    "boh_cost": 676.7,
-    "total_hours": 88.4
+    "days": 3,
+    "foh_cost": 1159.33,
+    "boh_cost": 1105.58,
+    "total_hours": 134.0
   },
   "derived_wages": {
-    "foh_wage": 19.18,
-    "foh_hours": 1710.0,
-    "boh_wage": 21.39,
-    "boh_hours": 1359.3
+    "foh_wage": 19.17,
+    "foh_hours": 1699.2,
+    "boh_wage": 21.37,
+    "boh_hours": 1364.2
   },
   "sevenshifts": {
     "days": 7,
