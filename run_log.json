@@ -1,5 +1,5 @@
 {
-  "ran_at": "2026-12-04T19:23:10",
+  "ran_at": "2026-12-04T19:41:58",
   "toast": {
     "orders": 6798,
     "days": [
@@ -43,10 +43,10 @@
     "net_total": 121953.09
   },
   "toast_labor": {
-    "days": 10,
-    "foh_cost": 5099.34,
-    "boh_cost": 4836.69,
-    "total_hours": 521.5
+    "days": 32,
+    "foh_cost": 17811.33,
+    "boh_cost": 16216.9,
+    "total_hours": 1715.2
   },
   "derived_wages": {
     "foh_wage": 19.17,
