@@ -866,6 +866,12 @@ table.trends-table tr.tr-closure td { background: rgba(191,58,43,0.06); }
 .trends .tr-sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
 .trends .tr-sw-line { display: inline-block; width: 2px; height: 14px; background: var(--ink); }
 .trends .tr-legend .tr-axis { margin-left: auto; }
+.trends .tr-goal { display: block; margin-top: 2px; font-size: 11px; font-weight: 600;
+  white-space: nowrap; }
+.trends .tr-goal.over { color: #AF3528; }
+.trends .tr-goal.under { color: #2D6238; }
+.trends .tr-track { position: relative; }
+.trends .tr-track .tr-target { top: -4px; bottom: -4px; }
 .trends .tr-verdict { font-weight: 600; white-space: nowrap; }
 .trends .tr-verdict.over { color: #AF3528; }
 .trends .tr-verdict.under, .trends .tr-verdict.ok { color: #2D6238; }
@@ -967,26 +973,30 @@ svg.tr-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow
     <div class="k">Projected Weekly Sales</div>
     <div class="v">$25,175</div>
     <div class="meta">based on the most recent 4 weeks of Toast POS data, recency-weighted (Nov 6 – Dec 3, 2026)</div>
+    <div class="meta">Target $27,618 · 91% of target</div>
   </div>
   <div class="col">
     <div class="k">FOH Hourly</div>
     <div class="v">$4,179 <span class="v-pct">16.6%</span></div>
+    <div class="meta">Goal 13.5% · 3.1 pts over</div>
     <div class="meta">218.0 paid hrs · 35 shifts</div>
   </div>
   <div class="col">
     <div class="k">BOH Hourly <span class="v-pct">incl. donut</span></div>
     <div class="v">$3,848 <span class="v-pct">15.3%</span></div>
+    <div class="meta">Goal 12.5% · 2.8 pts over</div>
     <div class="meta">180.0 paid hrs · 24 shifts</div>
   </div>
   <div class="col">
     <div class="k">Manager Salaries</div>
     <div class="v">$1,519 <span class="v-pct">6.0%</span></div>
+    <div class="meta">Goal 5.5% · 0.5 pts over</div>
     <div class="meta">50% of $158K/yr</div>
   </div>
   <div class="col">
     <div class="k">Total Labor</div>
     <div class="v"><span class="pct over">37.9%</span> <span class="v-sub">$9,547</span></div>
-    <div class="meta">over by 12.9pp of 25%</div>
+    <div class="meta">over by 5.9pp of 32%</div>
   </div>
 </section>
 <div class="alloc-note">
@@ -1227,7 +1237,7 @@ svg.tr-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow
       <div class="stat"><span class="lbl">FOH $</span><span class="val">$824</span></div>
       <div class="stat"><span class="lbl">BOH $</span><span class="val">$599</span></div>
       <div class="stat"><span class="lbl">Mgr $</span><span class="val">$217</span></div>
-      <div class="stat pct over"><span class="lbl">Labor %</span><span class="val">32.0%</span></div>
+      <div class="stat pct ok"><span class="lbl">Labor %</span><span class="val">32.0%</span></div>
     </div>
   </div>
   <div class="day-body">
@@ -1274,7 +1284,7 @@ svg.tr-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow
       <div class="stat"><span class="lbl">FOH $</span><span class="val">$719</span></div>
       <div class="stat"><span class="lbl">BOH $</span><span class="val">$599</span></div>
       <div class="stat"><span class="lbl">Mgr $</span><span class="val">$217</span></div>
-      <div class="stat pct over"><span class="lbl">Labor %</span><span class="val">33.6%</span></div>
+      <div class="stat pct ok"><span class="lbl">Labor %</span><span class="val">33.6%</span></div>
     </div>
   </div>
   <div class="day-body">
@@ -1399,7 +1409,7 @@ svg.tr-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow
       <div class="bl-k">Total labor % — up-to-date</div>
       <div class="bl-v">27.9%</div>
       <div class="bl-meta">Projected 30.9% ·
-        <span class="delta-up">-3.1 pp</span> · target 25%</div>
+        <span class="delta-up">-3.1 pp</span> · hourly goal 26% (FOH + BOH)</div>
     </div>
   </div>
   <div class="acc-note">Rolling week = actual labor on closed days + projected labor on the
@@ -1447,12 +1457,12 @@ svg.tr-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow
     <div class="goal-arrow">↓</div>
     <div>
       <div class="goal-label">Over goal — trim needed</div>
-      <div class="goal-detail">Projected 37.6% &middot; Target 25% &middot; Delta 12.6 pp</div>
+      <div class="goal-detail">Projected 37.6% &middot; Target 32% &middot; Delta 5.6 pp</div>
     </div>
   </div>
   <div class="goal-right">
-    <div class="goal-amount">$2,863<span class="goal-unit">/wk</span></div>
-    <div class="goal-annual">≈ 143 labor hours/wk (at $20/hr assumed blended)</div>
+    <div class="goal-amount">$1,274<span class="goal-unit">/wk</span></div>
+    <div class="goal-annual">≈ 64 labor hours/wk (at $20/hr assumed blended)</div>
   </div>
 </section>
 
@@ -1461,26 +1471,30 @@ svg.tr-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow
     <div class="k">Projected Weekly Sales</div>
     <div class="v">$22,690</div>
     <div class="meta">Mon Nov 23 – Sun Nov 29, 2026</div>
+    <div class="meta">Target $27,618 · 82% of target</div>
   </div>
   <div class="col">
     <div class="k">FOH Hourly</div>
     <div class="v">$3,681 <span class="v-pct">16.2%</span></div>
+    <div class="meta">Goal 13.5% · 2.7 pts over</div>
     <div class="meta">192.0 paid hrs · 31 shifts</div>
   </div>
   <div class="col">
     <div class="k">BOH Hourly</div>
     <div class="v">$3,335 <span class="v-pct">14.7%</span></div>
+    <div class="meta">Goal 12.5% · 2.2 pts over</div>
     <div class="meta">156.0 paid hrs · 21 shifts</div>
   </div>
   <div class="col">
     <div class="k">Manager Salaries</div>
     <div class="v">$1,519 <span class="v-pct">6.7%</span></div>
+    <div class="meta">Goal 5.5% · 1.2 pts over</div>
     <div class="meta">50% of $158K/yr · 50% to WCC</div>
   </div>
   <div class="col">
     <div class="k">Total Labor</div>
     <div class="v"><span class="pct over">37.6%</span> <span class="v-sub">$8,535</span></div>
-    <div class="meta">over by 12.6pp of 25%</div>
+    <div class="meta">over by 5.6pp of 32%</div>
   </div>
 </section>
 
@@ -1706,7 +1720,7 @@ svg.tr-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow
       <div class="stat"><span class="lbl">vs Baseline</span><span class="val delta-up">+0<span class="pct-small">(+0.0%)</span></span></div>
       <div class="stat"><span class="lbl">FOH $</span><span class="val">$824</span></div>
       <div class="stat"><span class="lbl">BOH $</span><span class="val">$599</span></div>
-      <div class="stat pct over"><span class="lbl">Labor %</span><span class="val">27.7%</span></div>
+      <div class="stat pct ok"><span class="lbl">Labor %</span><span class="val">27.7%</span></div>
     </div>
   </div>
   <div class="shifts">
@@ -1798,26 +1812,28 @@ svg.tr-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow
     <div class="k">4-Week Revenue</div>
     <div class="v">$96,948</div>
     <div class="meta">$24,237 avg per week</div>
+    <div class="meta">Target $27,618 · 88% of target</div>
   </div>
   <div class="col">
     <div class="k">FOH Hourly</div>
     <div class="v">$15,515 <span class="v-pct">16.0%</span></div>
-    <div class="meta">Toast clock-in · baristas &amp; cashiers</div>
+    <div class="meta">Goal 13.5% · 2.5 pts over</div>
   </div>
   <div class="col">
     <div class="k">BOH Hourly</div>
     <div class="v">$14,057 <span class="v-pct">14.5%</span></div>
-    <div class="meta">Toast clock-in · production cooks</div>
+    <div class="meta">Goal 12.5% · 2.0 pts over</div>
   </div>
   <div class="col">
     <div class="k">Manager Salaries</div>
     <div class="v">$6,077 <span class="v-pct">6.3%</span></div>
+    <div class="meta">Goal 5.5% · 0.8 pts over</div>
     <div class="meta">50% allocated to AD · 50% to WCC</div>
   </div>
   <div class="col">
     <div class="k">Total Labor</div>
     <div class="v"><span class="pct over">36.8%</span> <span class="v-sub">$35,649</span></div>
-    <div class="meta">over by 11.8pp of 25%</div>
+    <div class="meta">over by 4.8pp of 32%</div>
   </div>
 </section>
 
@@ -1828,7 +1844,7 @@ svg.tr-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow
     
     <div class="tr-plotwrap">
       <div class="tr-plot" role="img" aria-label="Weekly revenue. Revenue: Nov 2 – 8 $23,006, Nov 9 – 15 $26,802, Nov 16 – 22 $23,186, Nov 23 – 29 $23,954">
-        <div class="tr-gl" style="bottom:0.00%"><span class="tr-yt">$22K</span></div><div class="tr-gl" style="bottom:33.33%"><span class="tr-yt">$24K</span></div><div class="tr-gl" style="bottom:66.67%"><span class="tr-yt">$26K</span></div><div class="tr-gl" style="bottom:100.00%"><span class="tr-yt">$28K</span></div>
+        <div class="tr-gl" style="bottom:0.00%"><span class="tr-yt">$22K</span></div><div class="tr-gl" style="bottom:33.33%"><span class="tr-yt">$24K</span></div><div class="tr-gl" style="bottom:66.67%"><span class="tr-yt">$26K</span></div><div class="tr-gl" style="bottom:100.00%"><span class="tr-yt">$28K</span></div><div class="tr-ref" style="bottom:93.63%"><span>$27,618 target</span></div>
         <svg class="tr-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="12.50,83.23 37.50,19.97 62.50,80.23 87.50,67.44" fill="none" stroke="#2F4B3C" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
         <i class="tr-dot" style="left:12.50%;bottom:16.77%;background:#2F4B3C"></i><i class="tr-dot" style="left:37.50%;bottom:80.03%;background:#2F4B3C"></i><i class="tr-dot" style="left:62.50%;bottom:19.77%;background:#2F4B3C"></i><i class="tr-dot tr-dot-hollow" style="left:87.50%;bottom:32.56%;border-color:#2F4B3C"></i><span class="tr-end" style="left:87.50%;bottom:71.6px"><i class="tr-key" style="background:#2F4B3C"></i><b>$23,954</b></span><span class="tr-peak" style="left:37.50%;bottom:80.03%"><b>$26,802</b></span><div class="tr-hit tr-hit-first" tabindex="0" style="left:0.00%;width:25.00%"><div class="tr-cross"></div><div class="tr-tip"><div class="tr-tiphead">Nov 2 – 8</div><div class="tr-tiprow"><i class="tr-key" style="background:#2F4B3C"></i><b>$23,006</b><span>Revenue</span></div></div></div><div class="tr-hit" tabindex="0" style="left:25.00%;width:25.00%"><div class="tr-cross"></div><div class="tr-tip"><div class="tr-tiphead">Nov 9 – 15</div><div class="tr-tiprow"><i class="tr-key" style="background:#2F4B3C"></i><b>$26,802</b><span>Revenue</span></div></div></div><div class="tr-hit" tabindex="0" style="left:50.00%;width:25.00%"><div class="tr-cross"></div><div class="tr-tip"><div class="tr-tiphead">Nov 16 – 22</div><div class="tr-tiprow"><i class="tr-key" style="background:#2F4B3C"></i><b>$23,186</b><span>Revenue</span></div></div></div><div class="tr-hit tr-hit-last" tabindex="0" style="left:75.00%;width:25.00%"><div class="tr-cross"></div><div class="tr-tip"><div class="tr-tiphead">Nov 23 – 29</div><div class="tr-tiprow"><i class="tr-key" style="background:#2F4B3C"></i><b>$23,954</b><span>Revenue</span></div><div class="tr-tipflag">1 day closed</div></div></div>
       </div>
@@ -1837,11 +1853,11 @@ svg.tr-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow
   </div>
   <div class="tr-chartcard">
     <div class="tr-charttitle">Labor % of revenue</div>
-    <div class="tr-chartsub">FOH and BOH hourly, and total including manager salaries</div>
+    <div class="tr-chartsub">Total includes manager salaries · goals: FOH 13.5%, BOH 12.5%, manager 5.5%</div>
     <div class="tr-legend"><span><i class="tr-key" style="background:#16221B"></i>Total</span><span><i class="tr-key" style="background:#6f9148"></i>FOH</span><span><i class="tr-key" style="background:#3e4c58"></i>BOH</span></div>
     <div class="tr-plotwrap">
       <div class="tr-plot" role="img" aria-label="Labor % of revenue. Total: Nov 2 – 8 40.2%, Nov 9 – 15 33.8%, Nov 16 – 22 39.4%, Nov 23 – 29 34.2%; FOH: Nov 2 – 8 17.2%, Nov 9 – 15 15.3%, Nov 16 – 22 17.2%, Nov 23 – 29 14.4%; BOH: Nov 2 – 8 16.3%, Nov 9 – 15 12.8%, Nov 16 – 22 15.7%, Nov 23 – 29 13.4%">
-        <div class="tr-gl" style="bottom:0.00%"><span class="tr-yt">0%</span></div><div class="tr-gl" style="bottom:22.22%"><span class="tr-yt">10%</span></div><div class="tr-gl" style="bottom:44.44%"><span class="tr-yt">20%</span></div><div class="tr-gl" style="bottom:66.67%"><span class="tr-yt">30%</span></div><div class="tr-gl" style="bottom:88.89%"><span class="tr-yt">40%</span></div><div class="tr-ref" style="bottom:55.56%"><span>25% target</span></div>
+        <div class="tr-gl" style="bottom:0.00%"><span class="tr-yt">0%</span></div><div class="tr-gl" style="bottom:22.22%"><span class="tr-yt">10%</span></div><div class="tr-gl" style="bottom:44.44%"><span class="tr-yt">20%</span></div><div class="tr-gl" style="bottom:66.67%"><span class="tr-yt">30%</span></div><div class="tr-gl" style="bottom:88.89%"><span class="tr-yt">40%</span></div><div class="tr-ref" style="bottom:71.11%"><span>32% target</span></div>
         <svg class="tr-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="12.50,10.73 37.50,24.83 62.50,12.34 87.50,23.97" fill="none" stroke="#16221B" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/><polyline points="12.50,61.74 37.50,65.97 62.50,61.71 87.50,67.95" fill="none" stroke="#6f9148" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/><polyline points="12.50,63.67 37.50,71.45 62.50,65.19 87.50,70.12" fill="none" stroke="#3e4c58" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
         <i class="tr-dot" style="left:12.50%;bottom:89.27%;background:#16221B"></i><i class="tr-dot" style="left:37.50%;bottom:75.17%;background:#16221B"></i><i class="tr-dot" style="left:62.50%;bottom:87.66%;background:#16221B"></i><i class="tr-dot tr-dot-hollow" style="left:87.50%;bottom:76.03%;border-color:#16221B"></i><i class="tr-dot" style="left:12.50%;bottom:38.26%;background:#6f9148"></i><i class="tr-dot" style="left:37.50%;bottom:34.03%;background:#6f9148"></i><i class="tr-dot" style="left:62.50%;bottom:38.29%;background:#6f9148"></i><i class="tr-dot tr-dot-hollow" style="left:87.50%;bottom:32.05%;border-color:#6f9148"></i><i class="tr-dot" style="left:12.50%;bottom:36.33%;background:#3e4c58"></i><i class="tr-dot" style="left:37.50%;bottom:28.55%;background:#3e4c58"></i><i class="tr-dot" style="left:62.50%;bottom:34.81%;background:#3e4c58"></i><i class="tr-dot tr-dot-hollow" style="left:87.50%;bottom:29.88%;border-color:#3e4c58"></i><span class="tr-end" style="left:87.50%;bottom:60.1px"><i class="tr-key" style="background:#3e4c58"></i>BOH <b>13.4%</b></span><span class="tr-end" style="left:87.50%;bottom:76.1px"><i class="tr-key" style="background:#6f9148"></i>FOH <b>14.4%</b></span><span class="tr-end" style="left:87.50%;bottom:167.3px"><i class="tr-key" style="background:#16221B"></i>Total <b>34.2%</b></span><div class="tr-hit tr-hit-first" tabindex="0" style="left:0.00%;width:25.00%"><div class="tr-cross"></div><div class="tr-tip"><div class="tr-tiphead">Nov 2 – 8</div><div class="tr-tiprow"><i class="tr-key" style="background:#16221B"></i><b>40.2%</b><span>Total</span></div><div class="tr-tiprow"><i class="tr-key" style="background:#6f9148"></i><b>17.2%</b><span>FOH</span></div><div class="tr-tiprow"><i class="tr-key" style="background:#3e4c58"></i><b>16.3%</b><span>BOH</span></div></div></div><div class="tr-hit" tabindex="0" style="left:25.00%;width:25.00%"><div class="tr-cross"></div><div class="tr-tip"><div class="tr-tiphead">Nov 9 – 15</div><div class="tr-tiprow"><i class="tr-key" style="background:#16221B"></i><b>33.8%</b><span>Total</span></div><div class="tr-tiprow"><i class="tr-key" style="background:#6f9148"></i><b>15.3%</b><span>FOH</span></div><div class="tr-tiprow"><i class="tr-key" style="background:#3e4c58"></i><b>12.8%</b><span>BOH</span></div></div></div><div class="tr-hit" tabindex="0" style="left:50.00%;width:25.00%"><div class="tr-cross"></div><div class="tr-tip"><div class="tr-tiphead">Nov 16 – 22</div><div class="tr-tiprow"><i class="tr-key" style="background:#16221B"></i><b>39.4%</b><span>Total</span></div><div class="tr-tiprow"><i class="tr-key" style="background:#6f9148"></i><b>17.2%</b><span>FOH</span></div><div class="tr-tiprow"><i class="tr-key" style="background:#3e4c58"></i><b>15.7%</b><span>BOH</span></div></div></div><div class="tr-hit tr-hit-last" tabindex="0" style="left:75.00%;width:25.00%"><div class="tr-cross"></div><div class="tr-tip"><div class="tr-tiphead">Nov 23 – 29</div><div class="tr-tiprow"><i class="tr-key" style="background:#16221B"></i><b>34.2%</b><span>Total</span></div><div class="tr-tiprow"><i class="tr-key" style="background:#6f9148"></i><b>14.4%</b><span>FOH</span></div><div class="tr-tiprow"><i class="tr-key" style="background:#3e4c58"></i><b>13.4%</b><span>BOH</span></div><div class="tr-tipflag">1 day closed</div></div></div>
       </div>
@@ -1854,37 +1870,41 @@ svg.tr-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow
   <div class="tr-scroll">
   <table class="daily-summary accuracy trends-table">
     <thead><tr>
-      <th>Week</th><th class="tr-barhead"></th><th>Revenue</th><th>vs prior week</th><th>Open days</th><th>Avg / open day</th>
+      <th>Week</th><th class="tr-barhead"></th><th>Revenue</th><th>vs $27,618 target</th><th>vs prior week</th><th>Open days</th><th>Avg / open day</th>
     </tr></thead>
     <tbody>
       <tr class="">
         <td class="day-cell"><span class="tr-week">Nov 2 – 8</span></td>
-        <td class="tr-barcell"><div class="tr-track" title="Nov 2 – 8: $23,006 over 7 open days"><div class="tr-bar" style="width:85.8%"></div></div></td>
+        <td class="tr-barcell"><div class="tr-track" title="Nov 2 – 8: $23,006 over 7 open days"><div class="tr-bar" style="width:80.1%"></div><div class="tr-target" style="left:96.15%" title="$27,618 weekly target"></div></div></td>
         <td class="num strong">$23,006</td>
+        <td class="num delta-down">▼ 83%<span class="base"> (-4,612)</span></td>
         <td class="num delta-up">▲ +1.0%<span class="base"> (+236)</span></td>
         <td class="num">7</td>
         <td class="num">$3,287</td>
       </tr>
       <tr class="">
         <td class="day-cell"><span class="tr-week">Nov 9 – 15</span></td>
-        <td class="tr-barcell"><div class="tr-track" title="Nov 9 – 15: $26,802 over 7 open days"><div class="tr-bar" style="width:100.0%"></div></div></td>
+        <td class="tr-barcell"><div class="tr-track" title="Nov 9 – 15: $26,802 over 7 open days"><div class="tr-bar" style="width:93.3%"></div><div class="tr-target" style="left:96.15%" title="$27,618 weekly target"></div></div></td>
         <td class="num strong">$26,802</td>
+        <td class="num delta-down">▼ 97%<span class="base"> (-816)</span></td>
         <td class="num delta-up">▲ +16.5%<span class="base"> (+3,796)</span></td>
         <td class="num">7</td>
         <td class="num">$3,829</td>
       </tr>
       <tr class="">
         <td class="day-cell"><span class="tr-week">Nov 16 – 22</span></td>
-        <td class="tr-barcell"><div class="tr-track" title="Nov 16 – 22: $23,186 over 7 open days"><div class="tr-bar" style="width:86.5%"></div></div></td>
+        <td class="tr-barcell"><div class="tr-track" title="Nov 16 – 22: $23,186 over 7 open days"><div class="tr-bar" style="width:80.7%"></div><div class="tr-target" style="left:96.15%" title="$27,618 weekly target"></div></div></td>
         <td class="num strong">$23,186</td>
+        <td class="num delta-down">▼ 84%<span class="base"> (-4,432)</span></td>
         <td class="num delta-down">▼ -13.5%<span class="base"> (-3,616)</span></td>
         <td class="num">7</td>
         <td class="num">$3,312</td>
       </tr>
       <tr class="tr-closure">
         <td class="day-cell"><span class="tr-week">Nov 23 – 29</span><span class="tr-flag">Closed Thu 11/26 · Thanksgiving</span></td>
-        <td class="tr-barcell"><div class="tr-track" title="Nov 23 – 29: $23,954 over 6 open days"><div class="tr-bar" style="width:89.4%"></div></div></td>
+        <td class="tr-barcell"><div class="tr-track" title="Nov 23 – 29: $23,954 over 6 open days"><div class="tr-bar" style="width:83.4%"></div><div class="tr-target" style="left:96.15%" title="$27,618 weekly target"></div></div></td>
         <td class="num strong">$23,954</td>
+        <td class="num delta-down">▼ 87%<span class="base"> (-3,664)</span></td>
         <td class="num delta-up">▲ +3.3%<span class="base"> (+767)</span></td>
         <td class="num">6</td>
         <td class="num">$3,992</td>
@@ -1893,6 +1913,7 @@ svg.tr-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow
         <td class="day-cell">4-week total</td>
         <td class="tr-barcell"></td>
         <td class="num strong">$96,948</td>
+        <td class="num delta-down">▼ 88%<span class="base"> (-13,524)</span></td>
         <td class="num delta-up">▲ +4.1%<span class="base"> first → last</span></td>
         <td class="num">27</td>
         <td class="num">$3,591</td>
@@ -1900,7 +1921,7 @@ svg.tr-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow
     </tbody>
   </table>
   </div>
-  <div class="acc-note">Net sales from Toast, Monday–Sunday weeks. Shaded weeks had a closure or short-hours day, so compare them on average per open day rather than the weekly total.</div>
+  <div class="acc-note">Net sales from Toast, Monday–Sunday weeks. The tick on each bar is the $27,618 weekly target; "vs target" is the share of it reached. Shaded weeks had a closure or short-hours day, so compare them on average per open day rather than the weekly total.</div>
 </section>
 
 <section class="proj-accuracy trends">
@@ -1909,59 +1930,59 @@ svg.tr-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow
     <span><i class="tr-sw tr-foh"></i>FOH hourly</span>
     <span><i class="tr-sw tr-boh"></i>BOH hourly</span>
     <span><i class="tr-sw tr-mgr"></i>Manager salaries</span>
-    <span><i class="tr-sw-line"></i>25% target</span>
+    <span><i class="tr-sw-line"></i>32% target</span>
     <span class="tr-axis">bar scale 0–45% of revenue</span>
   </div>
   <div class="tr-scroll">
   <table class="daily-summary accuracy trends-table">
     <thead><tr>
-      <th>Week</th><th>FOH</th><th>BOH</th><th>Manager</th><th>Total</th><th class="tr-barhead"></th><th>vs 25% target</th>
+      <th>Week</th><th>FOH · goal 13.5%</th><th>BOH · goal 12.5%</th><th>Manager · goal 5.5%</th><th>Total · target 32%</th><th class="tr-barhead"></th><th>vs 32% target</th>
     </tr></thead>
     <tbody>
       <tr class="">
         <td class="day-cell"><span class="tr-week">Nov 2 – 8</span></td>
-        <td class="num">$3,961 <span class="base">17.2%</span></td>
-        <td class="num">$3,761 <span class="base">16.3%</span></td>
-        <td class="num">$1,519 <span class="base">6.6%</span></td>
+        <td class="num">$3,961 <span class="base">17.2%</span><span class="tr-goal over">+3.7 pts vs goal</span></td>
+        <td class="num">$3,761 <span class="base">16.3%</span><span class="tr-goal over">+3.8 pts vs goal</span></td>
+        <td class="num">$1,519 <span class="base">6.6%</span><span class="tr-goal over">+1.1 pts vs goal</span></td>
         <td class="num strong">$9,242 <span class="base">40.2%</span></td>
-        <td class="tr-barcell"><div class="tr-stack" role="img" aria-label="Nov 2 – 8: FOH 17.2%, BOH 16.3%, manager 6.6%, total 40.2% of revenue; target 25%"><div class="tr-segs"><div class="tr-seg tr-foh" style="width:38.26%" title="Nov 2 – 8 · FOH 17.2% of revenue"></div><div class="tr-seg tr-boh" style="width:36.33%" title="Nov 2 – 8 · BOH 16.3% of revenue"></div><div class="tr-seg tr-mgr" style="width:14.67%" title="Nov 2 – 8 · Manager 6.6% of revenue"></div></div><div class="tr-target" style="left:55.56%" title="25% target"></div></div></td>
-        <td class="num"><span class="tr-verdict over">over by 15.2 pp</span></td>
+        <td class="tr-barcell"><div class="tr-stack" role="img" aria-label="Nov 2 – 8: FOH 17.2%, BOH 16.3%, manager 6.6%, total 40.2% of revenue; target 32%"><div class="tr-segs"><div class="tr-seg tr-foh" style="width:38.26%" title="Nov 2 – 8 · FOH 17.2% of revenue"></div><div class="tr-seg tr-boh" style="width:36.33%" title="Nov 2 – 8 · BOH 16.3% of revenue"></div><div class="tr-seg tr-mgr" style="width:14.67%" title="Nov 2 – 8 · Manager 6.6% of revenue"></div></div><div class="tr-target" style="left:71.11%" title="32% target"></div></div></td>
+        <td class="num"><span class="tr-verdict over">over by 8.2 pp</span></td>
       </tr>
       <tr class="">
         <td class="day-cell"><span class="tr-week">Nov 9 – 15</span></td>
-        <td class="num">$4,105 <span class="base">15.3%</span></td>
-        <td class="num">$3,443 <span class="base">12.8%</span></td>
-        <td class="num">$1,519 <span class="base">5.7%</span></td>
+        <td class="num">$4,105 <span class="base">15.3%</span><span class="tr-goal over">+1.8 pts vs goal</span></td>
+        <td class="num">$3,443 <span class="base">12.8%</span><span class="tr-goal over">+0.3 pts vs goal</span></td>
+        <td class="num">$1,519 <span class="base">5.7%</span><span class="tr-goal over">+0.2 pts vs goal</span></td>
         <td class="num strong">$9,067 <span class="base">33.8%</span></td>
-        <td class="tr-barcell"><div class="tr-stack" role="img" aria-label="Nov 9 – 15: FOH 15.3%, BOH 12.8%, manager 5.7%, total 33.8% of revenue; target 25%"><div class="tr-segs"><div class="tr-seg tr-foh" style="width:34.03%" title="Nov 9 – 15 · FOH 15.3% of revenue"></div><div class="tr-seg tr-boh" style="width:28.55%" title="Nov 9 – 15 · BOH 12.8% of revenue"></div><div class="tr-seg tr-mgr" style="width:12.60%" title="Nov 9 – 15 · Manager 5.7% of revenue"></div></div><div class="tr-target" style="left:55.56%" title="25% target"></div></div></td>
-        <td class="num"><span class="tr-verdict over">over by 8.8 pp</span></td>
+        <td class="tr-barcell"><div class="tr-stack" role="img" aria-label="Nov 9 – 15: FOH 15.3%, BOH 12.8%, manager 5.7%, total 33.8% of revenue; target 32%"><div class="tr-segs"><div class="tr-seg tr-foh" style="width:34.03%" title="Nov 9 – 15 · FOH 15.3% of revenue"></div><div class="tr-seg tr-boh" style="width:28.55%" title="Nov 9 – 15 · BOH 12.8% of revenue"></div><div class="tr-seg tr-mgr" style="width:12.60%" title="Nov 9 – 15 · Manager 5.7% of revenue"></div></div><div class="tr-target" style="left:71.11%" title="32% target"></div></div></td>
+        <td class="num"><span class="tr-verdict ok">on target (+1.8 pp)</span></td>
       </tr>
       <tr class="">
         <td class="day-cell"><span class="tr-week">Nov 16 – 22</span></td>
-        <td class="num">$3,995 <span class="base">17.2%</span></td>
-        <td class="num">$3,632 <span class="base">15.7%</span></td>
-        <td class="num">$1,519 <span class="base">6.6%</span></td>
+        <td class="num">$3,995 <span class="base">17.2%</span><span class="tr-goal over">+3.7 pts vs goal</span></td>
+        <td class="num">$3,632 <span class="base">15.7%</span><span class="tr-goal over">+3.2 pts vs goal</span></td>
+        <td class="num">$1,519 <span class="base">6.6%</span><span class="tr-goal over">+1.1 pts vs goal</span></td>
         <td class="num strong">$9,146 <span class="base">39.4%</span></td>
-        <td class="tr-barcell"><div class="tr-stack" role="img" aria-label="Nov 16 – 22: FOH 17.2%, BOH 15.7%, manager 6.6%, total 39.4% of revenue; target 25%"><div class="tr-segs"><div class="tr-seg tr-foh" style="width:38.29%" title="Nov 16 – 22 · FOH 17.2% of revenue"></div><div class="tr-seg tr-boh" style="width:34.81%" title="Nov 16 – 22 · BOH 15.7% of revenue"></div><div class="tr-seg tr-mgr" style="width:14.56%" title="Nov 16 – 22 · Manager 6.6% of revenue"></div></div><div class="tr-target" style="left:55.56%" title="25% target"></div></div></td>
-        <td class="num"><span class="tr-verdict over">over by 14.4 pp</span></td>
+        <td class="tr-barcell"><div class="tr-stack" role="img" aria-label="Nov 16 – 22: FOH 17.2%, BOH 15.7%, manager 6.6%, total 39.4% of revenue; target 32%"><div class="tr-segs"><div class="tr-seg tr-foh" style="width:38.29%" title="Nov 16 – 22 · FOH 17.2% of revenue"></div><div class="tr-seg tr-boh" style="width:34.81%" title="Nov 16 – 22 · BOH 15.7% of revenue"></div><div class="tr-seg tr-mgr" style="width:14.56%" title="Nov 16 – 22 · Manager 6.6% of revenue"></div></div><div class="tr-target" style="left:71.11%" title="32% target"></div></div></td>
+        <td class="num"><span class="tr-verdict over">over by 7.4 pp</span></td>
       </tr>
       <tr class="tr-closure">
         <td class="day-cell"><span class="tr-week">Nov 23 – 29</span></td>
-        <td class="num">$3,455 <span class="base">14.4%</span></td>
-        <td class="num">$3,221 <span class="base">13.4%</span></td>
-        <td class="num">$1,519 <span class="base">6.3%</span></td>
+        <td class="num">$3,455 <span class="base">14.4%</span><span class="tr-goal over">+0.9 pts vs goal</span></td>
+        <td class="num">$3,221 <span class="base">13.4%</span><span class="tr-goal over">+0.9 pts vs goal</span></td>
+        <td class="num">$1,519 <span class="base">6.3%</span><span class="tr-goal over">+0.8 pts vs goal</span></td>
         <td class="num strong">$8,195 <span class="base">34.2%</span></td>
-        <td class="tr-barcell"><div class="tr-stack" role="img" aria-label="Nov 23 – 29: FOH 14.4%, BOH 13.4%, manager 6.3%, total 34.2% of revenue; target 25%"><div class="tr-segs"><div class="tr-seg tr-foh" style="width:32.05%" title="Nov 23 – 29 · FOH 14.4% of revenue"></div><div class="tr-seg tr-boh" style="width:29.88%" title="Nov 23 – 29 · BOH 13.4% of revenue"></div><div class="tr-seg tr-mgr" style="width:14.09%" title="Nov 23 – 29 · Manager 6.3% of revenue"></div></div><div class="tr-target" style="left:55.56%" title="25% target"></div></div></td>
-        <td class="num"><span class="tr-verdict over">over by 9.2 pp</span></td>
+        <td class="tr-barcell"><div class="tr-stack" role="img" aria-label="Nov 23 – 29: FOH 14.4%, BOH 13.4%, manager 6.3%, total 34.2% of revenue; target 32%"><div class="tr-segs"><div class="tr-seg tr-foh" style="width:32.05%" title="Nov 23 – 29 · FOH 14.4% of revenue"></div><div class="tr-seg tr-boh" style="width:29.88%" title="Nov 23 – 29 · BOH 13.4% of revenue"></div><div class="tr-seg tr-mgr" style="width:14.09%" title="Nov 23 – 29 · Manager 6.3% of revenue"></div></div><div class="tr-target" style="left:71.11%" title="32% target"></div></div></td>
+        <td class="num"><span class="tr-verdict over">over by 2.2 pp</span></td>
       </tr>
       <tr class="wtd-row">
         <td class="day-cell">4-week average</td>
-        <td class="num">$15,515 <span class="base">16.0%</span></td>
-        <td class="num">$14,057 <span class="base">14.5%</span></td>
-        <td class="num">$6,077 <span class="base">6.3%</span></td>
+        <td class="num">$15,515 <span class="base">16.0%</span><span class="tr-goal over">+2.5 pts vs goal</span></td>
+        <td class="num">$14,057 <span class="base">14.5%</span><span class="tr-goal over">+2.0 pts vs goal</span></td>
+        <td class="num">$6,077 <span class="base">6.3%</span><span class="tr-goal over">+0.8 pts vs goal</span></td>
         <td class="num strong">$35,649 <span class="base">36.8%</span></td>
-        <td class="tr-barcell"><div class="tr-stack" role="img" aria-label="4-week average: FOH 16.0%, BOH 14.5%, manager 6.3%, total 36.8% of revenue; target 25%"><div class="tr-segs"><div class="tr-seg tr-foh" style="width:35.56%" title="4-week average · FOH 16.0% of revenue"></div><div class="tr-seg tr-boh" style="width:32.22%" title="4-week average · BOH 14.5% of revenue"></div><div class="tr-seg tr-mgr" style="width:13.93%" title="4-week average · Manager 6.3% of revenue"></div></div><div class="tr-target" style="left:55.56%" title="25% target"></div></div></td>
-        <td class="num"><span class="tr-verdict over">over by 11.8 pp</span></td>
+        <td class="tr-barcell"><div class="tr-stack" role="img" aria-label="4-week average: FOH 16.0%, BOH 14.5%, manager 6.3%, total 36.8% of revenue; target 32%"><div class="tr-segs"><div class="tr-seg tr-foh" style="width:35.56%" title="4-week average · FOH 16.0% of revenue"></div><div class="tr-seg tr-boh" style="width:32.22%" title="4-week average · BOH 14.5% of revenue"></div><div class="tr-seg tr-mgr" style="width:13.93%" title="4-week average · Manager 6.3% of revenue"></div></div><div class="tr-target" style="left:71.11%" title="32% target"></div></div></td>
+        <td class="num"><span class="tr-verdict over">over by 4.8 pp</span></td>
       </tr>
     </tbody>
   </table>
@@ -2058,7 +2079,7 @@ svg.tr-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow
       <div class="bl-k">Total labor % — up-to-date</div>
       <div class="bl-v">32.2%</div>
       <div class="bl-meta">Projected 33.9% ·
-        <span class="delta-up">-1.7 pp</span> · target 25%</div>
+        <span class="delta-up">-1.7 pp</span> · hourly goal 26% (FOH + BOH)</div>
     </div>
   </div>
   <div class="acc-note">Rolling week = actual labor on closed days + projected labor on the
@@ -2106,12 +2127,12 @@ svg.tr-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow
     <div class="goal-arrow">↓</div>
     <div>
       <div class="goal-label">Over goal — trim needed</div>
-      <div class="goal-detail">Projected 40.3% &middot; Target 25% &middot; Delta 15.3 pp</div>
+      <div class="goal-detail">Projected 40.3% &middot; Target 32% &middot; Delta 8.3 pp</div>
     </div>
   </div>
   <div class="goal-right">
-    <div class="goal-amount">$3,622<span class="goal-unit">/wk</span></div>
-    <div class="goal-annual">≈ 181 labor hours/wk (at $20/hr assumed blended)</div>
+    <div class="goal-amount">$1,964<span class="goal-unit">/wk</span></div>
+    <div class="goal-annual">≈ 98 labor hours/wk (at $20/hr assumed blended)</div>
   </div>
 </section>
 
@@ -2120,26 +2141,30 @@ svg.tr-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow
     <div class="k">Projected Weekly Sales</div>
     <div class="v">$23,697</div>
     <div class="meta">Mon Nov 30 – Sun Dec 6, 2026</div>
+    <div class="meta">Target $27,618 · 86% of target</div>
   </div>
   <div class="col">
     <div class="k">FOH Hourly</div>
     <div class="v">$4,179 <span class="v-pct">17.6%</span></div>
+    <div class="meta">Goal 13.5% · 4.1 pts over</div>
     <div class="meta">218.0 paid hrs · 35 shifts</div>
   </div>
   <div class="col">
     <div class="k">BOH Hourly</div>
     <div class="v">$3,848 <span class="v-pct">16.2%</span></div>
+    <div class="meta">Goal 12.5% · 3.7 pts over</div>
     <div class="meta">180.0 paid hrs · 24 shifts</div>
   </div>
   <div class="col">
     <div class="k">Manager Salaries</div>
     <div class="v">$1,519 <span class="v-pct">6.4%</span></div>
+    <div class="meta">Goal 5.5% · 0.9 pts over</div>
     <div class="meta">50% of $158K/yr · 50% to WCC</div>
   </div>
   <div class="col">
     <div class="k">Total Labor</div>
     <div class="v"><span class="pct over">40.3%</span> <span class="v-sub">$9,547</span></div>
-    <div class="meta">over by 15.3pp of 25%</div>
+    <div class="meta">over by 8.3pp of 32%</div>
   </div>
 </section>
 
@@ -2318,7 +2343,7 @@ svg.tr-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow
   <div class="day-head">
     <div class="day-title">
       <h2>Fri <span class="dlabel">Friday 12/4</span></h2>
-      <span class="day-chip wx-chip">66° / 50° · dry</span>
+      <span class="day-chip wx-chip">65° / 50° · dry</span>
     </div>
     <div class="stats">
       <div class="stat"><span class="lbl">Adjusted sales</span><span class="val">$3,880</span></div>
@@ -2362,7 +2387,7 @@ svg.tr-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow
   <div class="day-head">
     <div class="day-title">
       <h2>Sat <span class="dlabel">Saturday 12/5</span></h2>
-      <span class="day-chip wx-chip">65° / 44° · dry</span>
+      <span class="day-chip wx-chip">66° / 44° · dry</span>
     </div>
     <div class="stats">
       <div class="stat"><span class="lbl">Adjusted sales</span><span class="val">$4,842</span></div>
@@ -2407,7 +2432,7 @@ svg.tr-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow
   <div class="day-head">
     <div class="day-title">
       <h2>Sun <span class="dlabel">Sunday 12/6</span></h2>
-      <span class="day-chip wx-chip">68° / 48° · dry</span>
+      <span class="day-chip wx-chip">68° / 46° · dry</span>
     </div>
     <div class="stats">
       <div class="stat"><span class="lbl">Adjusted sales</span><span class="val">$4,312</span></div>
@@ -2510,12 +2535,12 @@ svg.tr-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow
     <div class="goal-arrow">↓</div>
     <div>
       <div class="goal-label">Over goal — trim needed</div>
-      <div class="goal-detail">Projected 37.9% &middot; Target 25% &middot; Delta 12.9 pp</div>
+      <div class="goal-detail">Projected 37.9% &middot; Target 32% &middot; Delta 5.9 pp</div>
     </div>
   </div>
   <div class="goal-right">
-    <div class="goal-amount">$3,253<span class="goal-unit">/wk</span></div>
-    <div class="goal-annual">≈ 163 labor hours/wk (at $20/hr assumed blended)</div>
+    <div class="goal-amount">$1,491<span class="goal-unit">/wk</span></div>
+    <div class="goal-annual">≈ 75 labor hours/wk (at $20/hr assumed blended)</div>
   </div>
 </section>
 
@@ -2524,26 +2549,30 @@ svg.tr-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow
     <div class="k">Projected Weekly Sales</div>
     <div class="v">$25,175</div>
     <div class="meta">Mon Dec 7 – Sun Dec 13, 2026</div>
+    <div class="meta">Target $27,618 · 91% of target</div>
   </div>
   <div class="col">
     <div class="k">FOH Hourly</div>
     <div class="v">$4,179 <span class="v-pct">16.6%</span></div>
+    <div class="meta">Goal 13.5% · 3.1 pts over</div>
     <div class="meta">218.0 paid hrs · 35 shifts</div>
   </div>
   <div class="col">
     <div class="k">BOH Hourly</div>
     <div class="v">$3,848 <span class="v-pct">15.3%</span></div>
+    <div class="meta">Goal 12.5% · 2.8 pts over</div>
     <div class="meta">180.0 paid hrs · 24 shifts</div>
   </div>
   <div class="col">
     <div class="k">Manager Salaries</div>
     <div class="v">$1,519 <span class="v-pct">6.0%</span></div>
+    <div class="meta">Goal 5.5% · 0.5 pts over</div>
     <div class="meta">50% of $158K/yr · 50% to WCC</div>
   </div>
   <div class="col">
     <div class="k">Total Labor</div>
     <div class="v"><span class="pct over">37.9%</span> <span class="v-sub">$9,547</span></div>
-    <div class="meta">over by 12.9pp of 25%</div>
+    <div class="meta">over by 5.9pp of 32%</div>
   </div>
 </section>
 
@@ -2773,7 +2802,7 @@ svg.tr-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow
       <div class="stat"><span class="lbl">vs Baseline</span><span class="val delta-up">+0<span class="pct-small">(+0.0%)</span></span></div>
       <div class="stat"><span class="lbl">FOH $</span><span class="val">$824</span></div>
       <div class="stat"><span class="lbl">BOH $</span><span class="val">$599</span></div>
-      <div class="stat pct over"><span class="lbl">Labor %</span><span class="val">27.7%</span></div>
+      <div class="stat pct ok"><span class="lbl">Labor %</span><span class="val">27.7%</span></div>
     </div>
   </div>
   <div class="shifts">
