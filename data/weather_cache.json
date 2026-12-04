@@ -2,7 +2,7 @@
  "source": "open-meteo.com",
  "latitude": 34.0395,
  "longitude": -118.233,
- "fetched_at": "2026-12-04T11:20:07",
+ "fetched_at": "2026-12-04T19:24:31",
  "as_of": "2026-12-04",
  "days": {
   "2026-11-20": {

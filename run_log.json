@@ -1,9 +1,8 @@
 {
-  "ran_at": "2026-12-03T16:11:08",
+  "ran_at": "2026-12-04T19:23:10",
   "toast": {
-    "orders": 6772,
+    "orders": 6798,
     "days": [
-      "2026-10-28",
       "2026-10-29",
       "2026-10-30",
       "2026-10-31",
@@ -38,25 +37,34 @@
       "2026-11-29",
       "2026-11-30",
       "2026-12-01",
-      "2026-12-02"
+      "2026-12-02",
+      "2026-12-03"
     ],
-    "net_total": 121533.26
+    "net_total": 121953.09
   },
   "toast_labor": {
-    "days": 3,
-    "foh_cost": 1159.33,
-    "boh_cost": 1105.58,
-    "total_hours": 134.0
+    "days": 10,
+    "foh_cost": 5099.34,
+    "boh_cost": 4836.69,
+    "total_hours": 521.5
   },
   "derived_wages": {
     "foh_wage": 19.17,
-    "foh_hours": 1699.2,
-    "boh_wage": 21.37,
-    "boh_hours": 1364.2
+    "foh_hours": 1696.7,
+    "boh_wage": 21.38,
+    "boh_hours": 1365.2
   },
   "sevenshifts": {
     "days": 7,
     "total_hours": 413.5
+  },
+  "weather": {
+    "ok": true,
+    "days": 30,
+    "forecast_through": "2026-12-19",
+    "baseline_exclude": [
+      "2026-12-01"
+    ]
   },
   "outputs": [
     "/home/runner/work/knottedschedulingmodel/knottedschedulingmodel/weekly_dashboard.html",
