@@ -57,10 +57,13 @@ def run(args) -> dict:
               f"{len(summary['toast']['days'])} days")
         # 1b) Toast clock-in -> actualized labor (FOH/BOH split, costed).
         # Best-effort: needs the LABOR scope; a failure must not sink the run.
+        # Pulls the previous week too (merged into the file, never truncated) so
+        # the Previous Week tab keeps its labor actuals after the week rolls and
+        # Sunday -- which only finalizes on Monday's run -- is not dropped.
         try:
             from integrations import toast_labor_sync
             summary["toast_labor"] = toast_labor_sync.write_actual_labor(
-                DATA, week_start, yesterday)
+                DATA, week_start - timedelta(days=7), yesterday)
             print(f"[toast-labor] {summary['toast_labor']}")
         except Exception as e:
             print(f"[toast-labor] skipped: {e}")
@@ -109,6 +112,14 @@ def run(args) -> dict:
                   f"— review before applying")
         except Exception as e:  # social is best-effort
             print(f"[instagram] skipped: {e}")
+
+    # 3b) Weather -> data/weather_cache.json (Open-Meteo, no key). Observed last
+    #     14 days + 16-day forecast; drives the weather driver-factor text and
+    #     the storm/heat day adjustments. Must run BEFORE the render import so
+    #     the projection modules read the fresh cache. Best-effort.
+    import weather
+    summary["weather"] = weather.refresh_cache()
+    print(f"[weather] {summary['weather']}")
 
     # 4) Render
     from weekly_dashboard import render_dashboard

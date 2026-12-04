@@ -64,6 +64,93 @@ def _pct_left(minute: int, hour_start: int = 6, hour_end: int = 24) -> float:
     return (minute - hour_start * 60) / span * 100
 
 
+def _item_projection_model(uploads_dir: Path, week_config: WeekConfig):
+    """Shared BS / CW / BB day-level projection used by the scorecards and the
+    forward-week item table. Returns (baseline, ITEMS, proj_fn) where
+      baseline: {(dow, hour, item): qty} recency-weighted, launch-aware
+      ITEMS:    [(key, canonical Toast name, recency lift)]
+      proj_fn(d, name, lift) -> projected units for date d, including that
+                day's per-hour adjustments (weather, events, holiday hours)."""
+    from item_hourly import load_item_hourly
+    from forward_projection import bscw_item_lifts
+    avg = load_item_hourly(uploads_dir)
+    bs_lift, cw_lift = bscw_item_lifts(uploads_dir, week_config.lift_multiplier)
+    # bb reuses the breakfast lift
+    items = [("bs", "Breakfast Sandwich", bs_lift),
+             ("cw", "Chicken Caesar Wrap", cw_lift),
+             ("bb", "Galbi Breakfast Burrito", bs_lift)]
+    adjustments = week_config.adjustments_fn()
+
+    def proj(d, name, lift):
+        dow = d.weekday()
+        adj = adjustments.get(d)
+        return sum(avg.get((dow, h, name), 0.0) * lift
+                   * (adj.orders_multiplier_for_hour(h) if adj else 1.0)
+                   for h in range(6, 24))
+
+    return avg, items, proj
+
+
+def _render_forward_items(uploads_dir: Path, week_config: WeekConfig,
+                          week_dates: List[date]) -> str:
+    """Forward week: projected BS / CW / BB units per day (no actuals yet),
+    shown as projected (baseline), plus the item sales those units imply."""
+    from forward_projection import (NATE_BS_PRICE, NATE_CW_PRICE, NATE_BB_PRICE,
+                                    CLOSED_DATES)
+    avg, items, proj = _item_projection_model(uploads_dir, week_config)
+    price = {"bs": NATE_BS_PRICE, "cw": NATE_CW_PRICE, "bb": NATE_BB_PRICE}
+
+    def base(d, name):
+        dow = d.weekday()
+        return sum(avg.get((dow, h, name), 0.0) for h in range(6, 24))
+
+    def cell(p, b, strong=True):
+        cls = "num strong" if strong else "num"
+        return f'<td class="{cls}">{p:.0f} <span class="base">({b:.0f})</span></td>'
+
+    rows = ""
+    wk_p = {k: 0.0 for k, _, _ in items}
+    wk_b = {k: 0.0 for k, _, _ in items}
+    wk_sales = 0.0
+    for d in week_dates:
+        label = f"{DAY_NAMES_SHORT[d.weekday()]} {_md(d)}"
+        if d in CLOSED_DATES:
+            rows += (f'<tr><td class="day-cell">{label}</td>'
+                     f'<td class="num pending" colspan="5">closed — {CLOSED_DATES[d]}</td></tr>')
+            continue
+        p = {k: proj(d, name, lift) for k, name, lift in items}
+        b = {k: base(d, name) for k, name, _ in items}
+        sales = sum(p[k] * price[k] for k in p)
+        for k in p:
+            wk_p[k] += p[k]
+            wk_b[k] += b[k]
+        wk_sales += sales
+        rows += (f'<tr><td class="day-cell">{label}</td>'
+                 + "".join(cell(p[k], b[k]) for k, _, _ in items)
+                 + cell(sum(p.values()), sum(b.values()))
+                 + f'<td class="num">${sales:,.0f}</td></tr>')
+    tot_p, tot_b = sum(wk_p.values()), sum(wk_b.values())
+    total_row = ('<tr class="wtd-row"><td class="day-cell">Week total</td>'
+                 + "".join(cell(wk_p[k], wk_b[k]) for k, _, _ in items)
+                 + cell(tot_p, tot_b)
+                 + f'<td class="num strong">${wk_sales:,.0f}</td></tr>')
+    n_weeks = getattr(config, "BASELINE_WEEKS", 4)
+    return f"""
+<section class="proj-accuracy item-forecast">
+  <div class="acc-title">Item Projections — Breakfast Sandwich / Caesar Wrap / Galbi Burrito</div>
+  <table class="daily-summary accuracy bs-accuracy">
+    <thead><tr>
+      <th>Day</th><th>BS</th><th>CW</th><th>BB</th><th>Total</th><th>Item sales</th>
+    </tr></thead>
+    <tbody>
+{rows}
+{total_row}
+    </tbody>
+  </table>
+  <div class="acc-subtitle">Units per day, shown as <strong>projected</strong> (baseline). Baseline = the last {n_weeks} same-weekday days, weighted to the most recent, counted from each item's launch. Projected applies that day's adjustments (weather, events, holiday hours). Item sales at ${NATE_BS_PRICE:.2f} / ${NATE_CW_PRICE:.2f} / ${NATE_BB_PRICE:.2f}.</div>
+</section>"""
+
+
 def render_sheet_2(uploads_dir: Path, week_config: Optional[WeekConfig] = None) -> str:
     """Render the forward-projection sheet HTML body (no <html>/<head>)."""
     if week_config is None:
@@ -408,21 +495,9 @@ def render_sheet_2(uploads_dir: Path, week_config: Optional[WeekConfig] = None) 
                 )
 
             # ---- bs + cw + bb: projected vs actual (per item, shown as "act (proj)") ----
-            from item_hourly import load_item_hourly
-            from forward_projection import bscw_item_lifts
             from csv_analyzer import current_week_actuals
-            _avg = load_item_hourly(uploads_dir)
-            _bs_lift, _cw_lift = bscw_item_lifts(uploads_dir, week_config.lift_multiplier)
             _acts = current_week_actuals(uploads_dir)
-
-            # (key, canonical item name, recency lift) — bb reuses the breakfast lift
-            _ITEMS = [("bs", "Breakfast Sandwich", _bs_lift),
-                      ("cw", "Chicken Caesar Wrap", _cw_lift),
-                      ("bb", "Galbi Breakfast Burrito", _bs_lift)]
-
-            def _item_proj(d, name, lift):
-                dow = d.weekday()
-                return sum(_avg.get((dow, h, name), 0.0) for h in range(6, 24)) * lift
+            _avg, _ITEMS, _item_proj = _item_projection_model(uploads_dir, week_config)
 
             def _ap_cell(act, proj):
                 if act is None:
@@ -591,6 +666,14 @@ def render_sheet_2(uploads_dir: Path, week_config: Optional[WeekConfig] = None) 
   {lock_note}
 </section>"""
         except Exception as _e:
+            accuracy_section_html = ""
+    else:
+        # Forward week: nothing to compare against yet, so show the item
+        # projections on their own.
+        try:
+            accuracy_section_html = _render_forward_items(
+                uploads_dir, week_config, week_dates)
+        except Exception:
             accuracy_section_html = ""
 
     # ---- Labor & blended outlook (current + previous week) ----
@@ -964,15 +1047,23 @@ def _render_day_block(
     bs_lift, cw_lift = bscw_item_lifts(uploads_dir, week_config.lift_multiplier)
     # Weekend BS/CW bump to Nate.Eatz-week target (Fri/Sat/Sun); 1.0 otherwise.
     _wk_bs_scale, _wk_cw_scale = weekend_bscw_scale(uploads_dir, dow, bs_lift, cw_lift)
+    # Item counts follow the same per-hour day adjustments as orders (weather,
+    # events, holiday hours, closures), so a -25% storm day or an 8a-5p holiday
+    # scales the BS/CW/BB projection too.
+    all_adj = week_config.adjustments_fn()
+    _day_adj = all_adj[d]
+
     def _proj_bscw(dow, h):
+        om = _day_adj.orders_multiplier_for_hour(h)
         bs_base = item_hourly_avg.get((dow, h, "Breakfast Sandwich"), 0.0)
         cw_base = item_hourly_avg.get((dow, h, "Chicken Caesar Wrap"), 0.0)
-        return bs_base * bs_lift * _wk_bs_scale, cw_base * cw_lift * _wk_cw_scale
+        return (bs_base * bs_lift * _wk_bs_scale * om,
+                cw_base * cw_lift * _wk_cw_scale * om)
 
     def _proj_bb(dow, h):
-        # Galbi Breakfast Burrito: same breakfast lift as BS; zero until data lands.
+        # Galbi Breakfast Burrito: same breakfast lift as BS.
         bb_base = item_hourly_avg.get((dow, h, "Galbi Breakfast Burrito"), 0.0)
-        return bb_base * bs_lift * _wk_bs_scale
+        return bb_base * bs_lift * _wk_bs_scale * _day_adj.orders_multiplier_for_hour(h)
 
     proj_bs_by_h: Dict[int, float] = {}
     proj_cw_by_h: Dict[int, float] = {}
@@ -1132,10 +1223,14 @@ def _render_day_block(
             bb_cells += f'<div class="heat-cell" style="background:#f5f1ea;color:#9b9387">—</div>'
 
     # Get day adjustment description (for header)
-    all_adj = week_config.adjustments_fn()
     day_adj_summary = all_adj[d].summary()
     has_adj = all_adj[d].has_adjustment()
     adj_chip = f'<span class="day-chip">{day_adj_summary}</span>' if has_adj else ''
+    # Weather chip (observed for past days, forecast for upcoming ones).
+    import weather as _weather
+    _wx_tag = _weather.day_tag(d)
+    if _wx_tag:
+        adj_chip = f'<span class="day-chip wx-chip">{_wx_tag}</span>' + adj_chip
 
     return f"""
 <section class="day">

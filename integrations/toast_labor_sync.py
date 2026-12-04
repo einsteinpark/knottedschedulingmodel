@@ -143,20 +143,32 @@ def labor_by_day(start: date, end: date) -> Dict[date, Dict[str, float]]:
 
 
 def write_actual_labor(data_dir: Path, start: date, end: date) -> dict:
-    """Pull Toast clock-in labor for [start, end] and write actual_labor.csv."""
+    """Pull Toast clock-in labor for [start, end] and MERGE it into
+    actual_labor.csv. Rows for dates outside the pulled range are kept, so a
+    completed week's labor survives the roll-over (the Previous Week tab reads
+    it). Pulled dates overwrite their existing rows (late clock-out edits)."""
     if start > end:
         return {"days": 0, "note": "no completed days in range"}
     by_day = labor_by_day(start, end)
     path = data_dir / "actual_labor.csv"
+    cols = ["date", "foh_hours", "foh_cost", "boh_hours", "boh_cost", "total_hours"]
+    rows: Dict[str, List[str]] = {}
+    if path.exists():
+        with path.open() as f:
+            for r in csv.DictReader(f):
+                key = (r.get("date") or "").strip()
+                if key:
+                    rows[key] = [key] + [r.get(c, "") or "" for c in cols[1:]]
+    for d, r in by_day.items():
+        rows[d.isoformat()] = [d.isoformat(),
+                               f'{r["foh_hours"]:.1f}', f'{r["foh_cost"]:.2f}',
+                               f'{r["boh_hours"]:.1f}', f'{r["boh_cost"]:.2f}',
+                               f'{r["total_hours"]:.1f}']
     with path.open("w", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["date", "foh_hours", "foh_cost", "boh_hours", "boh_cost", "total_hours"])
-        for d in sorted(by_day):
-            r = by_day[d]
-            w.writerow([d.isoformat(),
-                        f'{r["foh_hours"]:.1f}', f'{r["foh_cost"]:.2f}',
-                        f'{r["boh_hours"]:.1f}', f'{r["boh_cost"]:.2f}',
-                        f'{r["total_hours"]:.1f}'])
+        w.writerow(cols)
+        for key in sorted(rows):
+            w.writerow(rows[key])
     return {
         "days": len(by_day),
         "foh_cost": round(sum(r["foh_cost"] for r in by_day.values()), 2),

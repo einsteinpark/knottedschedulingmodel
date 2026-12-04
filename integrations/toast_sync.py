@@ -254,7 +254,12 @@ def _write_item_hourly(data_dir: Path, item_hourly):
 
 
 def _write_actuals(data_dir: Path, day_net, day_orders, day_items, week_start: date):
-    """Realized current-week days only (date >= week_start)."""
+    """Realized days from the previous week onward (date >= week_start - 7d).
+
+    The previous week is included so its Sunday -- which only finalizes on
+    Monday's run, after the week has rolled -- still lands in the file, and so
+    late refunds/voids on last week's days are picked up."""
+    week_start = week_start - timedelta(days=7)
     path = data_dir / "actuals.csv"
     existing: Dict[str, List[str]] = {}
     if path.exists():

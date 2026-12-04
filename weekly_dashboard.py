@@ -147,6 +147,7 @@ section.proj-accuracy{ border-left:3px solid var(--terracotta); }
 section.labor-outlook{ border-left:3px solid var(--terracotta); }
 .proj-block{ border-top:3px solid var(--terracotta); }
 .day-chip{ background:rgba(191,58,43,0.10); color:#8A2419; }
+.day-chip.wx-chip{ background:rgba(47,75,60,0.08); color:var(--pine); margin-right:6px; }
 .heat-cell.pinch{ box-shadow:inset 0 0 0 2px var(--terracotta); }
 .proj-issue-list li::before{ background:var(--terracotta); }
 .proj-issue-list li.sev-warning::before{ background:var(--warn); }

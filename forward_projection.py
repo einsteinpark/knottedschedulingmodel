@@ -32,6 +32,7 @@ from csv_analyzer import build_projection_from_csvs, TastFiles, _parse_yyyymmdd,
 # so a scheduled run rolls them forward automatically. Pin with DASHBOARD_AS_OF.
 # -----------------------------------------------------------------------------
 import config as _config
+import weather as _weather
 
 # Current week = week containing the as-of date (Mon-Sun)
 CURRENT_WEEK_START = _config.current_week_start()
@@ -298,6 +299,11 @@ def _build_adjustments(week_dates: List[date]) -> Dict[date, DayAdjustment]:
         if ev:
             for f in ev["factors"]:
                 adjustments[d].factors.append(f)
+        # Live weather (major storm / extreme heat only — see weather.py).
+        if d not in CLOSED_DATES:
+            wx = _weather.factor_for(d)
+            if wx:
+                adjustments[d].factors.append(wx)
         # Holiday closures / reduced hours (applied last so they win).
         if d in CLOSED_DATES:
             adjustments[d].factors.append(
@@ -338,14 +344,9 @@ def _blurbs_for_week(week_dates: List[date], lift_intro: str) -> List[str]:
         blurbs.append(
             "LAUSD on summer break — modest weekday shape shift Mon-Fri: -3% AM "
             "(school-run thinner), +3% midday (leisure lift).")
-    blurbs.append(
-        "Weather (checked Jul 14): typical warm, dry LA July through the forward "
-        "week — highs low-to-high 80s this week (Wed ~90\u00b0 the warmest), upper "
-        "80s and dry next week, ~0 chance of rain throughout. Nothing anomalous "
-        "(no rain event, no >95\u00b0 heat wave, no unusual cool spell), and the "
-        "baseline is already built from June-July data under these same "
-        "conditions, so no weather multiplier is applied. A rain day or an "
-        "extreme-heat day would be added as a day adjustment if it appeared.")
+    # Live weather for exactly this week's dates (observed and/or forecast),
+    # regenerated every run from data/weather_cache.json.
+    blurbs.extend(_weather.week_blurbs(week_dates))
     return blurbs
 
 
@@ -893,10 +894,14 @@ def find_pinch_points(
         adj_other_sales: Dict[Tuple[int, int], float] = {}
         bs_lift, cw_lift = bscw_item_lifts(uploads, week_config.lift_multiplier)
         for h in range(6, 24):
+            # Same item math as the day blocks: BS + CW + BB, each scaled by the
+            # hour's day adjustment (weather, events, holiday hours).
+            om = projection[(d, h)].day_factor_orders
             bs_8wk = item_8wk.get((dow, h, "Breakfast Sandwich"), 0.0)
             cw_8wk = item_8wk.get((dow, h, "Chicken Caesar Wrap"), 0.0)
-            bs_p, cw_p = bs_8wk * bs_lift, cw_8wk * cw_lift
-            bscw = bs_p * NATE_BS_PRICE + cw_p * NATE_CW_PRICE
+            bb_8wk = item_8wk.get((dow, h, "Galbi Breakfast Burrito"), 0.0)
+            bs_p, cw_p, bb_p = bs_8wk * bs_lift * om, cw_8wk * cw_lift * om, bb_8wk * bs_lift * om
+            bscw = bs_p * NATE_BS_PRICE + cw_p * NATE_CW_PRICE + bb_p * NATE_BB_PRICE
             total = adj_sales[(dow, h)]
             adj_other_sales[(dow, h)] = max(0, total - min(bscw, total))
 

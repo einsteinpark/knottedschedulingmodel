@@ -58,6 +58,11 @@ def load_item_hourly(
     if not file.exists():
         return {}
 
+    # No explicit range -> the projection baseline: recency-weighted and
+    # launch-aware, on the same window as the sales baseline.
+    if date_from is None and date_to is None:
+        return _weighted_item_baseline(file)
+
     ignored = _ignored_dates()
 
     # (dow, hour, item) -> [qty, qty, ...]
@@ -96,6 +101,67 @@ def load_item_hourly(
             continue
         result[(dow, h, item)] = sum(qtys) / n_days
 
+    return result
+
+
+def _weighted_item_baseline(file: Path) -> Dict[Tuple[int, int, str], float]:
+    """Per-(dow, hour, item) baseline built the same way as the sales baseline
+    (csv_analyzer.weighted_dow_baseline): the most recent config.BASELINE_WEEKS
+    occurrences of each weekday before the current week, weighted most-recent
+    first by config.BASELINE_DOW_WEIGHTS.
+
+    Launch-aware: an item only counts days on/after its first sale, so a new
+    item (Galbi Burrito, launched Oct 30) is not averaged against months of
+    zeros, and old viral-period volumes no longer inflate the current level."""
+    ignored = _ignored_dates()
+    n_weeks = int(getattr(config, "BASELINE_WEEKS", 4))
+    weights = list(getattr(config, "BASELINE_DOW_WEIGHTS", [4, 3, 2, 1]))
+    cutoff = None
+    try:
+        cutoff = date.fromisoformat(getattr(config, "BASELINE_HISTORY_CUTOFF", ""))
+    except (TypeError, ValueError):
+        pass
+
+    qty: Dict[Tuple[date, int, str], float] = defaultdict(float)
+    open_days: Set[date] = set()
+    first_sale: Dict[str, date] = {}
+    with file.open() as f:
+        for row in csv.DictReader(f):
+            try:
+                d = date.fromisoformat(row["date"])
+                h = int(row["hour"])
+                q = float(row["qty"])
+            except (KeyError, ValueError):
+                continue
+            item = row.get("item")
+            if item not in TRACKED_ITEMS or d in ignored:
+                continue
+            qty[(d, h, item)] += q
+            open_days.add(d)
+            if q > 0 and (item not in first_sale or d < first_sale[item]):
+                first_sale[item] = d
+
+    hours_by_item: Dict[str, Set[int]] = defaultdict(set)
+    for (_, h, item) in qty:
+        hours_by_item[item].add(h)
+
+    result: Dict[Tuple[int, int, str], float] = {}
+    for item, launch in first_sale.items():
+        live = [d for d in open_days if d >= launch]
+        hist = [d for d in live if cutoff is None or d < cutoff]
+        pool = hist or live   # launched this week: use what exists so far
+        for dow in range(7):
+            recent = sorted((d for d in pool if d.weekday() == dow), reverse=True)[:n_weeks]
+            if not recent:
+                continue
+            w = weights[:len(recent)] or [1.0] * len(recent)
+            if len(w) < len(recent):
+                w = w + [w[-1]] * (len(recent) - len(w))
+            denom = float(sum(w)) or 1.0
+            for h in hours_by_item[item]:
+                v = sum(qty.get((d, h, item), 0.0) * wi for d, wi in zip(recent, w)) / denom
+                if v > 0:
+                    result[(dow, h, item)] = v
     return result
 
 

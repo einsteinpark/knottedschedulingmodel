@@ -243,6 +243,22 @@ MANUAL_IGNORE_DATES: List[str] = [
     "2027-01-01",  # New Year's Day — closed
 ]
 
+# Weather-driven exclusions: observed major-storm days, listed by weather.py in
+# data/weather_cache.json on each run. Left out of the baseline for the same
+# reason as holidays — a washed-out day should not drag that weekday's
+# projection for the next month. (Plain file read: no network here.)
+try:
+    import json as _json
+    from pathlib import Path as _Path
+    _wx_doc = _json.loads(
+        (_Path(__file__).resolve().parent / "data" / "weather_cache.json")
+        .read_text(encoding="utf-8"))
+    for _iso in _wx_doc.get("baseline_exclude", []):
+        if _iso not in MANUAL_IGNORE_DATES:
+            MANUAL_IGNORE_DATES.append(_iso)
+except (OSError, ValueError):
+    pass
+
 
 # =============================================================================
 # MANAGEMENT (salaried, fixed weekly cost regardless of schedule)
