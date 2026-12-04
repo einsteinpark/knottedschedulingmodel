@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Dict, List, Tuple
 
 import config
+import goals
 
 N_WEEKS = 4
 _DAY = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
@@ -244,9 +245,10 @@ def _charts_html(weeks: List[dict], target: float, axis_max: float) -> str:
         flags.append(" · ".join(bits))
 
     revs = [w["revenue"] for w in weeks]
+    rev_target = goals.REVENUE
     step = 2000.0
     lo = int(min(revs) / step) * step
-    hi = (int(max(revs) / step) + 1) * step
+    hi = (int(max(revs + ([rev_target] if rev_target else [])) / step) + 1) * step
     if min(revs) - lo < step * 0.25:
         lo -= step
     lo = max(lo, 0.0)
@@ -259,6 +261,7 @@ def _charts_html(weeks: List[dict], target: float, axis_max: float) -> str:
         labels, flags,
         [{"name": "Revenue", "color": C_REVENUE, "values": revs}],
         lo, hi, rev_ticks, _money,
+        ref=((rev_target, f"${rev_target:,.0f} target") if rev_target else None),
         hollow=[bool(f) for f in flags], label_peak=True)
 
     have = [w for w in weeks if w["labor_days"]]
@@ -271,7 +274,8 @@ def _charts_html(weeks: List[dict], target: float, axis_max: float) -> str:
     tot = [_pct(w["foh"] + w["boh"] + w["mgr"], w["rev_basis"]) for w in have]
     lab_chart = _line_chart(
         "Labor % of revenue",
-        "FOH and BOH hourly, and total including manager salaries",
+        (f"Total includes manager salaries · goals: FOH {goals.FOH * 100:.1f}%, "
+         f"BOH {goals.BOH * 100:.1f}%, manager {goals.MGR * 100:.1f}%"),
         l_labels, l_flags,
         [{"name": "Total", "color": C_TOTAL, "values": tot},
          {"name": "FOH", "color": C_FOH, "values": foh},
@@ -293,7 +297,21 @@ def render_trends(uploads_dir: Path) -> Tuple[str, str]:
     tab_label = f"{_bd(weeks[0]['start']).upper()} – {_bdy(weeks[-1]['end']).upper()}"
 
     # ---------------- Revenue table ----------------
-    max_rev = max(w["revenue"] for w in weeks) or 1.0
+    rev_target = goals.REVENUE
+    max_rev = max([w["revenue"] for w in weeks] + [rev_target]) * 1.04 or 1.0
+
+    def vs_target(revenue: float, n_weeks: float = 1.0) -> str:
+        if not rev_target:
+            return '<td class="num pending">—</td>'
+        tgt = rev_target * n_weeks
+        d = revenue - tgt
+        cls = "delta-up" if d >= 0 else "delta-down"
+        arrow = "▲" if d >= 0 else "▼"
+        return (f'<td class="num {cls}">{arrow} {revenue / tgt * 100:.0f}%'
+                f'<span class="base"> ({d:+,.0f})</span></td>')
+
+    rev_tick = (f'<div class="tr-target" style="left:{rev_target / max_rev * 100:.2f}%" '
+                f'title="${rev_target:,.0f} weekly target"></div>') if rev_target else ""
     rev_rows = ""
     for w in weeks:
         closure = bool(w["notes"])
@@ -313,8 +331,9 @@ def render_trends(uploads_dir: Path) -> Tuple[str, str]:
         rev_rows += f"""
       <tr class="{'tr-closure' if closure else ''}">
         <td class="day-cell"><span class="tr-week">{_week_range(w['start'])}</span>{chips}</td>
-        <td class="tr-barcell"><div class="tr-track" title="{tip}"><div class="tr-bar" style="width:{width:.1f}%"></div></div></td>
+        <td class="tr-barcell"><div class="tr-track" title="{tip}"><div class="tr-bar" style="width:{width:.1f}%"></div>{rev_tick}</div></td>
         <td class="num strong">${w['revenue']:,.0f}</td>
+        {vs_target(w['revenue'])}
         {wow}
         <td class="num">{w['open_days']}</td>
         <td class="num">${w['avg_open_day']:,.0f}</td>
@@ -334,6 +353,7 @@ def render_trends(uploads_dir: Path) -> Tuple[str, str]:
         <td class="day-cell">{len(weeks)}-week total</td>
         <td class="tr-barcell"></td>
         <td class="num strong">${tot_rev:,.0f}</td>
+        {vs_target(tot_rev, len(weeks))}
         {span_cell}
         <td class="num">{tot_open}</td>
         <td class="num">${(tot_rev / tot_open if tot_open else 0):,.0f}</td>
@@ -349,9 +369,17 @@ def render_trends(uploads_dir: Path) -> Tuple[str, str]:
     axis_max = float(int(axis_max / 5.0 + 0.999) * 5)   # round up to a clean 5%
     tick_left = target / axis_max * 100.0
 
-    def money_pct(amount: float, basis: float) -> str:
-        return (f'<td class="num">${amount:,.0f} '
-                f'<span class="base">{_pct(amount, basis):.1f}%</span></td>')
+    def money_pct(amount: float, basis: float, goal_frac: float = None,
+                  strong: bool = False) -> str:
+        pct = _pct(amount, basis)
+        goal_line = ""
+        if goal_frac is not None:
+            g = goals.gap(pct, goal_frac)
+            cls = "over" if g > 0.05 else "under"
+            word = "at goal" if abs(g) < 0.05 else (f"{g:+.1f} pts vs goal")
+            goal_line = f'<span class="tr-goal {cls}">{word}</span>'
+        return (f'<td class="num{" strong" if strong else ""}">${amount:,.0f} '
+                f'<span class="base">{pct:.1f}%</span>{goal_line}</td>')
 
     def verdict(total_pct: float) -> str:
         diff = total_pct - target
@@ -399,10 +427,10 @@ def render_trends(uploads_dir: Path) -> Tuple[str, str]:
         labor_rows += f"""
       <tr class="{'tr-closure' if closure else ''}">
         <td class="day-cell"><span class="tr-week">{label}</span>{cov}</td>
-        {money_pct(w['foh'], basis)}
-        {money_pct(w['boh'], basis)}
-        {money_pct(w['mgr'], basis)}
-        <td class="num strong">${total:,.0f} <span class="base">{fp + bp + mp:.1f}%</span></td>
+        {money_pct(w['foh'], basis, goals.FOH)}
+        {money_pct(w['boh'], basis, goals.BOH)}
+        {money_pct(w['mgr'], basis, goals.MGR)}
+        {money_pct(total, basis, strong=True)}
         <td class="tr-barcell">{stack(fp, bp, mp, label)}</td>
         <td class="num">{verdict(fp + bp + mp)}</td>
       </tr>"""
@@ -415,10 +443,10 @@ def render_trends(uploads_dir: Path) -> Tuple[str, str]:
     labor_rows += f"""
       <tr class="wtd-row">
         <td class="day-cell">{len(weeks)}-week average</td>
-        {money_pct(s_foh, s_basis)}
-        {money_pct(s_boh, s_basis)}
-        {money_pct(s_mgr, s_basis)}
-        <td class="num strong">${s_foh + s_boh + s_mgr:,.0f} <span class="base">{s_total_pct:.1f}%</span></td>
+        {money_pct(s_foh, s_basis, goals.FOH)}
+        {money_pct(s_boh, s_basis, goals.BOH)}
+        {money_pct(s_mgr, s_basis, goals.MGR)}
+        {money_pct(s_foh + s_boh + s_mgr, s_basis, strong=True)}
         <td class="tr-barcell">{stack(s_fp, s_bp, s_mp, f"{len(weeks)}-week average")}</td>
         <td class="num">{verdict(s_total_pct)}</td>
       </tr>"""
@@ -449,20 +477,22 @@ def render_trends(uploads_dir: Path) -> Tuple[str, str]:
     <div class="k">{len(weeks)}-Week Revenue</div>
     <div class="v">${tot_rev:,.0f}</div>
     <div class="meta">${tot_rev / len(weeks):,.0f} avg per week</div>
+    <div class="meta">{goals.revenue_meta(tot_rev / len(weeks))}</div>
   </div>
   <div class="col">
     <div class="k">FOH Hourly</div>
     <div class="v">${s_foh:,.0f} <span class="v-pct">{s_fp:.1f}%</span></div>
-    <div class="meta">Toast clock-in · baristas &amp; cashiers</div>
+    <div class="meta">{goals.pct_meta(s_fp, goals.FOH)}</div>
   </div>
   <div class="col">
     <div class="k">BOH Hourly</div>
     <div class="v">${s_boh:,.0f} <span class="v-pct">{s_bp:.1f}%</span></div>
-    <div class="meta">Toast clock-in · production cooks</div>
+    <div class="meta">{goals.pct_meta(s_bp, goals.BOH)}</div>
   </div>
   <div class="col">
     <div class="k">Manager Salaries</div>
     <div class="v">${s_mgr:,.0f} <span class="v-pct">{s_mp:.1f}%</span></div>
+    <div class="meta">{goals.pct_meta(s_mp, goals.MGR)}</div>
     <div class="meta">{alloc}% allocated to AD · {100 - alloc}% to WCC</div>
   </div>
   <div class="col">
@@ -479,13 +509,13 @@ def render_trends(uploads_dir: Path) -> Tuple[str, str]:
   <div class="tr-scroll">
   <table class="daily-summary accuracy trends-table">
     <thead><tr>
-      <th>Week</th><th class="tr-barhead"></th><th>Revenue</th><th>vs prior week</th><th>Open days</th><th>Avg / open day</th>
+      <th>Week</th><th class="tr-barhead"></th><th>Revenue</th><th>vs ${rev_target:,.0f} target</th><th>vs prior week</th><th>Open days</th><th>Avg / open day</th>
     </tr></thead>
     <tbody>{rev_rows}
     </tbody>
   </table>
   </div>
-  <div class="acc-note">Net sales from Toast, Monday–Sunday weeks.{closure_note}</div>
+  <div class="acc-note">Net sales from Toast, Monday–Sunday weeks. The tick on each bar is the ${rev_target:,.0f} weekly target; "vs target" is the share of it reached.{closure_note}</div>
 </section>
 
 <section class="proj-accuracy trends">
@@ -500,7 +530,7 @@ def render_trends(uploads_dir: Path) -> Tuple[str, str]:
   <div class="tr-scroll">
   <table class="daily-summary accuracy trends-table">
     <thead><tr>
-      <th>Week</th><th>FOH</th><th>BOH</th><th>Manager</th><th>Total</th><th class="tr-barhead"></th><th>vs {target:.0f}% target</th>
+      <th>Week</th><th>FOH · goal {goals.FOH * 100:.1f}%</th><th>BOH · goal {goals.BOH * 100:.1f}%</th><th>Manager · goal {goals.MGR * 100:.1f}%</th><th>Total · target {target:.0f}%</th><th class="tr-barhead"></th><th>vs {target:.0f}% target</th>
     </tr></thead>
     <tbody>{labor_rows}
     </tbody>
@@ -550,6 +580,12 @@ table.trends-table tr.tr-closure td { background: rgba(191,58,43,0.06); }
 .trends .tr-sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
 .trends .tr-sw-line { display: inline-block; width: 2px; height: 14px; background: var(--ink); }
 .trends .tr-legend .tr-axis { margin-left: auto; }
+.trends .tr-goal { display: block; margin-top: 2px; font-size: 11px; font-weight: 600;
+  white-space: nowrap; }
+.trends .tr-goal.over { color: #AF3528; }
+.trends .tr-goal.under { color: #2D6238; }
+.trends .tr-track { position: relative; }
+.trends .tr-track .tr-target { top: -4px; bottom: -4px; }
 .trends .tr-verdict { font-weight: 600; white-space: nowrap; }
 .trends .tr-verdict.over { color: #AF3528; }
 .trends .tr-verdict.under, .trends .tr-verdict.ok { color: #2D6238; }

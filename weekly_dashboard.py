@@ -27,6 +27,8 @@ from break_scheduler import assign_breaks
 from csv_analyzer import build_projection_from_csvs, TastFiles
 
 
+import goals as _goals
+
 # Display window: 6am to 11pm inclusive
 DISPLAY_HOURS = list(range(6, 24))
 
@@ -765,20 +767,24 @@ def _build_html(day_data, max_orders, max_sales, max_per_item,
     <div class="k">Projected Weekly Sales</div>
     <div class="v">${week_sales:,.0f}</div>
     <div class="meta">{date_range_str}</div>
+    <div class="meta">{_goals.revenue_meta(week_sales)}</div>
   </div>
   <div class="col">
     <div class="k">FOH Hourly</div>
     <div class="v">${week_foh:,.0f} <span class="v-pct">{foh_pct:.1f}%</span></div>
+    <div class="meta">{_goals.pct_meta(foh_pct, _goals.FOH)}</div>
     <div class="meta">{week_foh_hrs:.1f} paid hrs · {week_foh_shift_count} shifts</div>
   </div>
   <div class="col">
     <div class="k">BOH Hourly <span class="v-pct">incl. donut</span></div>
     <div class="v">${week_boh_a:,.0f} <span class="v-pct">{boh_pct_a:.1f}%</span></div>
+    <div class="meta">{_goals.pct_meta(boh_pct_a, _goals.BOH)}</div>
     <div class="meta">{week_boh_hrs_a:.1f} paid hrs · {week_boh_count_a} shifts</div>
   </div>
   <div class="col">
     <div class="k">Manager Salaries</div>
     <div class="v">${mgr_weekly:,.0f} <span class="v-pct">{mgr_pct:.1f}%</span></div>
+    <div class="meta">{_goals.pct_meta(mgr_pct, _goals.MGR)}</div>
     <div class="meta">{int(config.MANAGER_SALARY_ALLOCATION*100)}% of ${(config.FOH_MANAGER_ANNUAL_SALARY_FULL + config.BOH_MANAGER_ANNUAL_SALARY_FULL)/1000:g}K/yr</div>
   </div>
   <div class="col">

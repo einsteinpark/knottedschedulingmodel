@@ -56,14 +56,26 @@ SEVENSHIFTS_LOCATION_ID  = os.getenv("SEVENSHIFTS_LOCATION_ID", "")  # optional 
 # FINANCIAL TARGETS
 # =============================================================================
 # Labor target is set directly (not derived from prime cost) per operator decision.
-LABOR_TARGET_PCT        = 0.25   # 25% of net sales
+LABOR_TARGET_PCT        = 0.32   # 32% of net sales — TOTAL labor incl. manager salaries
+
+# Component goals (share of net sales), set by the operator Dec 2026. They sum
+# to 31.5%, leaving 0.5 pt of headroom under the 32% total target.
+FOH_LABOR_GOAL_PCT      = 0.135  # FOH hourly (baristas / cashiers)
+BOH_LABOR_GOAL_PCT      = 0.125  # BOH hourly (production cooks)
+MANAGER_LABOR_GOAL_PCT  = 0.055  # allocated manager salaries
+# Hourly-only goal (FOH + BOH), for views that exclude manager salaries.
+HOURLY_LABOR_GOAL_PCT   = FOH_LABOR_GOAL_PCT + BOH_LABOR_GOAL_PCT   # 26%
+
+# Weekly net-sales target. At this level the allocated manager salaries
+# ($1,519/wk) are exactly the 5.5% manager goal.
+WEEKLY_REVENUE_TARGET   = 27618.0
 
 # Reference figures (informational — no longer drive the target):
 TARGET_PRIME_COST_PCT   = 0.60   # COGS + labor combined
 ASSUMED_COGS_PCT        = 0.32   # plug-in: what we expect food/bev cost to be
 
 # Tolerance: weekly result is acceptable within this band of target
-LABOR_WEEK_TOLERANCE    = 0.02   # i.e. 23%–27% is OK
+LABOR_WEEK_TOLERANCE    = 0.02   # i.e. 30%–34% is OK
 
 # ---- Baseline window: how many trailing weeks define "typical" ----
 # 4 weeks (narrowed from 8 in Aug 2026): the longer window still reached back

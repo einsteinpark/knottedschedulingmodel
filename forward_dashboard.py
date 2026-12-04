@@ -38,6 +38,9 @@ DAY_NAMES_FULL = ["Monday", "Tuesday", "Wednesday", "Thursday",
 DAY_NAMES_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 
 
+import goals as _goals
+
+
 def _role_class_for_label(label: str) -> str:
     return "closer" if label.lower().startswith("closer") else "front"
 
@@ -739,20 +742,24 @@ def render_sheet_2(uploads_dir: Path, week_config: Optional[WeekConfig] = None) 
     <div class="k">Projected Weekly Sales</div>
     <div class="v">${total_sales:,.0f}</div>
     <div class="meta">{week_range}</div>
+    <div class="meta">{_goals.revenue_meta(total_sales)}</div>
   </div>
   <div class="col">
     <div class="k">FOH Hourly</div>
     <div class="v">${week_foh:,.0f} <span class="v-pct">{foh_pct:.1f}%</span></div>
+    <div class="meta">{_goals.pct_meta(foh_pct, _goals.FOH)}</div>
     <div class="meta">{week_foh_hrs:.1f} paid hrs · {week_foh_shift_count} shifts</div>
   </div>
   <div class="col">
     <div class="k">BOH Hourly</div>
     <div class="v">${week_boh:,.0f} <span class="v-pct">{boh_pct:.1f}%</span></div>
+    <div class="meta">{_goals.pct_meta(boh_pct, _goals.BOH)}</div>
     <div class="meta">{week_boh_hrs:.1f} paid hrs · {week_boh_shift_count} shifts</div>
   </div>
   <div class="col">
     <div class="k">Manager Salaries</div>
     <div class="v">${mgr_weekly:,.0f} <span class="v-pct">{mgr_pct:.1f}%</span></div>
+    <div class="meta">{_goals.pct_meta(mgr_pct, _goals.MGR)}</div>
     <div class="meta">{int(config.MANAGER_SALARY_ALLOCATION*100)}% of ${(config.FOH_MANAGER_ANNUAL_SALARY_FULL + config.BOH_MANAGER_ANNUAL_SALARY_FULL)/1000:g}K/yr · {int(config.MANAGER_SALARY_ALLOCATION*100)}% to WCC</div>
   </div>
   <div class="col">
@@ -793,7 +800,9 @@ def _render_labor_outlook(
     act_sales = actual_sales_by_date(uploads_dir)
     act_labor = actual_labor_by_date(uploads_dir)
     pd_by_date = {p["date"]: p for p in per_day_labor}
-    target_pct = config.LABOR_TARGET_PCT * 100
+    # This section is hourly FOH + BOH only (no manager), so it is measured
+    # against the hourly goal rather than the total-labor target.
+    target_pct = _goals.HOURLY * 100
 
     def money(x: float) -> str:
         return f"${x:,.0f}"
@@ -926,7 +935,7 @@ def _render_labor_outlook(
       <div class="bl-k">Total labor % — up-to-date</div>
       <div class="bl-v">{blended_pct:.1f}%</div>
       <div class="bl-meta">Projected {proj_pct:.1f}% ·
-        <span class="{pct_dcls}">{pct_delta:+.1f} pp</span> · target {target_pct:.0f}%</div>
+        <span class="{pct_dcls}">{pct_delta:+.1f} pp</span> · hourly goal {target_pct:.0f}% (FOH + BOH)</div>
     </div>
   </div>
   <div class="acc-note">Rolling week = actual labor on closed days + projected labor on the
@@ -953,8 +962,9 @@ def _render_day_block(
     short = DAY_NAMES_SHORT[dow]
     d_str = _md(d)
 
-    # Daily metadata for the right-side stats
-    target_pct = config.LABOR_TARGET_PCT * 100
+    # Daily metadata for the right-side stats. The day's Labor % is hourly
+    # FOH + BOH only, so it is graded against the hourly goal.
+    target_pct = _goals.HOURLY * 100
     daily_labor_pct = (foh_cost + boh_cost) / day_sales * 100 if day_sales else 0
     pct_cls = "ok" if abs(daily_labor_pct - target_pct) <= 2 else ("over" if daily_labor_pct > target_pct else "under")
 
