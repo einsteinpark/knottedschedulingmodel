@@ -665,7 +665,7 @@ def _build_html(day_data, max_orders, max_sales, max_per_item,
         date_range_str = ""
         tab1_dates = ""
 
-    # Tab date ranges: previous (2), current (3), forward (4)
+    # Tab date ranges: previous (2), current (4), forward (5); trends (3) is set below
     try:
         from forward_projection import PROJECTED_DATES, CURRENT_WEEK_DATES, PREVIOUS_WEEK_DATES
         _pv0, _pv1 = PREVIOUS_WEEK_DATES[0], PREVIOUS_WEEK_DATES[-1]
@@ -742,6 +742,17 @@ def _build_html(day_data, max_orders, max_sales, max_per_item,
         sheet_current_html = ""
         sheet_forward_html = ""
         sheet_2_css = ""
+
+    # Trends tab (3): last 4 completed weeks of actual revenue + labor %.
+    try:
+        from trends_dashboard import render_trends, TRENDS_CSS
+        trends_html, tab_trends_dates = render_trends(uploads_dir)
+        trends_css = TRENDS_CSS
+    except Exception as e:
+        import traceback
+        print(f"[warning] trends panel failed: {e}")
+        traceback.print_exc()
+        trends_html, tab_trends_dates, trends_css = "", "", ""
 
     # -- Tab 1a (Pre-DF baseline): same schedule + overnight donut prep --------
     panel_1a = f"""<div id="tab-baseline-a" class="tab-panel active" role="tabpanel">
@@ -1187,6 +1198,7 @@ header.masthead {{
 
 {sheet_2_css}
 {RESTYLE_CSS}
+{trends_css}
 </style></head>
 <body>
 <nav class="tabs" role="tablist">
@@ -1200,13 +1212,18 @@ header.masthead {{
     <span class="tab-title">Previous Week</span>
     <span class="tab-sub">{tab_previous_dates}</span>
   </button>
-  <button class="tab-btn" data-tab="current-week" role="tab" aria-selected="false">
+  <button class="tab-btn" data-tab="trends" role="tab" aria-selected="false">
     <span class="tab-num">3</span>
+    <span class="tab-title">Trends</span>
+    <span class="tab-sub">{tab_trends_dates}</span>
+  </button>
+  <button class="tab-btn" data-tab="current-week" role="tab" aria-selected="false">
+    <span class="tab-num">4</span>
     <span class="tab-title">Current Week</span>
     <span class="tab-sub">{tab_current_dates}</span>
   </button>
   <button class="tab-btn" data-tab="projection" role="tab" aria-selected="false">
-    <span class="tab-num">4</span>
+    <span class="tab-num">5</span>
     <span class="tab-title">Forward Projection</span>
     <span class="tab-sub">{tab_forward_dates}</span>
   </button>
@@ -1218,6 +1235,10 @@ header.masthead {{
 <div id="tab-previous-week" class="tab-panel" role="tabpanel">
 {sheet_previous_html}
 </div><!-- /tab-previous-week -->
+
+<div id="tab-trends" class="tab-panel" role="tabpanel">
+{trends_html}
+</div><!-- /tab-trends -->
 
 <div id="tab-current-week" class="tab-panel" role="tabpanel">
 {sheet_current_html}

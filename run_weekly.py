@@ -41,6 +41,34 @@ def current_monday(today: date = None) -> date:
     return today - timedelta(days=today.weekday())
 
 
+def _labor_pull_start(data_dir: Path, week_start: date, weeks_back: int = 5) -> date:
+    """First date to pull Toast labor for: the previous Monday by default, or
+    earlier if an open day (net sales > 0) in the last `weeks_back` completed
+    weeks is missing from actual_labor.csv."""
+    import csv
+    default = week_start - timedelta(days=7)
+    floor = week_start - timedelta(days=7 * weeks_back)
+    try:
+        have = set()
+        labor_file = data_dir / "actual_labor.csv"
+        if labor_file.exists():
+            with labor_file.open() as f:
+                have = {r["date"].strip() for r in csv.DictReader(f) if r.get("date")}
+        gaps = []
+        with (data_dir / "Sales_by_day.csv").open() as f:
+            for r in csv.DictReader(f):
+                try:
+                    d = datetime.strptime(r["yyyyMMdd"].strip(), "%Y%m%d").date()
+                    net = float(r.get("Net sales") or 0)
+                except (KeyError, ValueError):
+                    continue
+                if floor <= d < default and net > 0 and d.isoformat() not in have:
+                    gaps.append(d)
+        return min(gaps) if gaps else default
+    except Exception:
+        return default
+
+
 def run(args) -> dict:
     summary = {"ran_at": datetime.now().isoformat(timespec="seconds")}
     today = date.today()
@@ -60,10 +88,14 @@ def run(args) -> dict:
         # Pulls the previous week too (merged into the file, never truncated) so
         # the Previous Week tab keeps its labor actuals after the week rolls and
         # Sunday -- which only finalizes on Monday's run -- is not dropped.
+        # The Trends tab needs complete labor for the last 4 completed weeks, so
+        # if any open day in that window has no labor row yet (older Sundays
+        # were never saved), the pull reaches back to the earliest gap once.
         try:
             from integrations import toast_labor_sync
+            labor_start = _labor_pull_start(DATA, week_start)
             summary["toast_labor"] = toast_labor_sync.write_actual_labor(
-                DATA, week_start - timedelta(days=7), yesterday)
+                DATA, labor_start, yesterday)
             print(f"[toast-labor] {summary['toast_labor']}")
         except Exception as e:
             print(f"[toast-labor] skipped: {e}")
