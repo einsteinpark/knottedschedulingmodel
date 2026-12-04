@@ -103,6 +103,185 @@ def _pct(n: float, d: float) -> float:
     return n / d * 100.0 if d else 0.0
 
 
+# Series colours (validated as a set: every pair >= 17 OKLab dE, >= 17 under
+# simulated colour-blindness, >= 3:1 on the card surface). Colour follows the
+# entity everywhere on the tab: lines, stacked bars and legends.
+C_REVENUE = "#2F4B3C"
+C_FOH = "#6f9148"
+C_BOH = "#3e4c58"
+C_MGR = "#B9791F"
+C_TOTAL = "#16221B"
+
+PLOT_H = 220          # px; fixed so label spacing can be reasoned about
+END_GAP_PX = 16       # minimum vertical distance between end labels
+
+
+def _line_chart(title: str, subtitle: str, x_labels: List[str], x_flags: List[str],
+                series: List[dict], y_min: float, y_max: float, ticks: List[float],
+                fmt, ref: Tuple[float, str] = None, hollow: List[bool] = None,
+                label_peak: bool = False) -> str:
+    """A small responsive line chart: lines in a stretched SVG, everything else
+    (dots, labels, grid, tooltip) as percent-positioned HTML so text stays
+    crisp at any width. series = [{name, color, values}]."""
+    n = len(x_labels)
+    hollow = hollow or [False] * n
+
+    def xp(i: int) -> float:
+        return (i + 0.5) / n * 100.0
+
+    def yp(v: float) -> float:
+        return (v - y_min) / (y_max - y_min) * 100.0
+
+    grid = "".join(
+        f'<div class="tr-gl" style="bottom:{yp(t):.2f}%"><span class="tr-yt">{fmt(t)}</span></div>'
+        for t in ticks)
+    ref_html = ""
+    if ref:
+        ref_html = (f'<div class="tr-ref" style="bottom:{yp(ref[0]):.2f}%">'
+                    f'<span>{ref[1]}</span></div>')
+
+    lines = ""
+    dots = ""
+    for s_ in series:
+        pts = " ".join(f"{xp(i):.2f},{100 - yp(v):.2f}" for i, v in enumerate(s_["values"]))
+        lines += (f'<polyline points="{pts}" fill="none" stroke="{s_["color"]}" '
+                  f'stroke-width="2" stroke-linejoin="round" stroke-linecap="round" '
+                  f'vector-effect="non-scaling-stroke"/>')
+        for i, v in enumerate(s_["values"]):
+            style = f'left:{xp(i):.2f}%;bottom:{yp(v):.2f}%;'
+            if hollow[i]:
+                dots += (f'<i class="tr-dot tr-dot-hollow" style="{style}'
+                         f'border-color:{s_["color"]}"></i>')
+            else:
+                dots += f'<i class="tr-dot" style="{style}background:{s_["color"]}"></i>'
+
+    # End labels (last point of each series), nudged apart only as far as needed.
+    ends = sorted(([yp(s_["values"][-1]) * PLOT_H / 100.0, s_] for s_ in series),
+                  key=lambda e: e[0])
+    for _ in range(4):
+        for a, b in zip(ends, ends[1:]):
+            gap = b[0] - a[0]
+            if gap < END_GAP_PX:
+                push = (END_GAP_PX - gap) / 2.0
+                a[0] -= push
+                b[0] += push
+    end_html = ""
+    multi = len(series) > 1
+    for y_px, s_ in ends:
+        name = f'{s_["name"]} ' if multi else ""
+        end_html += (f'<span class="tr-end" style="left:{xp(n - 1):.2f}%;bottom:{y_px:.1f}px">'
+                     f'<i class="tr-key" style="background:{s_["color"]}"></i>'
+                     f'{name}<b>{fmt(s_["values"][-1])}</b></span>')
+    peak_html = ""
+    if label_peak and not multi:
+        vals = series[0]["values"]
+        i = max(range(n), key=lambda k: vals[k])
+        if i != n - 1:
+            peak_html = (f'<span class="tr-peak" style="left:{xp(i):.2f}%;'
+                         f'bottom:{yp(vals[i]):.2f}%"><b>{fmt(vals[i])}</b></span>')
+
+    hits = ""
+    for i in range(n):
+        rows = "".join(
+            f'<div class="tr-tiprow"><i class="tr-key" style="background:{s_["color"]}"></i>'
+            f'<b>{fmt(s_["values"][i])}</b><span>{s_["name"]}</span></div>'
+            for s_ in sorted(series, key=lambda z: -z["values"][i]))
+        flag = f'<div class="tr-tipflag">{x_flags[i]}</div>' if x_flags[i] else ""
+        edge = " tr-hit-first" if i == 0 else (" tr-hit-last" if i == n - 1 else "")
+        hits += (f'<div class="tr-hit{edge}" tabindex="0" style="left:{i / n * 100:.2f}%;'
+                 f'width:{100 / n:.2f}%"><div class="tr-cross"></div>'
+                 f'<div class="tr-tip"><div class="tr-tiphead">{x_labels[i]}</div>'
+                 f'{rows}{flag}</div></div>')
+
+    xaxis = "".join(
+        f'<div class="tr-xl" style="left:{xp(i):.2f}%"><span>{x_labels[i]}</span>'
+        + (f'<em>{x_flags[i]}</em>' if x_flags[i] else "") + '</div>'
+        for i in range(n))
+
+    legend = ""
+    if multi:
+        legend = '<div class="tr-legend">' + "".join(
+            f'<span><i class="tr-key" style="background:{s_["color"]}"></i>{s_["name"]}</span>'
+            for s_ in series) + '</div>'
+    summary = "; ".join(
+        f'{s_["name"]}: ' + ", ".join(f"{x_labels[i]} {fmt(v)}" for i, v in enumerate(s_["values"]))
+        for s_ in series)
+    return f"""
+  <div class="tr-chartcard">
+    <div class="tr-charttitle">{title}</div>
+    <div class="tr-chartsub">{subtitle}</div>
+    {legend}
+    <div class="tr-plotwrap">
+      <div class="tr-plot" role="img" aria-label="{title}. {summary}">
+        {grid}{ref_html}
+        <svg class="tr-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">{lines}</svg>
+        {dots}{end_html}{peak_html}{hits}
+      </div>
+      <div class="tr-xaxis">{xaxis}</div>
+    </div>
+  </div>"""
+
+
+def _money(v: float) -> str:
+    return f"${v / 1000:.0f}K" if abs(v) % 1000 < 1e-6 else f"${v:,.0f}"
+
+
+def _share(v: float) -> str:
+    return f"{v:.0f}%" if abs(v - round(v)) < 1e-6 and round(v) % 10 == 0 else f"{v:.1f}%"
+
+
+def _charts_html(weeks: List[dict], target: float, axis_max: float) -> str:
+    labels = [_week_range(w["start"]) for w in weeks]
+    flags = []
+    for w in weeks:
+        closed = sum(1 for nt in w["notes"] if nt.startswith("Closed"))
+        short = len(w["notes"]) - closed
+        bits = []
+        if closed:
+            bits.append("1 day closed" if closed == 1 else f"{closed} days closed")
+        if short:
+            bits.append("1 short-hours day" if short == 1 else f"{short} short-hours days")
+        flags.append(" · ".join(bits))
+
+    revs = [w["revenue"] for w in weeks]
+    step = 2000.0
+    lo = int(min(revs) / step) * step
+    hi = (int(max(revs) / step) + 1) * step
+    if min(revs) - lo < step * 0.25:
+        lo -= step
+    lo = max(lo, 0.0)
+    rev_ticks = [lo + step * i for i in range(int((hi - lo) / step) + 1)]
+    any_flag = any(flags)
+    rev_chart = _line_chart(
+        "Weekly revenue",
+        "Net sales per week"
+        + (" · hollow point = week with a closure or short-hours day" if any_flag else ""),
+        labels, flags,
+        [{"name": "Revenue", "color": C_REVENUE, "values": revs}],
+        lo, hi, rev_ticks, _money,
+        hollow=[bool(f) for f in flags], label_peak=True)
+
+    have = [w for w in weeks if w["labor_days"]]
+    if len(have) < 2:
+        return f'<section class="trends tr-charts tr-charts-one">{rev_chart}</section>'
+    l_labels = [_week_range(w["start"]) for w in have]
+    l_flags = [flags[weeks.index(w)] for w in have]
+    foh = [_pct(w["foh"], w["rev_basis"]) for w in have]
+    boh = [_pct(w["boh"], w["rev_basis"]) for w in have]
+    tot = [_pct(w["foh"] + w["boh"] + w["mgr"], w["rev_basis"]) for w in have]
+    lab_chart = _line_chart(
+        "Labor % of revenue",
+        "FOH and BOH hourly, and total including manager salaries",
+        l_labels, l_flags,
+        [{"name": "Total", "color": C_TOTAL, "values": tot},
+         {"name": "FOH", "color": C_FOH, "values": foh},
+         {"name": "BOH", "color": C_BOH, "values": boh}],
+        0.0, axis_max, [float(t) for t in range(0, int(axis_max) + 1, 10)], _share,
+        ref=(target, f"{target:.0f}% target"),
+        hollow=[bool(f) for f in l_flags])
+    return f'<section class="trends tr-charts">{rev_chart}{lab_chart}</section>'
+
+
 def render_trends(uploads_dir: Path) -> Tuple[str, str]:
     """Returns (panel_html, tab_date_label)."""
     weeks = build_trends(uploads_dir)
@@ -247,6 +426,8 @@ def render_trends(uploads_dir: Path) -> Tuple[str, str]:
                     "compared against revenue on the same days only (manager salary "
                     "prorated to match); those rows are labeled." if partial else "")
 
+    charts_html = _charts_html(weeks, target, axis_max)
+
     # ---------------- Summary card ----------------
     diff = s_total_pct - target
     if abs(diff) <= tol:
@@ -290,6 +471,8 @@ def render_trends(uploads_dir: Path) -> Tuple[str, str]:
     <div class="meta">{v_txt} of {target:.0f}%</div>
   </div>
 </section>
+
+{charts_html}
 
 <section class="proj-accuracy trends">
   <div class="acc-title">Weekly Revenue — last {len(weeks)} completed weeks</div>
@@ -347,7 +530,7 @@ table.trends-table tr.tr-closure td { background: rgba(191,58,43,0.06); }
 .trends th.tr-barhead, .trends td.tr-barcell { width: 30%; min-width: 150px; }
 /* revenue bars: one hue, square at the baseline, rounded data end */
 .trends .tr-track { height: 14px; }
-.trends .tr-bar { height: 100%; background: #5d7a3d; border-radius: 0 4px 4px 0; }
+.trends .tr-bar { height: 100%; background: #2F4B3C; border-radius: 0 4px 4px 0; }
 /* labor stack: share of revenue on one shared axis, 2px surface gaps */
 .trends .tr-stack { position: relative; height: 22px; }
 .trends .tr-segs { position: absolute; left: 0; right: 0; top: 6px; height: 10px;
@@ -356,7 +539,7 @@ table.trends-table tr.tr-closure td { background: rgba(191,58,43,0.06); }
 .trends .tr-seg { height: 100%; box-sizing: border-box;
   border-right: 2px solid transparent; background-clip: padding-box; }
 .trends .tr-seg:last-child { border-right: none; border-radius: 0 4px 4px 0; }
-.trends .tr-foh, .trends .tr-sw.tr-foh { background: #5d7a3d; }
+.trends .tr-foh, .trends .tr-sw.tr-foh { background: #6f9148; }
 .trends .tr-boh, .trends .tr-sw.tr-boh { background: #3e4c58; }
 .trends .tr-mgr, .trends .tr-sw.tr-mgr { background: #B9791F; }
 .trends .tr-target { position: absolute; top: 0; bottom: 0; width: 2px;
@@ -371,4 +554,60 @@ table.trends-table tr.tr-closure td { background: rgba(191,58,43,0.06); }
 .trends .tr-verdict.over { color: #AF3528; }
 .trends .tr-verdict.under, .trends .tr-verdict.ok { color: #2D6238; }
 .trends .acc-note { max-width: 980px; }
+
+/* ---- line charts ---- */
+section.tr-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 0 0 18px; }
+section.tr-charts.tr-charts-one { grid-template-columns: 1fr; }
+.tr-chartcard { background: var(--card); border: 1px solid var(--rule); border-radius: 10px;
+  padding: 18px 20px 16px; min-width: 0; }
+.tr-charttitle { font-family: var(--label); font-size: 11px; font-weight: 600;
+  letter-spacing: 0.16em; text-transform: uppercase; color: var(--terracotta); }
+.tr-chartsub { font-size: 12px; color: var(--ink-soft); margin: 4px 0 8px; }
+.tr-charts .tr-legend { margin: 0 0 4px; }
+.tr-key { display: inline-block; width: 14px; height: 2px; border-radius: 1px; flex: none;
+  vertical-align: middle; }
+.tr-plotwrap { padding: 14px 104px 0 44px; }
+.tr-plot { position: relative; height: 220px; }
+.tr-gl { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--rule); }
+.tr-yt { position: absolute; right: 100%; top: -8px; margin-right: 8px; font-size: 11px;
+  color: var(--ink-soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tr-ref { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--ink-soft); }
+.tr-ref span { position: absolute; left: 4px; bottom: 3px; font-size: 10.5px; font-weight: 600;
+  color: var(--ink-soft); white-space: nowrap; }
+svg.tr-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.tr-dot { position: absolute; width: 9px; height: 9px; border-radius: 50%;
+  transform: translate(-50%, 50%); box-shadow: 0 0 0 2px var(--card); }
+.tr-dot.tr-dot-hollow { background: var(--card); border: 2px solid; box-sizing: border-box;
+  width: 11px; height: 11px; }
+.tr-end { position: absolute; transform: translateY(50%); margin-left: 12px; font-size: 12px;
+  color: var(--ink-soft); white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;
+  line-height: 1; }
+.tr-end b, .tr-peak b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.tr-peak { position: absolute; transform: translate(-50%, -10px); font-size: 12px;
+  white-space: nowrap; line-height: 1; }
+.tr-xaxis { position: relative; height: 40px; margin-top: 8px; }
+.tr-xl { position: absolute; transform: translateX(-50%); text-align: center; font-size: 11px;
+  color: var(--ink-soft); white-space: nowrap; line-height: 1.35; }
+.tr-xl span { display: block; }
+.tr-xl em { display: block; font-style: normal; font-weight: 600; color: #8A2419; font-size: 10.5px; }
+/* hover / keyboard focus: one column per week, crosshair + one tooltip for every series */
+.tr-hit { position: absolute; top: 0; bottom: 0; outline: none; z-index: 2; }
+.tr-cross { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; margin-left: -0.5px;
+  background: var(--ink-soft); opacity: 0; }
+.tr-tip { display: none; position: absolute; left: 50%; top: -6px; transform: translateX(-50%);
+  background: var(--ink); color: #F9F0EA; border-radius: 8px; padding: 9px 12px; font-size: 12px;
+  white-space: nowrap; z-index: 5; box-shadow: 0 4px 14px rgba(22,34,27,0.18); pointer-events: none; }
+.tr-hit:hover .tr-cross, .tr-hit:focus .tr-cross { opacity: 0.45; }
+.tr-hit:hover .tr-tip, .tr-hit:focus .tr-tip { display: block; }
+.tr-hit.tr-hit-last .tr-tip { left: auto; right: 40%; transform: none; }
+.tr-hit.tr-hit-first .tr-tip { left: 40%; transform: none; }
+.tr-tiphead { font-size: 11px; color: rgba(249,240,234,0.7); margin-bottom: 5px; }
+.tr-tiprow { display: flex; align-items: center; gap: 7px; line-height: 1.55; }
+.tr-tiprow b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.tr-tiprow span { color: rgba(249,240,234,0.72); }
+.tr-tip .tr-key { box-shadow: 0 0 0 1px rgba(249,240,234,0.55); }
+.tr-tipflag { margin-top: 5px; font-size: 11px; color: #F0A594; font-weight: 600; }
+@media (max-width: 900px) { section.tr-charts { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .tr-plotwrap { padding: 14px 92px 0 38px; }
+  .tr-xl { font-size: 10px; } }
 """
