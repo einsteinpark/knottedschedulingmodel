@@ -1,9 +1,8 @@
 {
-  "ran_at": "2026-12-13T05:26:55",
+  "ran_at": "2026-12-14T04:44:04",
   "toast": {
-    "orders": 7163,
+    "orders": 7150,
     "days": [
-      "2026-11-07",
       "2026-11-08",
       "2026-11-09",
       "2026-11-10",
@@ -38,30 +37,31 @@
       "2026-12-09",
       "2026-12-10",
       "2026-12-11",
-      "2026-12-12"
+      "2026-12-12",
+      "2026-12-13"
     ],
-    "net_total": 127567.27
+    "net_total": 127326.45
   },
   "toast_labor": {
-    "days": 13,
-    "foh_cost": 7040.53,
-    "boh_cost": 6368.96,
-    "total_hours": 703.3
+    "days": 7,
+    "foh_cost": 3930.71,
+    "boh_cost": 3722.82,
+    "total_hours": 379.9
   },
   "derived_wages": {
-    "foh_wage": 19.11,
-    "foh_hours": 1661.1,
-    "boh_wage": 21.52,
-    "boh_hours": 1342.1
+    "foh_wage": 19.12,
+    "foh_hours": 1672.5,
+    "boh_wage": 21.53,
+    "boh_hours": 1342.6
   },
   "sevenshifts": {
     "days": 7,
-    "total_hours": 512.5
+    "total_hours": 507.5
   },
   "weather": {
     "ok": true,
-    "days": 38,
-    "forecast_through": "2026-12-27",
+    "days": 39,
+    "forecast_through": "2026-12-28",
     "baseline_exclude": [
       "2026-12-01"
     ]
