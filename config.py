@@ -86,12 +86,15 @@ LABOR_WEEK_TOLERANCE    = 0.02   # i.e. 30%–34% is OK
 # toward the most recent (see BASELINE_DOW_WEIGHTS).
 BASELINE_WEEKS = 4
 
-# Per-DOW recency weights, most-recent occurrence first. Linear 4/3/2/1: most
-# recent week weighted 4x, then 3x, 2x, and oldest week 1x. The most recent week
-# carries 40% of each DOW baseline (4/10) — a strongly recency-biased 4-week
-# moving average that follows the trend closely.
+# Per-DOW recency weights, most-recent occurrence first. 5 / 3 / 1.5 / 0.5:
+# the most recent week carries 50% of each weekday's baseline, then 30%, 15%,
+# and 5% for the oldest. Moved from 4/3/2/1 (40/30/20/10) in Dec 2026 at the
+# operator's request for more weight on recency. Backtest on Aug-Dec 2026
+# (19 weeks): forward-week total error 8.4% -> 8.0% and over-projection bias
+# +5.4% -> +4.8%; per-day error unchanged (~13%). Going shorter than 4 weeks
+# or to last-week-only made individual days noisier, so the window stays 4.
 # If fewer than len() occurrences exist, the leading weights are used/renormalized.
-BASELINE_DOW_WEIGHTS = [4, 3, 2, 1]
+BASELINE_DOW_WEIGHTS = [5, 3, 1.5, 0.5]
 
 # Baseline/recency use only COMPLETED data strictly before the current week.
 # Derived from the run-date anchor so it rolls automatically.

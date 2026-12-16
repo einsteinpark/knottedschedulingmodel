@@ -640,7 +640,7 @@ def render_sheet_2(uploads_dir: Path, week_config: Optional[WeekConfig] = None) 
         {_lab_cell(boh_p, rev_b_l)}</tr>
     </tbody>
   </table>
-  <div class="acc-subtitle">Revenue &amp; items over {len(sales_days)} completed day(s) &middot; labor over {len(labor_days)} day(s) with clock-in. Baseline = 8-week recency-weighted normal.</div>
+  <div class="acc-subtitle">Revenue &amp; items over {len(sales_days)} completed day(s) &middot; labor over {len(labor_days)} day(s) with clock-in. Baseline = {getattr(config, 'BASELINE_WEEKS', 4)}-week recency-weighted normal.</div>
 </section>"""
 
             accuracy_section_html = scorecard_html + f"""

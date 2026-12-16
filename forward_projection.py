@@ -354,25 +354,40 @@ def _blurbs_for_week(week_dates: List[date], lift_intro: str) -> List[str]:
 # WeekConfig instances — the two parallel projections
 # -----------------------------------------------------------------------------
 
+def _baseline_desc() -> Tuple[int, str]:
+    """(weeks, 'A% / B% / ...') for the day-of-week baseline as configured, so
+    the method text on the dashboard can never drift from the weights in use."""
+    import config as _c
+    n = int(getattr(_c, "BASELINE_WEEKS", 4))
+    w = [float(x) for x in getattr(_c, "BASELINE_DOW_WEIGHTS", [1])][:n] or [1.0]
+    tot = sum(w) or 1.0
+    return n, " / ".join(f"{x / tot * 100:.0f}%" for x in w)
+
+
+_BL_WEEKS, _BL_SHARES = _baseline_desc()
+
 _CURRENT_LIFT_INTRO = (
-    "Baseline model (viral lift subsided). The Nate.Eatz social spike has faded, "
-    "so projections are now the plain per-day-of-week baseline: the most recent "
-    "8 occurrences of each weekday, weighted toward the last 2 weeks (weight 3 "
-    "each vs 1 for the oldest four). No separate viral lift is applied. As new "
-    "actuals land they fold into this window, so the baseline tracks the current "
-    "normal level on its own."
+    f"Baseline model. Each day is projected from the last {_BL_WEEKS} open "
+    f"occurrences of that weekday, weighted toward the most recent "
+    f"({_BL_SHARES}, newest first). Closures, holidays and major-storm days are "
+    "left out of the average. No separate viral lift is applied. Once a day of "
+    "this week finalizes, the remaining days are nudged by half of how the "
+    "finished days ran against projection (capped at 15%)."
 )
 _FORWARD_LIFT_INTRO = (
-    "Baseline model (viral lift subsided). Same 8-week weighted day-of-week "
-    "baseline (last 2 weeks heaviest), no viral lift and no weekend shaping — the "
-    "recent-weighted baseline carries the day-of-week levels directly. This is the "
-    "normal, pre-viral projection method."
+    f"Baseline model. Each day is projected from the last {_BL_WEEKS} open "
+    f"occurrences of that weekday, weighted toward the most recent "
+    f"({_BL_SHARES}, newest first), using completed weeks only — this week's "
+    "days are not in the average yet. Closures, holidays and major-storm days "
+    "are left out. No viral lift, no weekend shaping, and no seasonal "
+    "(same-time-last-year) adjustment."
 )
 
 _PREVIOUS_LIFT_INTRO = (
-    "Completed week — actuals vs the recency-weighted 8-week day-of-week baseline. "
-    "This is the week that just rolled off ‘current’: the forecast that locked "
-    "when it rolled over is compared against actual Toast sales and labor."
+    f"Completed week — actuals vs the recency-weighted {_BL_WEEKS}-week "
+    "day-of-week baseline. This is the week that just rolled off \u2018current\u2019: "
+    "the forecast that locked when it rolled over is compared against actual "
+    "Toast sales and labor."
 )
 
 CURRENT_WEEK_FACTOR_BLURBS = _blurbs_for_week(CURRENT_WEEK_DATES, _CURRENT_LIFT_INTRO)
