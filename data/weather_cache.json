@@ -2,7 +2,7 @@
  "source": "open-meteo.com",
  "latitude": 34.0395,
  "longitude": -118.233,
- "fetched_at": "2026-12-16T22:00:15",
+ "fetched_at": "2026-12-16T23:56:12",
  "as_of": "2026-12-16",
  "days": {
   "2026-11-20": {
@@ -214,7 +214,7 @@
    "kind": "observed"
   },
   "2026-12-16": {
-   "hi": 77,
+   "hi": 76,
    "lo": 46,
    "precip_in": 0.0,
    "pop": 0,
@@ -223,7 +223,7 @@
   },
   "2026-12-17": {
    "hi": 78,
-   "lo": 50,
+   "lo": 49,
    "precip_in": 0.0,
    "pop": 0,
    "code": 0,
@@ -238,47 +238,47 @@
    "kind": "forecast"
   },
   "2026-12-19": {
-   "hi": 76,
+   "hi": 77,
    "lo": 63,
    "precip_in": 0.0,
    "pop": 0,
-   "code": 3,
+   "code": 2,
    "kind": "forecast"
   },
   "2026-12-20": {
    "hi": 71,
-   "lo": 61,
-   "precip_in": 0.01,
+   "lo": 62,
+   "precip_in": 0.0,
    "pop": 41,
    "code": 51,
    "kind": "forecast"
   },
   "2026-12-21": {
-   "hi": 63,
-   "lo": 51,
-   "precip_in": 0.06,
+   "hi": 64,
+   "lo": 50,
+   "precip_in": 0.02,
    "pop": 41,
-   "code": 53,
+   "code": 51,
    "kind": "forecast"
   },
   "2026-12-22": {
-   "hi": 55,
-   "lo": 46,
+   "hi": 57,
+   "lo": 47,
    "precip_in": 0.0,
    "pop": 0,
    "code": 0,
    "kind": "forecast"
   },
   "2026-12-23": {
-   "hi": 56,
+   "hi": 57,
    "lo": 46,
    "precip_in": 0.0,
    "pop": 0,
-   "code": 2,
+   "code": 3,
    "kind": "forecast"
   },
   "2026-12-24": {
-   "hi": 59,
+   "hi": 57,
    "lo": 49,
    "precip_in": 0.0,
    "pop": 1,
@@ -286,27 +286,27 @@
    "kind": "forecast"
   },
   "2026-12-25": {
-   "hi": 61,
-   "lo": 51,
+   "hi": 63,
+   "lo": 53,
    "precip_in": 0.0,
    "pop": 5,
    "code": 3,
    "kind": "forecast"
   },
   "2026-12-26": {
-   "hi": 66,
+   "hi": 68,
    "lo": 55,
    "precip_in": 0.0,
    "pop": 3,
-   "code": 3,
+   "code": 1,
    "kind": "forecast"
   },
   "2026-12-27": {
-   "hi": 74,
-   "lo": 58,
+   "hi": 71,
+   "lo": 59,
    "precip_in": 0.0,
    "pop": 10,
-   "code": 3,
+   "code": 0,
    "kind": "forecast"
   },
   "2026-12-28": {
@@ -314,23 +314,23 @@
    "lo": 59,
    "precip_in": 0.0,
    "pop": 10,
-   "code": 3,
+   "code": 1,
    "kind": "forecast"
   },
   "2026-12-29": {
-   "hi": 74,
-   "lo": 62,
-   "precip_in": 0.0,
+   "hi": 71,
+   "lo": 59,
+   "precip_in": 0.09,
    "pop": 23,
-   "code": 3,
+   "code": 80,
    "kind": "forecast"
   },
   "2026-12-30": {
-   "hi": 66,
-   "lo": 56,
-   "precip_in": 1.31,
+   "hi": 64,
+   "lo": 57,
+   "precip_in": 0.29,
    "pop": 18,
-   "code": 81,
+   "code": 80,
    "kind": "forecast"
   },
   "2026-12-31": {
