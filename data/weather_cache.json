@@ -2,8 +2,8 @@
  "source": "open-meteo.com",
  "latitude": 34.0395,
  "longitude": -118.233,
- "fetched_at": "2026-12-18T18:33:32",
- "as_of": "2026-12-18",
+ "fetched_at": "2026-12-19T18:00:53",
+ "as_of": "2026-12-19",
  "days": {
   "2026-11-20": {
    "hi": 66,
@@ -235,34 +235,34 @@
    "precip_in": 0.0,
    "pop": 0,
    "code": 0,
-   "kind": "forecast"
+   "kind": "observed"
   },
   "2026-12-19": {
-   "hi": 82,
-   "lo": 53,
+   "hi": 77,
+   "lo": 49,
    "precip_in": 0.0,
    "pop": 0,
-   "code": 3,
+   "code": 0,
    "kind": "forecast"
   },
   "2026-12-20": {
-   "hi": 71,
-   "lo": 55,
-   "precip_in": 0.03,
-   "pop": 69,
-   "code": 51,
+   "hi": 65,
+   "lo": 52,
+   "precip_in": 0.0,
+   "pop": 51,
+   "code": 3,
    "kind": "forecast"
   },
   "2026-12-21": {
-   "hi": 64,
+   "hi": 63,
    "lo": 51,
-   "precip_in": 0.02,
-   "pop": 69,
-   "code": 51,
+   "precip_in": 0.41,
+   "pop": 51,
+   "code": 63,
    "kind": "forecast"
   },
   "2026-12-22": {
-   "hi": 57,
+   "hi": 60,
    "lo": 48,
    "precip_in": 0.0,
    "pop": 0,
@@ -270,91 +270,99 @@
    "kind": "forecast"
   },
   "2026-12-23": {
-   "hi": 56,
-   "lo": 46,
+   "hi": 61,
+   "lo": 50,
    "precip_in": 0.0,
    "pop": 0,
-   "code": 1,
+   "code": 3,
    "kind": "forecast"
   },
   "2026-12-24": {
-   "hi": 58,
-   "lo": 48,
+   "hi": 61,
+   "lo": 52,
    "precip_in": 0.0,
-   "pop": 0,
+   "pop": 1,
    "code": 3,
    "kind": "forecast"
   },
   "2026-12-25": {
-   "hi": 63,
-   "lo": 51,
+   "hi": 62,
+   "lo": 52,
    "precip_in": 0.0,
-   "pop": 0,
-   "code": 3,
-   "kind": "forecast"
-  },
-  "2026-12-26": {
-   "hi": 72,
-   "lo": 54,
-   "precip_in": 0.0,
-   "pop": 3,
+   "pop": 1,
    "code": 0,
    "kind": "forecast"
   },
-  "2026-12-27": {
-   "hi": 69,
-   "lo": 56,
+  "2026-12-26": {
+   "hi": 64,
+   "lo": 55,
    "precip_in": 0.0,
-   "pop": 6,
+   "pop": 4,
+   "code": 3,
+   "kind": "forecast"
+  },
+  "2026-12-27": {
+   "hi": 66,
+   "lo": 59,
+   "precip_in": 0.0,
+   "pop": 4,
    "code": 3,
    "kind": "forecast"
   },
   "2026-12-28": {
-   "hi": 68,
-   "lo": 58,
+   "hi": 71,
+   "lo": 56,
    "precip_in": 0.0,
-   "pop": 16,
-   "code": 3,
+   "pop": 31,
+   "code": 0,
    "kind": "forecast"
   },
   "2026-12-29": {
-   "hi": 64,
-   "lo": 57,
-   "precip_in": 0.0,
-   "pop": 41,
-   "code": 3,
+   "hi": 65,
+   "lo": 58,
+   "precip_in": 0.07,
+   "pop": 29,
+   "code": 53,
    "kind": "forecast"
   },
   "2026-12-30": {
-   "hi": 70,
+   "hi": 65,
    "lo": 56,
-   "precip_in": 0.0,
-   "pop": 43,
-   "code": 3,
+   "precip_in": 0.67,
+   "pop": 42,
+   "code": 81,
    "kind": "forecast"
   },
   "2026-12-31": {
-   "hi": 73,
-   "lo": 56,
-   "precip_in": 0.0,
-   "pop": 29,
-   "code": 2,
+   "hi": 62,
+   "lo": 57,
+   "precip_in": 2.74,
+   "pop": 36,
+   "code": 95,
    "kind": "forecast"
   },
   "2027-01-01": {
-   "hi": 69,
-   "lo": 58,
+   "hi": 61,
+   "lo": 51,
    "precip_in": 0.0,
-   "pop": 29,
-   "code": 3,
+   "pop": 30,
+   "code": 2,
    "kind": "forecast"
   },
   "2027-01-02": {
-   "hi": 64,
-   "lo": 57,
-   "precip_in": 0.05,
-   "pop": 17,
-   "code": 51,
+   "hi": 58,
+   "lo": 53,
+   "precip_in": 1.45,
+   "pop": 19,
+   "code": 81,
+   "kind": "forecast"
+  },
+  "2027-01-03": {
+   "hi": 61,
+   "lo": 53,
+   "precip_in": 0.69,
+   "pop": 36,
+   "code": 81,
    "kind": "forecast"
   }
  },
