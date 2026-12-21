@@ -1,9 +1,8 @@
 {
-  "ran_at": "2026-12-20T18:04:30",
+  "ran_at": "2026-12-21T21:54:14",
   "toast": {
-    "orders": 7247,
+    "orders": 7151,
     "days": [
-      "2026-11-14",
       "2026-11-15",
       "2026-11-16",
       "2026-11-17",
@@ -38,29 +37,34 @@
       "2026-12-16",
       "2026-12-17",
       "2026-12-18",
-      "2026-12-19"
+      "2026-12-19",
+      "2026-12-20"
     ],
-    "net_total": 128455.57
+    "net_total": 126615.68
   },
   "toast_labor": {
-    "days": 13,
-    "foh_cost": 7311.05,
-    "boh_cost": 7105.12,
-    "total_hours": 714.0
+    "days": 7,
+    "foh_cost": 3945.88,
+    "boh_cost": 3676.41,
+    "total_hours": 377.5
   },
   "derived_wages": {
-    "foh_wage": 19.11,
-    "foh_hours": 1658.9,
-    "boh_wage": 21.59,
-    "boh_hours": 1351.5
+    "foh_wage": 19.12,
+    "foh_hours": 1650.0,
+    "boh_wage": 21.6,
+    "boh_hours": 1345.5
   },
   "sevenshifts": {
     "days": 7,
-    "total_hours": 507.5
+    "total_hours": 521.5
   },
   "weather": {
-    "ok": false,
-    "error": "HTTP Error 429: Too Many Requests"
+    "ok": true,
+    "days": 47,
+    "forecast_through": "2027-01-05",
+    "baseline_exclude": [
+      "2026-12-01"
+    ]
   },
   "outputs": [
     "/home/runner/work/knottedschedulingmodel/knottedschedulingmodel/weekly_dashboard.html",
