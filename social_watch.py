@@ -8,7 +8,8 @@ against the 7 days up to and including it - and reports whether a post big
 enough to matter is live right now.
 
 What a year of history shows (refitted from the log on every run):
-  * posts above VIRAL_PLAYS were followed by very large lifts, within a day;
+  * two of the three posts above VIRAL_PLAYS were followed by very large lifts,
+    within a day; the third (the largest by plays) was followed by none;
   * posts between MID_PLAYS and VIRAL_PLAYS show no consistent lift.
 There are too few viral cases to set an automatic multiplier, so a live viral
 post is FLAGGED on the dashboard with what the past ones did, not auto-applied.
@@ -125,8 +126,14 @@ def week_note(week_dates: List[date], data_dir: Path = DATA_DIR) -> Optional[dic
     detail = ""
     if past:
         detail += (f"Posts above {_plays(VIRAL_PLAYS)} plays, sales in the next 7 days against the 7 before: "
-                   f"{past}. The lift arrived within a day of posting. Only {len(measured)} "
-                   f"case{'s' if len(measured) != 1 else ''}, so the size is a guide, not a rule.")
+                   f"{past}. ")
+        vl = [v["lift"] for v in measured]
+        if min(vl) < 15 <= max(vl):
+            detail += (f"Where a lift came it arrived within a day of posting, but {sum(1 for x in vl if x < 15)} of "
+                       f"{len(vl)} brought none, so play count alone does not predict it. Watch the first "
+                       "two days of sales after a big post.")
+        else:
+            detail += (f"Only {len(vl)} case{'s' if len(vl) != 1 else ''}, so the size is a guide, not a rule.")
         tails = [f"@{v['account']} " + ", ".join(f"wk {k} {x:+.0f}%" for k, x in sorted(v['later'].items()))
                  for v in measured if v.get("later") and v not in live]
         if tails:

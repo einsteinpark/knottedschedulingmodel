@@ -282,12 +282,18 @@ CLOSED_DATES: Dict[date, str] = {
     date(2026, 11, 26): "Thanksgiving",
     date(2026, 12, 25): "Christmas Day",
     date(2027, 1, 1): "New Year's Day",
+    # 2027: same pattern as 2026 (owner, Dec 2026: "we'll probably do the same").
+    date(2027, 11, 25): "Thanksgiving",
+    date(2027, 12, 25): "Christmas Day",
+    date(2028, 1, 1): "New Year's Day",
 }
 # Reduced-hours days: (open_hour, close_hour). Sales/orders outside the window
 # are zeroed and the schedule closes early.
 SPECIAL_HOURS: Dict[date, Tuple[int, int]] = {
     date(2026, 12, 24): (8, 17),   # Christmas Eve — 8a–5p
     date(2026, 12, 31): (8, 17),   # New Year's Eve — 8a–5p
+    date(2027, 12, 24): (8, 17),   # same pattern as 2026
+    date(2027, 12, 31): (8, 17),
 }
 
 
