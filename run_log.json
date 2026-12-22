@@ -1,5 +1,5 @@
 {
-  "ran_at": "2026-12-22T18:29:44",
+  "ran_at": "2026-12-22T18:32:33",
   "toast": {
     "orders": 7012,
     "days": [
@@ -66,10 +66,11 @@
     ],
     "toast_employees": 82,
     "matched": 64,
+    "extra_records_folded": 5,
     "time_entries": 480,
     "scheduled_shifts": 559,
     "shift_rows": 553,
-    "incidents": 2250
+    "incidents": 1953
   },
   "weather": {
     "ok": true,

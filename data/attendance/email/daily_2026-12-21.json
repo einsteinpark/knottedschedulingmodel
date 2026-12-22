@@ -21,34 +21,6 @@
   },
   {
    "q": 2,
-   "incident_id": "20261221-3a325a-absent",
-   "employee": "Andrea Jeong",
-   "date": "2026-12-21",
-   "kind": "absent",
-   "allowed": [
-    "callout_proper",
-    "callout_short",
-    "dismissed",
-    "ncns",
-    "sick"
-   ]
-  },
-  {
-   "q": 3,
-   "incident_id": "20261221-3f8c96-absent",
-   "employee": "Christine Harsono",
-   "date": "2026-12-21",
-   "kind": "absent",
-   "allowed": [
-    "callout_proper",
-    "callout_short",
-    "dismissed",
-    "ncns",
-    "sick"
-   ]
-  },
-  {
-   "q": 4,
    "incident_id": "20261221-ad2d19-absent",
    "employee": "Hannah Devera",
    "date": "2026-12-21",
@@ -62,7 +34,7 @@
    ]
   },
   {
-   "q": 5,
+   "q": 3,
    "incident_id": "20261221-bfb8c2-absent",
    "employee": "Rubidia Guiterrez",
    "date": "2026-12-21",
@@ -76,7 +48,7 @@
    ]
   },
   {
-   "q": 6,
+   "q": 4,
    "incident_id": "20261221-10704f-early",
    "employee": "Alyssa Carrera",
    "date": "2026-12-21",
@@ -88,7 +60,7 @@
    ]
   },
   {
-   "q": 7,
+   "q": 5,
    "incident_id": "20261221-0b3f3e-late",
    "employee": "Lynnette Choi",
    "date": "2026-12-21",

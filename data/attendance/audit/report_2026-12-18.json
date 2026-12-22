@@ -1,6 +1,6 @@
 {
  "audit_date": "2026-12-18",
- "generated_at": "2026-12-22T10:31:52-08:00",
+ "generated_at": "2026-12-22T10:33:15-08:00",
  "locations": [
   {
    "location": "Cafe Knotted — Arts District",
@@ -28,7 +28,7 @@
      "flags": [
       {
        "severity": "RED",
-       "message": "Clocked in 60 min late — 27th time >5 min, 24th time >15 min, 24th time >30 min late in past 8 wks"
+       "message": "Clocked in 60 min late — 26th time >5 min, 23rd time >15 min, 23rd time >30 min late in past 8 wks"
       }
      ],
      "worst": "RED"
