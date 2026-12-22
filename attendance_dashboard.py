@@ -228,6 +228,13 @@ def render_attendance(uploads_dir: Path, today: date = None) -> Tuple[str, str, 
 
 ATTENDANCE_CSS = """
 /* ---------------- Attendance tabs ---------------- */
+/* tabs 6-7 are the people side of the dashboard: pine instead of terracotta */
+.tab-btn.tab-labor { background: rgba(47,75,60,0.10); margin-left: 4px; }
+.tab-btn.tab-labor:hover { background: rgba(47,75,60,0.16); }
+.tab-btn.tab-labor .tab-title { color: var(--pine,#2F4B3C); }
+.tab-btn.tab-labor .tab-num { color: var(--pine,#2F4B3C); }
+.tab-btn.tab-labor.active { background: var(--pine,#2F4B3C); }
+.tab-btn.tab-labor.active .tab-title, .tab-btn.tab-labor.active .tab-num { color: var(--on-dark,#F9F0EA); }
 section.att { background: var(--card,#fff); border: 1px solid rgba(22,34,27,0.12);
   border-left: 3px solid var(--terracotta,#BF3A2B); border-radius: 6px; padding: 18px 20px; margin: 18px 0; }
 .att-h { font-family: var(--label,'Inter',sans-serif); font-size: 12px; font-weight: 600;

@@ -770,15 +770,13 @@ def _build_html(day_data, max_orders, max_sales, max_per_item,
         att_tracker, att_ledger, att_sub6, att_sub7 = render_attendance(uploads_dir)
         if att_tracker:
             att_css, att_js = ATTENDANCE_CSS, ATTENDANCE_JS
-            att_tabs = f"""  <button class="tab-btn" data-tab="attendance" role="tab" aria-selected="false">
+            att_tabs = """  <button class="tab-btn tab-labor" data-tab="attendance" role="tab" aria-selected="false">
     <span class="tab-num">6</span>
     <span class="tab-title">Attendance</span>
-    <span class="tab-sub">{att_sub6}</span>
   </button>
-  <button class="tab-btn" data-tab="ledger" role="tab" aria-selected="false">
+  <button class="tab-btn tab-labor" data-tab="ledger" role="tab" aria-selected="false">
     <span class="tab-num">7</span>
     <span class="tab-title">Incident Ledger</span>
-    <span class="tab-sub">{att_sub7}</span>
   </button>
 """
             att_panels = (f'<div id="tab-attendance" class="tab-panel" role="tabpanel">\n{att_tracker}\n'
@@ -802,7 +800,7 @@ def _build_html(day_data, max_orders, max_sales, max_per_item,
     panel_1a = f"""<div id="tab-baseline-a" class="tab-panel active" role="tabpanel">
 <header class="masthead">
   <h1>Knotted AD <em>— Baseline</em></h1>
-  <div class="sub">Baseline schedule + early donut prep (3am&ndash;11:30am)</div>
+  <div class="sub">Baseline schedule</div>
 </header>
 {baseline_method_html}
 <section class="summary">
