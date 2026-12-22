@@ -1,5 +1,5 @@
 {
-  "ran_at": "2026-12-22T15:34:18",
+  "ran_at": "2026-12-22T17:11:50",
   "toast": {
     "orders": 7012,
     "days": [
@@ -46,7 +46,8 @@
     "days": 8,
     "foh_cost": 4423.56,
     "boh_cost": 3922.19,
-    "total_hours": 413.1
+    "total_hours": 413.1,
+    "shifts": "66 shifts over 8 days"
   },
   "derived_wages": {
     "foh_wage": 19.13,

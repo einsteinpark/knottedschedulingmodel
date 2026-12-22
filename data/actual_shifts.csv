@@ -1,0 +1,67 @@
+date,dept,job,start_min,end_min,breaks
+2026-12-14,foh,Barista / Cashier,420,750,
+2026-12-14,foh,Barista / Cashier,540,901,
+2026-12-14,foh,Barista / Cashier,750,1230,872-902u
+2026-12-14,foh,Barista / Cashier,871,1230,
+2026-12-14,boh,Production Cook,241,691,423-453u
+2026-12-14,boh,Production Cook,276,574,276-423u
+2026-12-14,boh,Production Cook,420,889,548-579u
+2026-12-14,boh,Production Cook,1003,1456,1395-1425u
+2026-12-14,other,Training,889,889,
+2026-12-15,foh,Barista / Cashier,420,750,
+2026-12-15,foh,Barista / Cashier,541,900,
+2026-12-15,foh,Barista / Cashier,752,1260,895-928u
+2026-12-15,foh,Barista / Cashier,882,1230,
+2026-12-15,boh,Production Cook,422,905,
+2026-12-15,boh,Production Cook,436,691,436-466u
+2026-12-15,boh,Production Cook,992,1507,1282-1312u
+2026-12-16,foh,Barista / Cashier,424,755,
+2026-12-16,foh,Barista / Cashier,541,901,
+2026-12-16,foh,Barista / Cashier,750,1220,871-901u
+2026-12-16,foh,Barista / Cashier,870,1221,
+2026-12-16,boh,Production Cook,240,600,
+2026-12-16,boh,Production Cook,420,928,730-761u
+2026-12-16,boh,Production Cook,990,1501,1249-1279u
+2026-12-17,foh,Barista / Cashier,426,751,
+2026-12-17,foh,Barista / Cashier,540,900,
+2026-12-17,foh,Barista / Cashier,753,1247,873-904u
+2026-12-17,foh,Barista / Cashier,873,1233,
+2026-12-17,boh,Production Cook,240,690,416-446u
+2026-12-17,boh,Production Cook,420,924,651-684u
+2026-12-17,boh,Production Cook,481,840,
+2026-12-17,boh,Production Cook,993,1503,1228-1258u
+2026-12-18,foh,Barista / Cashier,421,721,
+2026-12-18,foh,Barista / Cashier,480,783,
+2026-12-18,foh,Barista / Cashier,604,908,
+2026-12-18,foh,Barista / Cashier,722,1080,
+2026-12-18,foh,Barista / Cashier,913,1375,1055-1085u
+2026-12-18,foh,Barista / Cashier,991,1351,
+2026-12-18,boh,Production Cook,240,692,460-491u
+2026-12-18,boh,Production Cook,430,931,708-739u
+2026-12-18,boh,Production Cook,990,1488,1249-1279u
+2026-12-18,boh,Production Cook,997,1489,1244-1275u
+2026-12-19,foh,Barista / Cashier,428,783,
+2026-12-19,foh,Barista / Cashier,481,841,
+2026-12-19,foh,Barista / Cashier,557,911,
+2026-12-19,foh,Barista / Cashier,660,991,
+2026-12-19,foh,Barista / Cashier,841,1201,
+2026-12-19,foh,Barista / Cashier,904,1383,1094-1126u
+2026-12-19,foh,Barista / Cashier,991,1351,
+2026-12-19,boh,Production Cook,240,692,585-616u
+2026-12-19,boh,Production Cook,428,887,657-688u
+2026-12-19,boh,Production Cook,990,1475,1233-1264u
+2026-12-20,foh,Barista / Cashier,420,720,
+2026-12-20,foh,Barista / Cashier,514,870,
+2026-12-20,foh,Barista / Cashier,660,1020,
+2026-12-20,foh,Barista / Cashier,751,1225,990-1021u
+2026-12-20,foh,Barista / Cashier,871,1225,
+2026-12-20,boh,Production Cook,240,690,511-541u
+2026-12-20,boh,Production Cook,420,924,712-743u
+2026-12-20,boh,Production Cook,776,844,
+2026-12-20,boh,Production Cook,993,1483,1237-1268u
+2026-12-21,foh,Barista / Cashier,435,753,
+2026-12-21,foh,Barista / Cashier,540,900,
+2026-12-21,foh,Barista / Cashier,750,1215,872-902u
+2026-12-21,foh,Barista / Cashier,872,1216,
+2026-12-21,boh,Production Cook,435,661,437-467u
+2026-12-21,boh,Production Cook,990,1504,1217-1248u
