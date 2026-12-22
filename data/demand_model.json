@@ -1040,12 +1040,12 @@
    ]
   },
   "new_year_hangover": {
-   "watch": "last January's drop may be the store settling after its opening month rather than a holiday effect",
+   "watch": null,
    "days": 7,
    "measured_pct": -20.5,
    "bar_pct": -11.1,
-   "applied_mult": 1.0,
-   "applied_pct": 0.0,
+   "applied_mult": 0.832,
+   "applied_pct": -16.8,
    "observations": [
     {
      "date": "2026-01-05",

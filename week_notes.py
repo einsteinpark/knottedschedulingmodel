@@ -391,7 +391,7 @@ def tldr_html(bullets: List[str]) -> str:
     items = "".join(f"<li>{b}</li>" for b in bullets if b)
     if not items:
         return ""
-    return (f'\n<section class="wk-tldr"><div class="wk-kicker">TL;DR</div>'
+    return (f'\n<section class="wk-tldr"><div class="wk-kicker">Key Takeaways</div>'
             f'<ul>{items}</ul></section>')
 
 

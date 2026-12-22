@@ -144,7 +144,7 @@ start,end,name,type,kind,source,flag
 2028-01-26,2028-01-28,Seollal,kr,korean_holiday,calendar,
 2028-07-14,2028-07-30,LA28 Olympic Games,la,olympics,calendar,
 2028-08-15,2028-08-27,LA28 Paralympic Games,la,paralympics,calendar,
-2026-01-05,2026-01-11,Week after New Year's,us,new_year_hangover,history,watch: last January's drop may be the store settling after its opening month rather than a holiday effect; yardstick:T
+2026-01-05,2026-01-11,Week after New Year's,us,new_year_hangover,history,yardstick:T - measured against the trailing baseline; applied by owner decision 2026-12-21
 2026-05-26,2026-05-31,Week after Memorial Day (Tue-Sun),us,holiday_hangover,history,
 2026-07-06,2026-07-12,Week after July 4,us,holiday_hangover,history,
 2026-09-08,2026-09-13,Week after Labor Day (Tue-Sun),us,holiday_hangover,history,
