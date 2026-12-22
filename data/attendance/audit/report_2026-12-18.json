@@ -1,0 +1,117 @@
+{
+ "audit_date": "2026-12-18",
+ "generated_at": "2026-12-22T10:29:07-08:00",
+ "locations": [
+  {
+   "location": "Cafe Knotted — Arts District",
+   "short": "AD",
+   "totals": {
+    "mbp": 0,
+    "ot_shifts": 0
+   },
+   "rows": [
+    {
+     "employee": "Chaewon Kim",
+     "scheduled": "3:00 AM–11:30 AM",
+     "actual": "no clock-in",
+     "hours": null,
+     "week_hours": 0.0,
+     "breaks": [],
+     "break_total_unpaid_min": 0,
+     "flags": [
+      {
+       "severity": "RED",
+       "message": "NO-SHOW: scheduled but never clocked in"
+      }
+     ],
+     "worst": "RED"
+    },
+    {
+     "employee": "Andrea Jeong",
+     "scheduled": "7:30 AM–5:00 PM",
+     "actual": "no clock-in",
+     "hours": null,
+     "week_hours": 0.0,
+     "breaks": [],
+     "break_total_unpaid_min": 0,
+     "flags": [
+      {
+       "severity": "RED",
+       "message": "NO-SHOW: scheduled but never clocked in"
+      }
+     ],
+     "worst": "RED"
+    },
+    {
+     "employee": "Antonia Gonzales Hernandez",
+     "scheduled": "7:00 AM–3:30 PM",
+     "actual": "7:10 AM–3:31 PM",
+     "hours": 7.85,
+     "week_hours": 7.9,
+     "breaks": [
+      {
+       "start": "11:48 AM",
+       "end": "12:18 PM",
+       "minutes": 30,
+       "paid": false
+      }
+     ],
+     "break_total_unpaid_min": 30,
+     "flags": [
+      {
+       "severity": "YELLOW",
+       "message": "Clocked in 10 min late — 10th time >5 min late in past 8 wks"
+      }
+     ],
+     "worst": "YELLOW"
+    },
+    {
+     "employee": "Joyce Yi",
+     "scheduled": "3:00 PM–11:00 PM",
+     "actual": "3:13 PM–10:54 PM",
+     "hours": 7.19,
+     "week_hours": 20.4,
+     "breaks": [
+      {
+       "start": "5:35 PM",
+       "end": "6:05 PM",
+       "minutes": 30,
+       "paid": false
+      }
+     ],
+     "break_total_unpaid_min": 30,
+     "flags": [
+      {
+       "severity": "YELLOW",
+       "message": "Clocked in 13 min late — 7th time >5 min late in past 8 wks"
+      }
+     ],
+     "worst": "YELLOW"
+    },
+    {
+     "employee": "Aura Velasquez Perez",
+     "scheduled": "4:30 PM–1:00 AM",
+     "actual": "4:36 PM–12:49 AM",
+     "hours": 7.7,
+     "week_hours": 31.8,
+     "breaks": [
+      {
+       "start": "8:44 PM",
+       "end": "9:14 PM",
+       "minutes": 31,
+       "paid": false
+      }
+     ],
+     "break_total_unpaid_min": 31,
+     "flags": [
+      {
+       "severity": "YELLOW",
+       "message": "Clocked in 7 min late — 10th time >5 min late in past 8 wks"
+      }
+     ],
+     "worst": "YELLOW"
+    }
+   ]
+  }
+ ]
+}

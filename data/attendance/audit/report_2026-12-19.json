@@ -1,0 +1,167 @@
+{
+ "audit_date": "2026-12-19",
+ "generated_at": "2026-12-22T10:29:07-08:00",
+ "locations": [
+  {
+   "location": "Cafe Knotted — Arts District",
+   "short": "AD",
+   "totals": {
+    "mbp": 1,
+    "ot_shifts": 0
+   },
+   "rows": [
+    {
+     "employee": "Joselyn Camacho",
+     "scheduled": "2:00 PM–8:00 PM",
+     "actual": "2:00 PM–8:01 PM",
+     "hours": 6.01,
+     "week_hours": 11.0,
+     "breaks": [],
+     "break_total_unpaid_min": 0,
+     "flags": [
+      {
+       "severity": "RED",
+       "message": "MBP: scheduled 6.0 h (waiver range) but worked 6.0 h past 6 with no meal by hour 5 — waiver void, 1 hr premium pay"
+      }
+     ],
+     "worst": "RED"
+    },
+    {
+     "employee": "Chaewon Kim",
+     "scheduled": "3:00 AM–11:30 AM",
+     "actual": "no clock-in",
+     "hours": null,
+     "week_hours": 0.0,
+     "breaks": [],
+     "break_total_unpaid_min": 0,
+     "flags": [
+      {
+       "severity": "RED",
+       "message": "NO-SHOW: scheduled but never clocked in"
+      }
+     ],
+     "worst": "RED"
+    },
+    {
+     "employee": "Jude Shin",
+     "scheduled": "11:30 AM–5:30 PM",
+     "actual": "no clock-in",
+     "hours": null,
+     "week_hours": 7.0,
+     "breaks": [],
+     "break_total_unpaid_min": 0,
+     "flags": [
+      {
+       "severity": "RED",
+       "message": "NO-SHOW: scheduled but never clocked in"
+      }
+     ],
+     "worst": "RED"
+    },
+    {
+     "employee": "Andrea Jeong",
+     "scheduled": "4:00 PM–1:00 AM",
+     "actual": "no clock-in",
+     "hours": null,
+     "week_hours": 0.0,
+     "breaks": [],
+     "break_total_unpaid_min": 0,
+     "flags": [
+      {
+       "severity": "RED",
+       "message": "NO-SHOW: scheduled but never clocked in"
+      }
+     ],
+     "worst": "RED"
+    },
+    {
+     "employee": "Hannah Devera",
+     "scheduled": "7:00 AM–1:00 PM",
+     "actual": "no clock-in",
+     "hours": null,
+     "week_hours": 0.0,
+     "breaks": [],
+     "break_total_unpaid_min": 0,
+     "flags": [
+      {
+       "severity": "RED",
+       "message": "NO-SHOW: scheduled but never clocked in"
+      }
+     ],
+     "worst": "RED"
+    },
+    {
+     "employee": "Christine Harsono",
+     "scheduled": "8:00 AM–4:00 PM",
+     "actual": "no clock-in",
+     "hours": null,
+     "week_hours": 0.0,
+     "breaks": [],
+     "break_total_unpaid_min": 0,
+     "flags": [
+      {
+       "severity": "RED",
+       "message": "NO-SHOW: scheduled but never clocked in"
+      }
+     ],
+     "worst": "RED"
+    },
+    {
+     "employee": "Judybelle Camangyan",
+     "scheduled": "9:00 AM–3:00 PM",
+     "actual": "9:16 AM–3:10 PM",
+     "hours": 5.9,
+     "week_hours": 16.5,
+     "breaks": [],
+     "break_total_unpaid_min": 0,
+     "flags": [
+      {
+       "severity": "ORANGE",
+       "message": "Clocked in 17 min late — 5th time >5 min, 2nd time >15 min late in past 8 wks"
+      }
+     ],
+     "worst": "ORANGE"
+    },
+    {
+     "employee": "Antonia Gonzales Hernandez",
+     "scheduled": "7:00 AM–3:00 PM",
+     "actual": "7:07 AM–2:47 PM",
+     "hours": 7.13,
+     "week_hours": 15.0,
+     "breaks": [
+      {
+       "start": "10:56 AM",
+       "end": "11:28 AM",
+       "minutes": 31,
+       "paid": false
+      }
+     ],
+     "break_total_unpaid_min": 31,
+     "flags": [
+      {
+       "severity": "YELLOW",
+       "message": "Clocked in 8 min late — 11th time >5 min late in past 8 wks"
+      }
+     ],
+     "worst": "YELLOW"
+    },
+    {
+     "employee": "Kristina Diaz",
+     "scheduled": "7:00 AM–1:00 PM",
+     "actual": "7:08 AM–1:02 PM",
+     "hours": 5.9,
+     "week_hours": 23.1,
+     "breaks": [],
+     "break_total_unpaid_min": 0,
+     "flags": [
+      {
+       "severity": "YELLOW",
+       "message": "Clocked in 8 min late — 15th time >5 min late in past 8 wks"
+      }
+     ],
+     "worst": "YELLOW"
+    }
+   ]
+  }
+ ]
+}
