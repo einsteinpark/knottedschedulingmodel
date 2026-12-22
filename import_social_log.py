@@ -4,7 +4,16 @@ Merge a social-post table into data/social_posts.csv.
     python import_social_log.py <file.txt>        (or pipe the text on stdin)
 
 The text can be an email body: every line that is not a valid data row is
-ignored, so greetings, signatures and commentary do no harm. A data row is
+ignored, so greetings, signatures and commentary do no harm. Two layouts are
+read. The daily digest layout is a post line followed by its counts:
+
+    * 2026-12-21 · tiktok · @handle · short description
+       * Plays: 5,158 (+806 since this afternoon)
+       * Likes: 524
+       * Comments: 0
+
+("hidden" counts are left blank; posts under an OWN CONTENT heading, or from
+one of our own handles, are marked own.) The table layout is one row a post:
 
     date,platform,account,owner,plays,likes,comments,note
 
@@ -33,6 +42,66 @@ FIELDS = ["date", "platform", "account", "owner", "plays", "likes", "comments", 
 PLATFORMS = {"instagram", "tiktok", "youtube"}
 HANDLE = re.compile(r"^[A-Za-z0-9._]{1,40}$")
 MAX_COUNT = 2_000_000_000
+OWN_HANDLES = {"cafeknotted", "cafeknotted_official"}
+_SEP = r"\s*[\u00b7|\u2022\u2013\u2014-]\s*"
+POST_LINE = re.compile(r"^(\d{4}-\d{2}-\d{2})" + _SEP + r"(instagram|tiktok|youtube)" + _SEP
+                       + r"@?([A-Za-z0-9._]{1,40})(?:" + _SEP + r"(.*))?$", re.I)
+COUNT_LINE = re.compile(r"^(plays|views|likes|comments)\s*:\s*([\d][\d,.]*\s*[kmb]?)?", re.I)
+HEADING = re.compile(r"^[A-Z][A-Z /&()0-9-]{7,}$")
+
+
+def _short(x: str):
+    """'5,158' -> 5158, '1.2M' -> 1200000, '' / 'hidden' -> ''."""
+    x = (x or "").strip().lower().replace(",", "")
+    if not x:
+        return ""
+    mult = {"k": 1_000, "m": 1_000_000, "b": 1_000_000_000}.get(x[-1], 1)
+    v = int(round(float(x.rstrip("kmb").strip()) * mult))
+    if v > MAX_COUNT:
+        raise ValueError(x)
+    return v
+
+
+def _row(d: date, platform: str, account: str, owner: str, note: str) -> dict:
+    if not (date(2025, 1, 1) <= d <= date.today() + timedelta(days=1)):
+        raise ValueError("date out of range")
+    platform, account, owner = platform.lower(), account.lstrip("@"), owner.lower()
+    if platform not in PLATFORMS or not HANDLE.match(account) or owner not in ("own", "third_party"):
+        raise ValueError("field")
+    return {"date": d.isoformat(), "platform": platform, "account": account, "owner": owner,
+            "plays": "", "likes": "", "comments": "",
+            "note": re.sub(r"[^\w .:&'+/()-]", "", note)[:80].strip()}
+
+
+def parse_digest(text: str):
+    """The bulleted daily digest: a post line, then its Plays/Likes/Comments."""
+    rows, bad, cur, section = [], 0, None, "third_party"
+    for raw in text.splitlines():
+        line = raw.strip().lstrip("*-\u2022 \t").strip()
+        if not line:
+            continue
+        if HEADING.match(line):
+            cur = None
+            section = "own" if "OWN" in line else "third_party"
+            continue
+        m = POST_LINE.match(line)
+        if m:
+            cur = None
+            try:
+                account = m.group(3).rstrip(".")
+                owner = "own" if account.lower() in OWN_HANDLES else section if section != "own" else "own"
+                cur = _row(date.fromisoformat(m.group(1)), m.group(2), account, owner, m.group(4) or "")
+                rows.append(cur)
+            except ValueError:
+                bad += 1
+            continue
+        c = COUNT_LINE.match(line)
+        if c and cur is not None:
+            try:
+                cur["views" == c.group(1).lower() and "plays" or c.group(1).lower()] = _short(c.group(2))
+            except ValueError:
+                pass
+    return rows, bad
 
 
 def _num(x: str):
@@ -98,4 +167,6 @@ def merge(rows) -> dict:
 if __name__ == "__main__":
     text = Path(sys.argv[1]).read_text(encoding="utf-8") if len(sys.argv) > 1 else sys.stdin.read()
     rows, bad = parse(text)
+    more, bad2 = parse_digest(text)
+    rows, bad = rows + more, bad + bad2
     print({"rows_read": len(rows), "rows_rejected": bad, **merge(rows)})
