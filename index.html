@@ -1004,6 +1004,52 @@ table.att-ledger td.att-when { white-space: nowrap; }
 #att-summary tbody tr.is-zero td { color: var(--ink-hint,#69635D); }
 #att-summary tbody tr.is-total td { font-weight: 700; border-top: 2px solid var(--ink,#16221B); cursor: default; }
 @media print { .att-filters, #att-more { display: none; } }
+/* awaiting-answer cards: one question, pick one option */
+section.att-ask { border-left-color: #B9791F; }
+.ask-card { border: 1px solid rgba(22,34,27,0.14); border-radius: 10px; padding: 14px 16px; margin: 12px 0;
+  background: var(--bg,#FAF3F0); }
+.ask-card.is-done { opacity: 0.55; }
+.ask-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 12.5px; }
+.ask-chip { padding: 2px 9px; border-radius: 999px; background: #FBEBCB; color: #583904;
+  font-size: 11px; font-weight: 600; white-space: nowrap; }
+.ask-who { font-weight: 700; font-size: 14px; color: var(--ink,#16221B); }
+.ask-meta { color: var(--ink-soft,#57524C); }
+.ask-done { margin-left: auto; font-weight: 600; color: var(--good,#2D6238); }
+.ask-q { margin: 8px 0 10px; font-size: 13.5px; color: var(--ink,#16221B); }
+.ask-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; }
+.ask-opt { display: flex; align-items: flex-start; gap: 10px; text-align: left; font: inherit; cursor: pointer;
+  padding: 9px 12px; border: 1px solid rgba(22,34,27,0.22); border-radius: 8px;
+  background: var(--card,#fff); color: var(--ink,#16221B); }
+.ask-opt:hover { border-color: var(--pine,#2F4B3C); }
+.ask-opt[aria-checked="true"] { border-color: var(--pine,#2F4B3C); background: rgba(47,75,60,0.10);
+  box-shadow: inset 0 0 0 1px var(--pine,#2F4B3C); }
+.ask-key { flex: none; width: 20px; height: 20px; border-radius: 5px; font-size: 11px; font-weight: 600;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(22,34,27,0.07); color: var(--ink-soft,#57524C); }
+.ask-opt[aria-checked="true"] .ask-key { background: var(--pine,#2F4B3C); color: #fff; }
+.ask-txt { display: flex; flex-direction: column; gap: 2px; }
+.ask-l { font-size: 13px; font-weight: 600; }
+.ask-d { font-size: 11.5px; color: var(--ink-soft,#57524C); }
+.ask-hours { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 12.5px; }
+.ask-hours[hidden], .ask-setup[hidden], .ask-done[hidden] { display: none; }
+.ask-hours input { width: 130px; }
+.ask-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 16px; font-size: 12.5px; }
+.ask-bar label, .ask-setup label { display: inline-flex; align-items: center; gap: 8px; }
+.att-ask input { font: inherit; font-size: 13px; padding: 6px 10px; border: 1px solid rgba(22,34,27,0.25);
+  border-radius: 4px; background: var(--card,#fff); color: var(--ink,#16221B); }
+#ask-submit, #ask-token-save { font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; padding: 8px 16px;
+  border: none; border-radius: 6px; background: var(--pine,#2F4B3C); color: #fff; }
+#ask-submit:disabled { background: rgba(22,34,27,0.18); cursor: default; }
+#ask-status { color: var(--ink-soft,#57524C); }
+#ask-status.is-error { color: var(--bad,#AF3528); font-weight: 600; }
+#ask-status.is-ok { color: var(--good,#2D6238); font-weight: 600; }
+.ask-link { font: inherit; font-size: 12px; background: none; border: none; padding: 0; cursor: pointer;
+  color: var(--ink-soft,#57524C); text-decoration: underline; margin-left: auto; }
+.ask-setup { margin-top: 12px; padding: 12px 14px; border-radius: 8px; background: var(--surface,#F4EAE6); font-size: 12.5px; }
+.ask-setup p { margin: 0 0 10px; max-width: 760px; line-height: 1.5; }
+.ask-setup .ask-link { margin-left: 10px; }
+#ask-token { width: 280px; }
+@media print { .ask-bar, .ask-setup { display: none; } }
 
 
 .wk-method, .wk-notes{ background:var(--card,#fff); border:1px solid rgba(22,34,27,0.12);
@@ -3181,15 +3227,75 @@ table.att-ledger td.att-when { white-space: nowrap; }
   <div class="sub">As of Dec 22, 2026 · 7shifts schedule vs Toast time cards · since Dec 1, 2025</div>
 </header>
 
-<section class="summary">
-  <div class="col"><div class="k">Team members</div><div class="v">23</div>
-    <div class="meta">in both 7shifts and Toast</div></div>
-  <div class="col"><div class="k">Points on the books</div><div class="v">67.75</div>
-    <div class="meta">current, after decay</div></div>
-  <div class="col"><div class="k">Attendance instances</div><div class="v">144</div>
-    <div class="meta">last 180 days</div></div>
-  <div class="col"><div class="k">Awaiting answer</div><div class="v">5</div>
-    <div class="meta">no points until a manager answers</div></div>
+
+<section class="att att-ask" id="att-ask" data-repo="einsteinpark/knottedschedulingmodel" data-workflow="attendance_answer.yml">
+  <h2 class="att-h">Awaiting answer <span class="att-count">· 5 items · no points until answered</span></h2>
+  
+  <div class="ask-card" data-id="20261221-10704f-early">
+    <div class="ask-head"><span class="ask-chip">Left early</span>
+      <span class="ask-who">Alyssa Carrera</span>
+      <span class="ask-meta">Mon Dec 21 · scheduled 12:30 PM–9:00 PM · actual 12:30 PM–8:15 PM</span>
+      <span class="ask-done" hidden>Submitted · updates in a few minutes</span></div>
+    <div class="ask-q">Clocked out 44 min before scheduled end. Was it approved?</div>
+    <div class="ask-opts" role="radiogroup" aria-label="Answer for Alyssa Carrera"><button type="button" class="ask-opt" role="radio" aria-checked="false" data-res="dismissed" data-note="approved"><span class="ask-key">1</span><span class="ask-txt"><span class="ask-l">Manager approved it or sent them home</span><span class="ask-d">Not an incident</span></span></button><button type="button" class="ask-opt" role="radio" aria-checked="false" data-res="confirmed" data-note=""><span class="ask-key">2</span><span class="ask-txt"><span class="ask-l">Left without approval</span><span class="ask-d">1 point</span></span></button><button type="button" class="ask-opt" role="radio" aria-checked="false" data-res="sick" data-note=""><span class="ask-key">3</span><span class="ask-txt"><span class="ask-l">Sick — requested sick pay</span><span class="ask-d">No points · hours come off the sick balance</span></span></button></div>
+    <label class="ask-hours" hidden>Sick hours requested
+      <input type="number" min="0.5" max="24" step="0.5" placeholder="scheduled hours"></label>
+  </div>
+  <div class="ask-card" data-id="20261221-ada707-ot">
+    <div class="ask-head"><span class="ask-chip">Overtime</span>
+      <span class="ask-who">Aura Velasquez Perez</span>
+      <span class="ask-meta">Mon Dec 21 · scheduled 4:30 PM–1:00 AM · actual 4:30 PM–1:04 AM</span>
+      <span class="ask-done" hidden>Submitted · updates in a few minutes</span></div>
+    <div class="ask-q">DAILY OT: 8.0 h today (0.0 h at 1.5x) (2 min past 8 hours). Was the overtime authorized?</div>
+    <div class="ask-opts" role="radiogroup" aria-label="Answer for Aura Velasquez Perez"><button type="button" class="ask-opt" role="radio" aria-checked="false" data-res="dismissed" data-note="authorized"><span class="ask-key">1</span><span class="ask-txt"><span class="ask-l">Authorized</span><span class="ask-d">Not an incident</span></span></button><button type="button" class="ask-opt" role="radio" aria-checked="false" data-res="confirmed" data-note=""><span class="ask-key">2</span><span class="ask-txt"><span class="ask-l">Not asked for or not approved</span><span class="ask-d">1 point</span></span></button></div>
+    <label class="ask-hours" hidden>Sick hours requested
+      <input type="number" min="0.5" max="24" step="0.5" placeholder="scheduled hours"></label>
+  </div>
+  <div class="ask-card" data-id="20261221-ad2d19-absent">
+    <div class="ask-head"><span class="ask-chip">Did not show up</span>
+      <span class="ask-who">Hannah Devera</span>
+      <span class="ask-meta">Mon Dec 21 · scheduled 1:00 PM–9:30 PM · actual no clock-in</span>
+      <span class="ask-done" hidden>Submitted · updates in a few minutes</span></div>
+    <div class="ask-q">Scheduled but never clocked in. What happened?</div>
+    <div class="ask-opts" role="radiogroup" aria-label="Answer for Hannah Devera"><button type="button" class="ask-opt" role="radio" aria-checked="false" data-res="callout_proper" data-note=""><span class="ask-key">1</span><span class="ask-txt"><span class="ask-l">Called out 4+ hours before the shift</span><span class="ask-d">2 points</span></span></button><button type="button" class="ask-opt" role="radio" aria-checked="false" data-res="callout_short" data-note=""><span class="ask-key">2</span><span class="ask-txt"><span class="ask-l">Called out less than 4 hours before</span><span class="ask-d">3 points</span></span></button><button type="button" class="ask-opt" role="radio" aria-checked="false" data-res="ncns" data-note=""><span class="ask-key">3</span><span class="ask-txt"><span class="ask-l">No call, no show</span><span class="ask-d">5 points</span></span></button><button type="button" class="ask-opt" role="radio" aria-checked="false" data-res="sick" data-note=""><span class="ask-key">4</span><span class="ask-txt"><span class="ask-l">Sick — requested sick pay</span><span class="ask-d">No points · hours come off the sick balance</span></span></button><button type="button" class="ask-opt" role="radio" aria-checked="false" data-res="dismissed" data-note="schedule changed"><span class="ask-key">5</span><span class="ask-txt"><span class="ask-l">Schedule changed or day off approved</span><span class="ask-d">Not an incident</span></span></button></div>
+    <label class="ask-hours" hidden>Sick hours requested
+      <input type="number" min="0.5" max="24" step="0.5" placeholder="scheduled hours"></label>
+  </div>
+  <div class="ask-card" data-id="20261221-0b3f3e-late">
+    <div class="ask-head"><span class="ask-chip">Late clock-in</span>
+      <span class="ask-who">Lynnette Choi</span>
+      <span class="ask-meta">Mon Dec 21 · scheduled 2:30 AM–11:00 AM · actual 7:14 AM–11:00 AM</span>
+      <span class="ask-done" hidden>Submitted · updates in a few minutes</span></div>
+    <div class="ask-q">Clocked in 284 min after scheduled start. Was the schedule changed, or is this a late arrival?</div>
+    <div class="ask-opts" role="radiogroup" aria-label="Answer for Lynnette Choi"><button type="button" class="ask-opt" role="radio" aria-checked="false" data-res="dismissed" data-note="schedule changed"><span class="ask-key">1</span><span class="ask-txt"><span class="ask-l">The schedule had changed</span><span class="ask-d">Not an incident</span></span></button><button type="button" class="ask-opt" role="radio" aria-checked="false" data-res="confirmed" data-note=""><span class="ask-key">2</span><span class="ask-txt"><span class="ask-l">Late arrival</span><span class="ask-d">3 points</span></span></button></div>
+    <label class="ask-hours" hidden>Sick hours requested
+      <input type="number" min="0.5" max="24" step="0.5" placeholder="scheduled hours"></label>
+  </div>
+  <div class="ask-card" data-id="20261221-bfb8c2-absent">
+    <div class="ask-head"><span class="ask-chip">Did not show up</span>
+      <span class="ask-who">Rubidia Guiterrez</span>
+      <span class="ask-meta">Mon Dec 21 · scheduled 7:00 AM–3:30 PM · actual no clock-in</span>
+      <span class="ask-done" hidden>Submitted · updates in a few minutes</span></div>
+    <div class="ask-q">Scheduled but never clocked in. What happened?</div>
+    <div class="ask-opts" role="radiogroup" aria-label="Answer for Rubidia Guiterrez"><button type="button" class="ask-opt" role="radio" aria-checked="false" data-res="callout_proper" data-note=""><span class="ask-key">1</span><span class="ask-txt"><span class="ask-l">Called out 4+ hours before the shift</span><span class="ask-d">2 points</span></span></button><button type="button" class="ask-opt" role="radio" aria-checked="false" data-res="callout_short" data-note=""><span class="ask-key">2</span><span class="ask-txt"><span class="ask-l">Called out less than 4 hours before</span><span class="ask-d">3 points</span></span></button><button type="button" class="ask-opt" role="radio" aria-checked="false" data-res="ncns" data-note=""><span class="ask-key">3</span><span class="ask-txt"><span class="ask-l">No call, no show</span><span class="ask-d">5 points</span></span></button><button type="button" class="ask-opt" role="radio" aria-checked="false" data-res="sick" data-note=""><span class="ask-key">4</span><span class="ask-txt"><span class="ask-l">Sick — requested sick pay</span><span class="ask-d">No points · hours come off the sick balance</span></span></button><button type="button" class="ask-opt" role="radio" aria-checked="false" data-res="dismissed" data-note="schedule changed"><span class="ask-key">5</span><span class="ask-txt"><span class="ask-l">Schedule changed or day off approved</span><span class="ask-d">Not an incident</span></span></button></div>
+    <label class="ask-hours" hidden>Sick hours requested
+      <input type="number" min="0.5" max="24" step="0.5" placeholder="scheduled hours"></label>
+  </div>
+  <div class="ask-bar">
+    <label>Answered by <input type="text" id="ask-by" maxlength="40" placeholder="Your first name" autocomplete="off"></label>
+    <button type="button" id="ask-submit" disabled>Submit answers</button>
+    <span id="ask-status" role="status"></span>
+    <button type="button" id="ask-setup-btn" class="ask-link">Set up this browser</button>
+  </div>
+  <div class="ask-setup" id="ask-setup" hidden>
+    <p><b>One-time setup for this browser.</b> This page is public, so submitting needs an access key.
+    Paste the key once; it is kept only in this browser and is sent only to GitHub when you submit.</p>
+    <label>Access key <input type="password" id="ask-token" autocomplete="off" spellcheck="false"></label>
+    <button type="button" id="ask-token-save">Save key</button>
+    <button type="button" id="ask-token-clear" class="ask-link">Forget key</button>
+  </div>
+  <p class="att-note">Pick one answer per item, then submit. Answers show on this page with the name of
+  who answered; reasons are never recorded. An item you skip stays here and in the daily email.</p>
 </section>
 
 <section class="att">
@@ -3384,6 +3490,104 @@ table.att-ledger td.att-when { white-space: nowrap; }
     });
   });
   refresh();
+})();
+
+(function () {
+  var box = document.getElementById('att-ask');
+  if (!box) return;
+  var KEY = 'knotted_att_key', BY = 'knotted_att_by', SENT = 'knotted_att_sent', HOLD = 45 * 60 * 1000;
+  var submit = document.getElementById('ask-submit'), status = document.getElementById('ask-status'),
+      setup = document.getElementById('ask-setup'), by = document.getElementById('ask-by'),
+      tokenIn = document.getElementById('ask-token');
+  var store = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+                set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+                del: function (k) { try { localStorage.removeItem(k); } catch (e) {} } };
+  var cards = [].slice.call(box.querySelectorAll('.ask-card'));
+  by.value = store.get(BY) || '';
+
+  function say(text, cls) { status.textContent = text; status.className = cls || ''; }
+  function sent() { try { return JSON.parse(store.get(SENT) || '{}'); } catch (e) { return {}; } }
+  function markDone(card) {
+    card.classList.add('is-done'); card.querySelector('.ask-done').hidden = false;
+    [].forEach.call(card.querySelectorAll('button, input'), function (b) { b.disabled = true; });
+  }
+  function chosen() {
+    return cards.filter(function (c) { return !c.classList.contains('is-done') &&
+      c.querySelector('.ask-opt[aria-checked="true"]'); });
+  }
+  function update() {
+    var n = chosen().length;
+    submit.disabled = !n;
+    submit.textContent = n ? 'Submit ' + n + ' answer' + (n === 1 ? '' : 's') : 'Submit answers';
+  }
+
+  // answers already sent from this browser stay greyed until the page is rebuilt
+  var s = sent(), live = {}, now = Date.now();
+  cards.forEach(function (c) {
+    var t = s[c.dataset.id];
+    if (t && now - t < HOLD) { live[c.dataset.id] = t; markDone(c); }
+  });
+  store.set(SENT, JSON.stringify(live));
+
+  cards.forEach(function (card) {
+    var opts = [].slice.call(card.querySelectorAll('.ask-opt')), hours = card.querySelector('.ask-hours');
+    opts.forEach(function (o) {
+      o.addEventListener('click', function () {
+        var was = o.getAttribute('aria-checked') === 'true';
+        opts.forEach(function (x) { x.setAttribute('aria-checked', 'false'); });
+        if (!was) o.setAttribute('aria-checked', 'true');
+        hours.hidden = !(!was && o.dataset.res === 'sick');
+        say(''); update();
+      });
+    });
+  });
+
+  document.getElementById('ask-setup-btn').addEventListener('click', function () { setup.hidden = !setup.hidden; });
+  document.getElementById('ask-token-save').addEventListener('click', function () {
+    var v = tokenIn.value.trim(); if (!v) return;
+    store.set(KEY, v); tokenIn.value = ''; setup.hidden = true; say('Key saved in this browser.', 'is-ok');
+  });
+  document.getElementById('ask-token-clear').addEventListener('click', function () {
+    store.del(KEY); tokenIn.value = ''; say('Key removed from this browser.');
+  });
+
+  submit.addEventListener('click', function () {
+    var token = store.get(KEY);
+    if (!token) { setup.hidden = false; say('Add the access key below, then submit again.', 'is-error'); tokenIn.focus(); return; }
+    var picked = chosen(), answers = [], bad = null;
+    picked.forEach(function (c) {
+      var o = c.querySelector('.ask-opt[aria-checked="true"]'), a = { id: c.dataset.id, resolution: o.dataset.res };
+      if (o.dataset.note) a.note = o.dataset.note;
+      if (o.dataset.res === 'sick') {
+        var h = c.querySelector('.ask-hours input').value.trim();
+        if (h) { if (!(+h > 0 && +h <= 24)) bad = c; a.sick_hours = +h; }
+      }
+      answers.push(a);
+    });
+    if (bad) { say('Sick hours must be between 0.5 and 24.', 'is-error'); return; }
+    store.set(BY, by.value.trim());
+    submit.disabled = true; say('Submitting…');
+    fetch('https://api.github.com/repos/' + box.dataset.repo + '/actions/workflows/' + box.dataset.workflow + '/dispatches', {
+      method: 'POST',
+      headers: { 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + token,
+                 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ref: 'main', inputs: { answers: JSON.stringify(answers), by: by.value.trim() } })
+    }).then(function (r) {
+      if (r.status === 204) {
+        var m = sent(), t = Date.now();
+        picked.forEach(function (c) { m[c.dataset.id] = t; markDone(c); });
+        store.set(SENT, JSON.stringify(m));
+        say(answers.length + ' answer' + (answers.length === 1 ? '' : 's') +
+            ' submitted. The page updates in about 3 minutes — refresh then.', 'is-ok');
+      } else if (r.status === 401 || r.status === 403 || r.status === 404) {
+        say('The access key was not accepted (' + r.status + '). Check it under "Set up this browser".', 'is-error');
+      } else {
+        say('Could not submit (' + r.status + '). Nothing was recorded — try again.', 'is-error');
+      }
+      update();
+    }).catch(function () { say('Could not reach GitHub. Nothing was recorded — try again.', 'is-error'); update(); });
+  });
+  update();
 })();
 </script>
 
