@@ -107,9 +107,15 @@ def _render_forward_items(uploads_dir: Path, week_config: WeekConfig,
         dow = d.weekday()
         return sum(avg.get((dow, h, name), 0.0) for h in range(6, 24))
 
-    def cell(p, b, strong=True):
+    def cells(vals, strong=False):
         cls = "num strong" if strong else "num"
-        return f'<td class="{cls}">{p:.0f} <span class="base">({b:.0f})</span></td>'
+        return "".join(f'<td class="{cls}">{v:.0f}</td>' for v in vals)
+
+    def net(p, b):
+        if not b:
+            return '<td class="num">—</td>'
+        x = (p / b - 1) * 100
+        return f'<td class="num {"delta-up" if x >= 0 else "delta-down"}">{x:+.0f}%</td>'
 
     rows = ""
     wk_p = {k: 0.0 for k, _, _ in items}
@@ -119,7 +125,7 @@ def _render_forward_items(uploads_dir: Path, week_config: WeekConfig,
         label = f"{DAY_NAMES_SHORT[d.weekday()]} {_md(d)}"
         if d in CLOSED_DATES:
             rows += (f'<tr><td class="day-cell">{label}</td>'
-                     f'<td class="num pending" colspan="5">closed — {CLOSED_DATES[d]}</td></tr>')
+                     f'<td class="num pending" colspan="10">closed — {CLOSED_DATES[d]}</td></tr>')
             continue
         p = {k: proj(d, name, lift) for k, name, lift in items}
         b = {k: base(d, name) for k, name, _ in items}
@@ -128,29 +134,37 @@ def _render_forward_items(uploads_dir: Path, week_config: WeekConfig,
             wk_p[k] += p[k]
             wk_b[k] += b[k]
         wk_sales += sales
+        keys = [k for k, _, _ in items]
         rows += (f'<tr><td class="day-cell">{label}</td>'
-                 + "".join(cell(p[k], b[k]) for k, _, _ in items)
-                 + cell(sum(p.values()), sum(b.values()))
+                 + cells([b[k] for k in keys] + [sum(b.values())])
+                 + cells([p[k] for k in keys] + [sum(p.values())], strong=True)
+                 + net(sum(p.values()), sum(b.values()))
                  + f'<td class="num">${sales:,.0f}</td></tr>')
     tot_p, tot_b = sum(wk_p.values()), sum(wk_b.values())
+    keys = [k for k, _, _ in items]
     total_row = ('<tr class="wtd-row"><td class="day-cell">Week total</td>'
-                 + "".join(cell(wk_p[k], wk_b[k]) for k, _, _ in items)
-                 + cell(tot_p, tot_b)
+                 + cells([wk_b[k] for k in keys] + [tot_b])
+                 + cells([wk_p[k] for k in keys] + [tot_p], strong=True)
+                 + net(tot_p, tot_b)
                  + f'<td class="num strong">${wk_sales:,.0f}</td></tr>')
     n_weeks = getattr(config, "BASELINE_WEEKS", 4)
     return f"""
 <section class="proj-accuracy item-forecast">
-  <div class="acc-title">Item Projections — Breakfast Sandwich / Caesar Wrap / Galbi Burrito</div>
-  <table class="daily-summary accuracy bs-accuracy">
-    <thead><tr>
-      <th>Day</th><th>BS</th><th>CW</th><th>BB</th><th>Total</th><th>Item sales</th>
-    </tr></thead>
+  <div class="acc-title">Projected Item Units — Driver factors (Breakfast Sandwich / Caesar Wrap / Galbi Burrito)</div>
+  <div class="labor-scroll">
+  <table class="daily-summary accuracy bs-accuracy item-drivers">
+    <thead>
+      <tr><th rowspan="2">Day</th><th colspan="4" class="grp">Baseline units</th>
+          <th colspan="4" class="grp">Projected units</th><th rowspan="2">Net</th><th rowspan="2">Item sales</th></tr>
+      <tr><th>BS</th><th>CW</th><th>BB</th><th>Total</th><th>BS</th><th>CW</th><th>BB</th><th>Total</th></tr>
+    </thead>
     <tbody>
 {rows}
 {total_row}
     </tbody>
   </table>
-  <div class="acc-subtitle">Units per day, shown as <strong>projected</strong> (baseline). Baseline = the last {n_weeks} same-weekday days, weighted to the most recent, counted from each item's launch. Projected applies that day's adjustments (weather, events, holiday hours). Item sales at ${NATE_BS_PRICE:.2f} / ${NATE_CW_PRICE:.2f} / ${NATE_BB_PRICE:.2f}.</div>
+  </div>
+  <div class="acc-subtitle">Units per day. Net = projected total against baseline total. Baseline = the last {n_weeks} same-weekday days, weighted to the most recent, counted from each item's launch. Projected applies that day's adjustments (weather, events, holiday hours). Item sales at ${NATE_BS_PRICE:.2f} / ${NATE_CW_PRICE:.2f} / ${NATE_BB_PRICE:.2f}.</div>
 </section>"""
 
 
@@ -658,7 +672,18 @@ def _render_sheet_2(uploads_dir: Path, week_config: Optional[WeekConfig] = None)
   <div class="acc-subtitle">Revenue &amp; items over {len(sales_days)} completed day(s) &middot; labor over {len(labor_days)} day(s) with clock-in. Baseline = {getattr(config, 'BASELINE_WEEKS', 4)}-week recency-weighted normal{" as it stood before this week began; Projected = the forecast locked when the week began" if is_previous else ""}.</div>
 </section>"""
 
-            accuracy_section_html = scorecard_html + f"""
+            recap_html = ""
+            if is_previous:
+                try:
+                    import week_notes as _wn
+                    recap_html = _wn.week_recap_html(
+                        week_dates, uploads_dir,
+                        {d: sum(projection[(d, h)].adjusted_sales for h in range(6, 24))
+                         for d in week_dates})
+                except Exception as _e:
+                    print(f"[warning] week recap failed: {_e}")
+
+            accuracy_section_html = scorecard_html + recap_html + f"""
 <section class="proj-accuracy">
   <div class="acc-title">Projection vs Actual — Locked Forecast Scorecard</div>
   <table class="daily-summary accuracy">
@@ -700,7 +725,7 @@ def _render_sheet_2(uploads_dir: Path, week_config: Optional[WeekConfig] = None)
         try:
             labor_section_html = _render_labor_outlook(
                 week_dates, per_day_labor, uploads_dir, total_sales, week_labor,
-                week_title=masthead_title)
+                week_title=masthead_title, is_previous=is_previous)
         except Exception:
             labor_section_html = ""
 
@@ -737,16 +762,9 @@ def _render_sheet_2(uploads_dir: Path, week_config: Optional[WeekConfig] = None)
         except Exception as _e:
             print(f"[warning] week notes failed: {_e}")
 
-    return f"""
-<header class="masthead">
-  <h1>Knotted AD <em>— {masthead_title}</em></h1>
-  <div class="sub">{masthead_sub} &middot; {week_range}</div>
-</header>
-{tldr_html}
-{method_html}
-{callouts_html}
-{accuracy_section_html}
-{labor_section_html}
+    # A finished week is judged on what happened, so the forecast-building panels
+    # (driver factors, potential issues) are left to the current and forward tabs.
+    projection_summary_html = "" if is_previous else f"""
 <section class="projection-summary">
   <div class="proj-block proj-factors">
     <div class="proj-block-title">Projected Weekly Sales — Driver factors</div>
@@ -772,7 +790,19 @@ def _render_sheet_2(uploads_dir: Path, week_config: Optional[WeekConfig] = None)
 {issues_html}
     </ul>
   </div>
-</section>
+</section>"""
+
+    return f"""
+<header class="masthead">
+  <h1>Knotted AD <em>— {masthead_title}</em></h1>
+  <div class="sub">{masthead_sub} &middot; {week_range}</div>
+</header>
+{tldr_html}
+{method_html}
+{callouts_html}
+{accuracy_section_html}
+{labor_section_html}
+{projection_summary_html}
 
 <section class="goal-banner {trim_cls}">
   <div class="goal-left">
@@ -837,6 +867,7 @@ def _render_labor_outlook(
     total_proj_sales: float,
     week_labor_incl_mgr: float,
     week_title: str = "Current Week",
+    is_previous: bool = False,
 ) -> str:
     """Current-week labor + blended outlook.
 
@@ -938,7 +969,7 @@ def _render_labor_outlook(
     roll_delta_pct = (roll_delta / proj_labor_sum * 100) if proj_labor_sum else 0.0
     roll_cls = "delta-up" if roll_delta <= 0 else "delta-down"  # under projection = green
     rolling_footer = (
-        f'<tr class="wtd-row rolling-row"><td class="day-cell">Rolling week (act + proj)</td>'
+        f'<tr class="wtd-row rolling-row"><td class="day-cell">{"Actual week" if is_previous else "Rolling week (act + proj)"}</td>'
         f'<td class="num"></td><td class="num"></td>'
         f'<td class="num"></td><td class="num"></td>'
         f'<td class="num strong">{money(blended_labor)}</td>'
@@ -954,6 +985,31 @@ def _render_labor_outlook(
         "Production Cook → BOH) once the Labor scope is enabled; until then labor "
         "reflects the projected/scheduled cost. Manager salary is excluded here."
     )
+
+    blended_cards_html = "" if is_previous else f"""
+  <div class="blended-outlook">
+    <div class="blended-card">
+      <div class="bl-k">Revenue — up-to-date</div>
+      <div class="bl-v">{money(blended_sales)}</div>
+      <div class="bl-meta">Projected {money(proj_sales_sum)} ·
+        <span class="{rev_dcls}">{rev_delta:+,.0f} ({rev_delta_pct:+.1f}%)</span></div>
+    </div>
+    <div class="blended-card">
+      <div class="bl-k">Total labor % — up-to-date</div>
+      <div class="bl-v">{blended_pct:.1f}%</div>
+      <div class="bl-meta">Projected {proj_pct:.1f}% ·
+        <span class="{pct_dcls}">{pct_delta:+.1f} pp</span> · hourly goal {target_pct:.0f}% (FOH + BOH)</div>
+    </div>
+  </div>"""
+    if is_previous:
+        foot_note = ("Actual week = clocked FOH + BOH labor from Toast for the week (Barista/Cashier → FOH, "
+                     "Production Cook → BOH); <strong>below the Projected week (green) means labor came in "
+                     "under plan</strong>. Manager salary is excluded here.")
+    else:
+        foot_note = ("Rolling week = actual labor on closed days + projected labor on the remaining days; "
+                     "<strong>below the Projected week (green) means you're tracking under plan</strong>. "
+                     "The blended cards apply the same actual-so-far + projected-rest logic to revenue and "
+                     f"labor %. {note}")
 
     return f"""
 <section class="labor-outlook">
@@ -974,25 +1030,8 @@ def _render_labor_outlook(
     </tbody>
   </table>
   </div>
-
-  <div class="blended-outlook">
-    <div class="blended-card">
-      <div class="bl-k">Revenue — up-to-date</div>
-      <div class="bl-v">{money(blended_sales)}</div>
-      <div class="bl-meta">Projected {money(proj_sales_sum)} ·
-        <span class="{rev_dcls}">{rev_delta:+,.0f} ({rev_delta_pct:+.1f}%)</span></div>
-    </div>
-    <div class="blended-card">
-      <div class="bl-k">Total labor % — up-to-date</div>
-      <div class="bl-v">{blended_pct:.1f}%</div>
-      <div class="bl-meta">Projected {proj_pct:.1f}% ·
-        <span class="{pct_dcls}">{pct_delta:+.1f} pp</span> · hourly goal {target_pct:.0f}% (FOH + BOH)</div>
-    </div>
-  </div>
-  <div class="acc-note">Rolling week = actual labor on closed days + projected labor on the
-  remaining days; <strong>below the Projected week (green) means you're tracking under plan</strong>.
-  The blended cards apply the same actual-so-far + projected-rest logic to revenue and labor %.
-  {note}</div>
+{blended_cards_html}
+  <div class="acc-note">{foot_note}</div>
 </section>"""
 
 
@@ -1088,6 +1127,49 @@ def _render_day_block(
 
     foh_bars = "\n".join(render_foh_bar(s) for s in shifts)
     boh_bars = "\n".join(render_boh_bar(b) for b in boh)
+
+    # Completed days on the previous / current week show what was actually
+    # clocked (Toast time entries): clock-in to clock-out, breaks where taken.
+    week_label = getattr(week_config, "label", "")
+    actual_rows: List[dict] = []
+    if week_label in ("previous week", "current week"):
+        try:
+            from csv_analyzer import actual_shifts_by_date
+            actual_rows = actual_shifts_by_date(uploads_dir).get(d, [])
+        except Exception:
+            actual_rows = []
+    CH0, CH1 = 6 * 60, 24 * 60       # the chart runs 6a to midnight
+
+    def render_actual_bar(r: dict, label: str) -> str:
+        s, e = r["start"], r["end"]
+        vs, ve = max(s, CH0), min(e, CH1)
+        if ve <= vs:                  # whole shift before 6a: a sliver at the edge
+            vs, ve = CH0, CH0 + 15
+        bl = _pct_left(vs)
+        bw = _pct_left(ve) - bl
+        brk, unpaid = "", 0
+        for b0, b1, paid in r["breaks"]:
+            if not paid:
+                unpaid += b1 - b0
+            c0, c1 = max(b0, vs), min(b1, ve)
+            if c1 <= c0:
+                continue
+            lab = (f'<span class="brk-label">{_min_to_str(b0 % 1440)}</span>'
+                   if b1 - b0 >= 20 else "")
+            brk += (f'<div class="brk{" brk-rest" if paid else ""}" '
+                    f'style="left:{(c0 - vs) / (ve - vs) * 100:.2f}%;width:{(c1 - c0) / (ve - vs) * 100:.2f}%" '
+                    f'title="{"Paid rest" if paid else "Meal"} break {_min_to_str(b0 % 1440)}–'
+                    f'{_min_to_str(b1 % 1440)} ({b1 - b0} min)">{lab}</div>')
+        cls, dot = {"foh": ("b-front", "dot-front"),
+                    "boh": ("b-boh", "dot-boh")}.get(r["dept"], ("b-boh-mgr", "dot-boh-mgr"))
+        return (
+            f'<div class="shift-row">'
+            f'<div class="lbl"><span class="dot {dot}"></span>{label}</div>'
+            f'<div class="track">'
+            f'<div class="bar {cls}" style="left:{bl}%;width:{bw}%">'
+            f'{_min_to_str(s % 1440)}–{_min_to_str(e % 1440)} · {(e - s - unpaid) / 60:.1f}h{brk}</div>'
+            f'</div></div>'
+        )
 
     # Donut prep: drawn as a BOH bar too. The 3a clock-in clamps to the 6a chart
     # edge; the bar label shows the real 03:00-11:30 (noting the 3a start).
@@ -1283,6 +1365,56 @@ def _render_day_block(
         else:
             bb_cells += f'<div class="heat-cell" style="background:#f5f1ea;color:#9b9387">—</div>'
 
+    # ---- Shift chart: actual clock-ins when the day is done, else the plan ----
+    act_row_html = ""
+    if actual_rows:
+        seen: Dict[str, int] = {}
+        bars = []
+        for r in sorted(actual_rows, key=lambda r: ({"foh": 0, "boh": 1}.get(r["dept"], 2), r["start"])):
+            seen[r["job"]] = seen.get(r["job"], 0) + 1
+            job_short = r["job"].replace("Production Cook", "Cook")   # fits the label column
+            bars.append(render_actual_bar(r, f'{job_short} {seen[r["job"]]}'))
+        shifts_html = (
+            '  <div class="shifts">\n'
+            '<div class="shift-mode actual"><strong>Actual</strong>Clock-in to clock-out from Toast. '
+            'Hatched blocks are breaks as taken; meal breaks show their start time.</div>\n'
+            + "\n".join(bars) +
+            '\n<details class="plan-details"><summary>Planned schedule for this day</summary>\n'
+            f'{foh_bars}\n{boh_bars}\n{donut_list}\n</details>\n  </div>')
+        # FOH people actually on the floor each hour (time on a break not counted).
+        act_cells = ""
+        for h in DISPLAY_HOURS:
+            on = 0.0
+            for r in actual_rows:
+                if r["dept"] != "foh":
+                    continue
+                lo, hi = max(r["start"], h * 60), min(r["end"], (h + 1) * 60)
+                if hi <= lo:
+                    continue
+                m = hi - lo
+                for b0, b1, _paid in r["breaks"]:
+                    m -= max(0, min(b1, hi) - max(b0, lo))
+                on += m / 60.0
+            need_h = foh_need_for_hour(dow, h, adj_orders, adj_sales, other_sales_proj)
+            rounded = round(on * 2) / 2
+            shown = "—" if rounded == 0 else (f"{int(rounded)}" if rounded == int(rounded) else f"{rounded:.1f}")
+            colour = "#7a2818" if rounded < need_h else "#1a1814"
+            act_cells += (f'<div class="heat-cell" style="background:{headcount_color(int(rounded))};'
+                          f'color:{colour}">{shown}</div>')
+        act_row_html = ('    <div class="heat-row compare"><div class="lbl"><div class="name-row">'
+                        '<span class="name">FOH actual</span><span class="unit">people</span></div></div>'
+                        f'<div class="cells">{act_cells}</div></div>')
+    else:
+        if week_label == "current week":
+            mode = ('<div class="shift-mode plan"><strong>Planned</strong>Switches to actual clock-ins '
+                    'and breaks once the day is complete.</div>\n')
+        elif week_label == "previous week":
+            mode = ('<div class="shift-mode plan"><strong>Planned</strong>Clock-in detail for this day '
+                    'has not been pulled from Toast yet.</div>\n')
+        else:
+            mode = ""
+        shifts_html = f'  <div class="shifts">\n{mode}{foh_bars}\n{boh_bars}\n{donut_list}\n  </div>'
+
     # Get day adjustment description (for header)
     day_adj_summary = all_adj[d].summary()
     has_adj = all_adj[d].has_adjustment()
@@ -1314,11 +1446,7 @@ def _render_day_block(
       <div class="stat pct {pct_cls}"><span class="lbl">Labor %</span><span class="val">{daily_labor_pct:.1f}%</span></div>
     </div>
   </div>
-  <div class="shifts">
-{foh_bars}
-{boh_bars}
-{donut_list}
-  </div>
+{shifts_html}
   <div class="heatmaps">
     <div class="heat-row">
       <div class="lbl"></div>
@@ -1330,6 +1458,7 @@ def _render_day_block(
     <div class="heat-row"><div class="lbl"><div class="name-row"><span class="name">Other sales</span><span class="unit">/hr</span></div><div class="total-row"><span class="total-proj">${other_sales_day:.0f}</span><span class="total-avg">/ day</span></div></div><div class="cells">{other_sales_cells}</div></div>
     <div class="heat-row compare"><div class="lbl"><div class="name-row"><span class="name">FOH need</span><span class="unit">people</span></div></div><div class="cells">{need_cells}</div></div>
     <div class="heat-row compare"><div class="lbl"><div class="name-row"><span class="name">FOH sched</span><span class="unit">people</span></div></div><div class="cells">{sched_cells}</div></div>
+{act_row_html}
     <div class="heat-row"><div class="lbl"><div class="name-row"><span class="name">Bfast Sand</span><span class="unit">/hr</span></div><div class="total-row"><span class="total-proj">{bs_proj_day:.0f}</span><span class="total-avg">/ {bs_avg_day:.0f} avg</span></div></div><div class="cells">{bs_cells}</div></div>
     <div class="heat-row"><div class="lbl"><div class="name-row"><span class="name">Caesar Wrap</span><span class="unit">/hr</span></div><div class="total-row"><span class="total-proj">{cw_proj_day:.0f}</span><span class="total-avg">/ {cw_avg_day:.0f} avg</span></div></div><div class="cells">{cw_cells}</div></div>
     <div class="heat-row"><div class="lbl"><div class="name-row"><span class="name">Galbi Burrito</span><span class="unit">/hr</span></div><div class="total-row"><span class="total-proj">{bb_proj_day:.0f}</span><span class="total-avg">/ {bb_avg_day:.0f} avg</span></div></div><div class="cells">{bb_cells}</div></div>
@@ -1340,6 +1469,18 @@ def _render_day_block(
 
 # Additional CSS specific to Sheet 2
 SHEET_2_CSS = """
+.shift-mode { font-family: 'Inter', sans-serif; font-size: 10px; color: var(--ink-soft, #57524C); margin: 0 0 6px 0; }
+.shift-mode strong { text-transform: uppercase; letter-spacing: 0.1em; font-size: 8.5px; font-weight: 600;
+  padding: 2px 7px; border-radius: 8px; margin-right: 7px; }
+.shift-mode.actual strong { background: #1F4D36; color: #fff; }
+.shift-mode.plan strong { background: #EFE9DC; color: #57524C; }
+.bar .brk.brk-rest { background: rgba(255,255,255,0.5); }
+.plan-details { margin: 6px 0 2px 0; }
+.plan-details summary { cursor: pointer; font-family: 'Inter', sans-serif; font-size: 10px;
+  color: var(--ink-soft, #57524C); margin-bottom: 5px; }
+.plan-details .bar { opacity: 0.8; }
+table.item-drivers th.grp { text-align: center !important; border-bottom: 1px solid rgba(22,34,27,0.15); }
+table.item-drivers td:nth-child(5), table.item-drivers td:nth-child(9) { border-right: 1px solid rgba(22,34,27,0.10); }
 .page-break { page-break-before: always; padding-top: 14px; }
 
 .projection-summary {

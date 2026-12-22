@@ -21,6 +21,7 @@ the daily run.
 from __future__ import annotations
 
 import csv
+import re
 from collections import defaultdict
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -149,7 +150,18 @@ def write_actual_labor(data_dir: Path, start: date, end: date) -> dict:
     it). Pulled dates overwrite their existing rows (late clock-out edits)."""
     if start > end:
         return {"days": 0, "note": "no completed days in range"}
-    by_day = labor_by_day(start, end)
+    entries, jobs = _pull(start, end)
+    by_day = _aggregate(entries, jobs,
+                        float(getattr(config, "AVG_FOH_WAGE", 20.0)),
+                        float(getattr(config, "AVG_BOH_WAGE", 21.0)))
+    # Per-shift clock-in / clock-out / break times for the day charts. Best
+    # effort: a problem here must never cost the day's labor totals.
+    shift_note = None
+    try:
+        from .toast_sync import _tz
+        shift_note = write_actual_shifts(data_dir, _shift_rows(entries, jobs, _tz()), start, end)
+    except Exception as e:  # noqa: BLE001
+        shift_note = f"skipped: {type(e).__name__}"
     path = data_dir / "actual_labor.csv"
     cols = ["date", "foh_hours", "foh_cost", "boh_hours", "boh_cost", "total_hours"]
     rows: Dict[str, List[str]] = {}
@@ -174,7 +186,110 @@ def write_actual_labor(data_dir: Path, start: date, end: date) -> dict:
         "foh_cost": round(sum(r["foh_cost"] for r in by_day.values()), 2),
         "boh_cost": round(sum(r["boh_cost"] for r in by_day.values()), 2),
         "total_hours": round(sum(r["total_hours"] for r in by_day.values()), 1),
+        "shifts": shift_note,
     }
+
+
+# -----------------------------------------------------------------------------
+# Per-shift detail (clock-in, clock-out, breaks) for the day charts
+# -----------------------------------------------------------------------------
+# data/actual_shifts.csv:  date, dept, job, start_min, end_min, breaks
+#   start_min / end_min   minutes after local midnight of the business date
+#   breaks                "735-765u;600-610p"  (u = unpaid meal, p = paid rest)
+# The repository and the published page are public, so this file carries NO
+# employee names, ids or wages - only the job title and the times.
+
+SHIFT_COLS = ["date", "dept", "job", "start_min", "end_min", "breaks"]
+
+
+def _pull(start: date, end: date):
+    host = _cfg("TOAST_HOSTNAME", required=True)
+    guid = _cfg("TOAST_RESTAURANT_GUID", required=True)
+    headers = {"Authorization": f"Bearer {_get_token()}",
+               "Toast-Restaurant-External-ID": guid}
+    return _fetch_time_entries(host, headers, start, end), _fetch_jobs(host, headers)
+
+
+def _ts(x):
+    """Toast timestamp ('2026-12-14T15:02:11.000+0000' or ...Z) -> aware datetime."""
+    if not x:
+        return None
+    s = str(x).strip().replace("Z", "+00:00")
+    m = re.match(r"^(.*[+-]\d{2})(\d{2})$", s)
+    if m:
+        s = f"{m.group(1)}:{m.group(2)}"
+    try:
+        t = datetime.fromisoformat(s)
+    except ValueError:
+        return None
+    if t.tzinfo is None:
+        from datetime import timezone
+        t = t.replace(tzinfo=timezone.utc)
+    return t
+
+
+def _job_label(title: str) -> str:
+    t = re.sub(r"[^A-Za-z &/-]", "", title or "").strip()
+    return t[:28] or "Staff"
+
+
+def _shift_rows(entries: List[dict], jobs: Dict[str, str], tz) -> Dict[date, List[list]]:
+    """Pure (unit-testable): time entries -> {business date: [csv rows]}."""
+    out: Dict[date, List[list]] = defaultdict(list)
+    for te in entries:
+        if te.get("deleted"):
+            continue
+        a, b = _ts(te.get("inDate")), _ts(te.get("outDate"))
+        if not a or not b or b <= a or (b - a).total_seconds() > 20 * 3600:
+            continue                       # still clocked in, or a forgotten clock-out
+        bd = te.get("businessDate")
+        try:
+            d = datetime.strptime(str(bd), "%Y%m%d").date() if bd else a.astimezone(tz).date()
+        except ValueError:
+            continue
+        midnight = datetime(d.year, d.month, d.day, tzinfo=tz)
+
+        def mins(t):
+            return int(round((t - midnight).total_seconds() / 60))
+
+        jref = te.get("jobReference") or {}
+        title = jobs.get(jref.get("guid") if isinstance(jref, dict) else None, "")
+        dept = _classify_job(title) or "other"
+        brks = []
+        for br in te.get("breaks") or []:
+            if not isinstance(br, dict) or br.get("missed"):
+                continue
+            x, y = _ts(br.get("inDate")), _ts(br.get("outDate"))
+            if x and y and a <= x < y <= b:
+                brks.append((mins(x), mins(y), "p" if br.get("paid") else "u"))
+        out[d].append([d.isoformat(), dept, _job_label(title), mins(a), mins(b),
+                       ";".join(f"{s}-{e}{k}" for s, e, k in sorted(brks))])
+    return dict(out)
+
+
+def write_actual_shifts(data_dir: Path, by_day: Dict[date, List[list]],
+                        start: date, end: date) -> str:
+    """Merge into actual_shifts.csv: dates inside [start, end] are replaced by
+    what was just pulled, everything else is kept."""
+    path = data_dir / "actual_shifts.csv"
+    keep: List[list] = []
+    if path.exists():
+        with path.open(newline="") as f:
+            for r in csv.DictReader(f):
+                try:
+                    d = date.fromisoformat((r.get("date") or "").strip())
+                except ValueError:
+                    continue
+                if not (start <= d <= end):
+                    keep.append([r.get(c, "") or "" for c in SHIFT_COLS])
+    new = [row for rows in by_day.values() for row in rows]
+    order = {"foh": 0, "boh": 1, "other": 2}
+    rows = sorted(keep + new, key=lambda r: (r[0], order.get(r[1], 3), int(r[3])))
+    with path.open("w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(SHIFT_COLS)
+        w.writerows(rows)
+    return f"{len(new)} shifts over {len(by_day)} days"
 
 
 def _avg_wages(entries: List[dict], jobs: Dict[str, str]) -> dict:

@@ -382,3 +382,34 @@ def build_projection_from_csvs(
         manually_excluded=sorted(manually_excluded),
     )
     return projection, report, metadata
+
+
+def actual_shifts_by_date(uploads_dir: Path) -> Dict[date, List[dict]]:
+    """Clocked shifts per day from actual_shifts.csv (written by the Toast labor
+    sync): [{dept, job, start, end, breaks: [(start, end, paid)]}], times in
+    minutes after local midnight. Empty when the file does not exist yet."""
+    path = uploads_dir / "actual_shifts.csv"
+    out: Dict[date, List[dict]] = {}
+    if not path.exists():
+        return out
+    with path.open(newline="") as f:
+        for r in csv.DictReader(f):
+            try:
+                d = date.fromisoformat((r.get("date") or "").strip())
+                s, e = int(r["start_min"]), int(r["end_min"])
+            except (KeyError, ValueError, TypeError):
+                continue
+            brks = []
+            for part in (r.get("breaks") or "").split(";"):
+                part = part.strip()
+                if not part:
+                    continue
+                try:
+                    a, b = part[:-1].split("-", 1) if part[-1] in "pu" else part.split("-", 1)
+                    brks.append((int(a), int(b), part[-1] == "p"))
+                except ValueError:
+                    continue
+            out.setdefault(d, []).append({"dept": (r.get("dept") or "other").strip(),
+                                          "job": (r.get("job") or "Staff").strip(),
+                                          "start": s, "end": e, "breaks": brks})
+    return out

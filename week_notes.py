@@ -568,3 +568,101 @@ def tldr_trends(weeks: List[dict]) -> str:
             look.append(f"the week of {closed[0]['start']:%b} {closed[0]['start'].day} had a closure or short day, so judge it on average per open day")
         b.append("<b>What to look at:</b> " + "; ".join(look) + ".")
     return tldr_html(b)
+
+
+# -----------------------------------------------------------------------------
+# Previous week: what actually happened (weather, holidays, events)
+# -----------------------------------------------------------------------------
+
+def week_recap_html(week_dates: List[date], uploads_dir: Path, proj_d: Dict[date, float]) -> str:
+    from csv_analyzer import actual_sales_by_date
+    from forward_projection import CLOSED_DATES, SPECIAL_HOURS
+    acts = actual_sales_by_date(uploads_dir)
+    first, last = week_dates[0], week_dates[-1]
+
+    def result(days: List[date]) -> Tuple[str, str, str]:
+        days = [d for d in days if acts.get(d) and proj_d.get(d) and d not in CLOSED_DATES]
+        if not days:
+            return "—", "none", ""
+        a, p = sum(acts[d] for d in days), sum(proj_d[d] for d in days)
+        x = (a / p - 1) * 100
+        txt = "0%" if abs(x) < 0.5 else f"{x:+.0f}%"
+        return txt, ("none" if abs(x) < 0.5 else "up" if x > 0 else "down"), f"${a:,.0f} actual against ${p:,.0f} projected"
+
+    rows: List[Tuple[date, int, str, str, str, str, Tuple[str, str, str], str]] = []
+
+    # ---- Weather ----
+    have = [(d, weather.day(d)) for d in week_dates]
+    have = [(d, r) for d, r in have if r]
+    if have:
+        his, los = [r["hi"] for _, r in have], [r["lo"] for _, r in have]
+        wet = [(d, r) for d, r in have if (r.get("precip_in") or 0) >= weather.RAIN_NOTE_IN]
+        rain = ("no rain" if not wet else
+                "rain on " + ", ".join(f"{_lab(d)} ({r['precip_in']:.2f} in)" for d, r in wet))
+        rows.append((first, 0, "All week", "weather", "Weather",
+                     f"Highs {min(his):.0f}–{max(his):.0f}°F, lows {min(los):.0f}–{max(los):.0f}°F, {rain}",
+                     result(week_dates), "The whole week against the projection locked when it began."))
+    else:
+        rows.append((first, 0, "All week", "weather", "Weather", "No weather record for this week",
+                     ("—", "none", ""), ""))
+    for d in week_dates:
+        if d in CLOSED_DATES:
+            continue
+        for n in weather.day_notes(d):
+            adj = f"{n['adj_pct']:+.0f}%" if n["adj_pct"] else "none"
+            rows.append((d, 1, _lab(d), "weather", "Weather", escape(n["what"]), result([d]),
+                         f"Weather adjustment built into the projection: {adj}."))
+
+    # ---- Hours, holidays and events ----
+    for d in week_dates:
+        if d in CLOSED_DATES:
+            rows.append((d, 2, _lab(d), "hours", "Hours", f"Closed — {escape(CLOSED_DATES[d])}",
+                         ("—", "none", ""), "No sales and no schedule for the day."))
+        elif d in SPECIAL_HOURS:
+            o, c = SPECIAL_HOURS[d]
+            rows.append((d, 2, _lab(d), "hours", "Hours", f"Holiday hours: open {_hr(o)}–{_hr(c)}",
+                         result([d]), "The projection already allowed for the shorter day."))
+    seen = set()
+    for d in week_dates:
+        if d in CLOSED_DATES:
+            continue
+        for e in demand_model.events_on(d):
+            key = (e["name"], e["start"])
+            if key in seen:
+                continue
+            seen.add(key)
+            a, b = max(e["start"], first), min(e["end"], last)
+            days = [a + timedelta(days=i) for i in range((b - a).days + 1)]
+            adj = "none" if e["mult"] == 1.0 else f"{(e['mult'] - 1) * 100:+.0f}%"
+            rows.append((a, 3, _span(a, b), "event", _TYPE.get(e["type"], "Holiday"), escape(e["name"]),
+                         result(days), f"Adjustment built into the projection: {adj}."))
+    if not seen:
+        rows.append((last, 3, "All week", "event", "Holiday", "No holidays or calendar events this week",
+                     ("—", "none", ""), ""))
+
+    # ---- Social ----
+    try:
+        import social_watch
+        sn = social_watch.week_note(week_dates)
+    except Exception:
+        sn = None
+    if sn and sn.get("flag") == "watch":      # only when a post was actually flagged
+        rows.append((last, 4, "All week", "social", "Social", escape(sn["what"]), ("—", "none", ""),
+                     escape(sn["detail"])))
+
+    body = ""
+    for _, _, day_lab, cls, tag, what, (pct, pcls, money), detail in sorted(rows, key=lambda r: (r[1], r[0])):
+        note = "; ".join(x for x in (money, detail) if x)
+        body += (f'<tr class="wk-{cls}"><td class="wk-day">{day_lab}</td>'
+                 f'<td class="wk-what"><span class="wk-tag wk-tag-{cls}">{tag}</span>{what}</td>'
+                 f'<td class="wk-adj"><span class="wk-adjv {pcls}">{pct}</span></td>'
+                 f'<td class="wk-why">{note}</td></tr>')
+    return f"""
+<section class="wk-notes wk-recap">
+  <div class="wk-notes-title">What happened this week: weather, holidays and events</div>
+  <div class="wk-notes-sub">Each line shows how sales on those days came in against the projection locked at the start of the week.</div>
+  <table class="wk-table">
+    <thead><tr><th>Day</th><th>What</th><th>Sales vs projection</th><th>Detail</th></tr></thead>
+    <tbody>{body}</tbody>
+  </table>
+</section>"""
