@@ -353,9 +353,12 @@ def fit(data_dir: Path = DATA_DIR, today: Optional[date] = None) -> dict:
     # ---- Events ---------------------------------------------------------------
     pooled: Dict[str, List[Tuple[date, float, float, str, str]]] = {}
     seen: Set[Tuple[str, date]] = set()
+    watch: Dict[str, str] = {}     # kinds measured and shown, but never applied
     for ev in events:
         kind = ev["kind"]
         pooled.setdefault(kind, [])
+        if ev["flag"].lower().startswith("watch"):
+            watch[kind] = ev["flag"].split(":", 1)[-1].split(";")[0].strip()
         if ev["flag"].lower().startswith("skip"):
             continue
         days = [d for d in _days(ev) if d <= last and sales.get(d, 0) > 0]
@@ -366,10 +369,14 @@ def fit(data_dir: Path = DATA_DIR, today: Optional[date] = None) -> dict:
             if kind not in SPECIAL_KINDS and d in special:
                 continue
             forced = ev["flag"].lower().replace(" ", "")
-            if forced.startswith("yardstick:a"):
+            if "yardstick:a" in forced:
                 # The day's own week is not a fair comparison (e.g. a launch or a
                 # viral post landed in it): compare to the same weekday either side.
                 base, yard = exp_a(d), "A"
+            elif "yardstick:t" in forced:
+                # Compare with what the trailing baseline would have projected:
+                # the fair test of "does the forecast need an adjustment here".
+                base, yard = exp_t(d), "T"
             elif long_run and kind not in SPECIAL_KINDS:
                 base, yard = exp_a(d), "A"
             else:
@@ -407,9 +414,10 @@ def fit(data_dir: Path = DATA_DIR, today: Optional[date] = None) -> dict:
         n_eff = sw * sw / sum(w * w for _, w in units)
         bar = SIGMA_BAR * noise / math.sqrt(n_eff)
         mult = 1.0
-        if abs(mean) >= bar:
+        if abs(mean) >= bar and kind not in watch:
             mult = min(EFFECT_CEIL, max(EFFECT_FLOOR, math.exp(SHRINK * mean)))
         kinds[kind] = {
+            "watch": watch.get(kind),
             "days": len(obs), "measured_pct": _pct(mean),
             "bar_pct": _pct(math.copysign(bar, mean)),
             "applied_mult": round(mult, 3), "applied_pct": round((mult - 1) * 100, 1),
@@ -505,7 +513,8 @@ def events_on(d: date) -> List[dict]:
             k = kinds.get(ev["kind"], {})
             out.append({**ev, "mult": float(k.get("applied_mult", 1.0)),
                         "measured_pct": k.get("measured_pct"), "days": int(k.get("days", 0)),
-                        "bar_pct": k.get("bar_pct"), "obs": k.get("observations", [])})
+                        "bar_pct": k.get("bar_pct"), "obs": k.get("observations", []),
+                        "watch": k.get("watch")})
     return out
 
 

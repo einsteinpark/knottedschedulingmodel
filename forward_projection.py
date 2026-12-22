@@ -827,6 +827,24 @@ def build_forward_projection(
                 adjusted_orders=adjusted_orders, adjusted_sales=adjusted_sales,
             )
 
+    # Previous week: show what was actually forecast - the projection that froze
+    # when the week began - not a re-forecast made with hindsight.
+    if getattr(week_config, "label", "") == "previous week":
+        try:
+            from projection_lock import get_week_lock
+            locked = (get_week_lock(uploads_dir, week_config.week_dates[0]) or {}).get("days", {})
+        except Exception:
+            locked = {}
+        for d in week_config.week_dates:
+            want = locked.get(d.isoformat())
+            have = sum(projection[(d, h)].adjusted_sales for h in range(6, 24))
+            if want is None or have <= 0:
+                continue
+            ratio = want / have
+            for h in range(6, 24):
+                projection[(d, h)].adjusted_sales *= ratio
+                projection[(d, h)].adjusted_orders *= ratio
+
     # Automatic calibration: nudge not-yet-completed current-week days toward
     # reality based on how completed days tracked vs projection.
     if is_current:

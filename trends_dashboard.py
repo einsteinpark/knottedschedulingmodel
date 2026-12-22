@@ -466,11 +466,19 @@ def render_trends(uploads_dir: Path) -> Tuple[str, str]:
         v_cls, v_txt = "under", f"under by {-diff:.1f}pp"
     alloc = int(config.MANAGER_SALARY_ALLOCATION * 100)
 
+    try:
+        import week_notes as _wn
+        tldr_html = _wn.tldr_trends(weeks)
+    except Exception as _e:
+        print(f"[warning] trends tldr failed: {_e}")
+        tldr_html = ""
+
     panel_html = f"""
 <header class="masthead">
   <h1>Knotted AD <em>— Trends</em></h1>
   <div class="sub">Last {len(weeks)} completed weeks · actuals · {span}</div>
 </header>
+{tldr_html}
 
 <section class="summary">
   <div class="col">

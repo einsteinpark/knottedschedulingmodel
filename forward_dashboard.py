@@ -155,6 +155,21 @@ def _render_forward_items(uploads_dir: Path, week_config: WeekConfig,
 
 
 def render_sheet_2(uploads_dir: Path, week_config: Optional[WeekConfig] = None) -> str:
+    """Render one week's sheet. The previous week is rendered as it stood when it
+    began: its baseline is built only from history BEFORE that week, so the
+    week's own actual sales never leak into the baseline it is judged against."""
+    cfg = week_config or FORWARD_WEEK_CONFIG
+    if cfg.label != "previous week":
+        return _render_sheet_2(uploads_dir, week_config)
+    saved = getattr(config, "BASELINE_HISTORY_CUTOFF", None)
+    config.BASELINE_HISTORY_CUTOFF = cfg.week_dates[0].isoformat()
+    try:
+        return _render_sheet_2(uploads_dir, week_config)
+    finally:
+        config.BASELINE_HISTORY_CUTOFF = saved
+
+
+def _render_sheet_2(uploads_dir: Path, week_config: Optional[WeekConfig] = None) -> str:
     """Render the forward-projection sheet HTML body (no <html>/<head>)."""
     if week_config is None:
         week_config = FORWARD_WEEK_CONFIG
@@ -640,7 +655,7 @@ def render_sheet_2(uploads_dir: Path, week_config: Optional[WeekConfig] = None) 
         {_lab_cell(boh_p, rev_b_l)}</tr>
     </tbody>
   </table>
-  <div class="acc-subtitle">Revenue &amp; items over {len(sales_days)} completed day(s) &middot; labor over {len(labor_days)} day(s) with clock-in. Baseline = {getattr(config, 'BASELINE_WEEKS', 4)}-week recency-weighted normal.</div>
+  <div class="acc-subtitle">Revenue &amp; items over {len(sales_days)} completed day(s) &middot; labor over {len(labor_days)} day(s) with clock-in. Baseline = {getattr(config, 'BASELINE_WEEKS', 4)}-week recency-weighted normal{" as it stood before this week began; Projected = the forecast locked when the week began" if is_previous else ""}.</div>
 </section>"""
 
             accuracy_section_html = scorecard_html + f"""
@@ -691,6 +706,19 @@ def render_sheet_2(uploads_dir: Path, week_config: Optional[WeekConfig] = None) 
 
     # Top-of-tab explanation: the method, then everything that is different
     # about this particular week (hours, holidays, events, weather).
+    tldr_html = ""
+    try:
+        import week_notes as _wn
+        _adj = week_config.adjustments_fn()
+        tldr_html = _wn.tldr_week(
+            week_config.label, week_dates, uploads_dir,
+            proj_d={d: sum(projection[(d, h)].adjusted_sales for h in range(6, 24)) for d in week_dates},
+            base_d={d: sum(projection[(d, h)].historical_sales for h in range(6, 24)) for d in week_dates},
+            labor={"week_pct": week_pct, "target_pct": target_pct, "trim": trim_amount, "tol": tol_pp},
+            adj={d: (_adj[d].summary() if _adj[d].has_adjustment() else "") for d in week_dates})
+    except Exception as _e:
+        print(f"[warning] tldr failed: {_e}")
+
     method_html = callouts_html = ""
     if not is_previous:
         try:
@@ -714,6 +742,7 @@ def render_sheet_2(uploads_dir: Path, week_config: Optional[WeekConfig] = None) 
   <h1>Knotted AD <em>— {masthead_title}</em></h1>
   <div class="sub">{masthead_sub} &middot; {week_range}</div>
 </header>
+{tldr_html}
 {method_html}
 {callouts_html}
 {accuracy_section_html}

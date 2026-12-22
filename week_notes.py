@@ -16,6 +16,7 @@ the wording follows the numbers automatically.
 from __future__ import annotations
 
 import csv
+import re
 from datetime import date, datetime, timedelta
 from html import escape
 from pathlib import Path
@@ -179,6 +180,10 @@ def _pcts(obs: List[dict]) -> str:
                      for o in obs)
 
 
+def _m(v: float) -> str:
+    return "0%" if round(v) == 0 else f"{v:+.0f}%"
+
+
 def _event_detail(e: dict) -> Tuple[str, str]:
     """(adjustment text, explanation) for one calendar row."""
     obs = e.get("obs") or []
@@ -194,16 +199,19 @@ def _event_detail(e: dict) -> Tuple[str, str]:
     thin = " Small sample." if n <= 3 else ""
     if e["mult"] != 1.0:
         adj = f"{(e['mult'] - 1) * 100:+.0f}%"
-        return adj, (f"Applied {adj} all day: 80% of the measured {meas:+.0f}% for this kind of day. "
+        return adj, (f"Applied {adj} all day: 80% of the measured {_m(meas)} for this kind of day. "
                      f"Past: {spread}.{thin}")
     bar = abs(e.get("bar_pct") or 0)
+    if e.get("watch"):
+        return "none", (f"Measured {_m(meas)} on average. Past: {spread}.{thin} "
+                        f"Not applied: {e['watch']}. Treat it as a real possibility when staffing.")
     if lo < -5 and hi > 5:
         why = ("The past moved in both directions and largely cancelled out, so no adjustment "
                "is made, but a swing of that size either way is possible.")
     else:
         why = (f"That is inside the normal day-to-day swing (it would need about ±{bar:.0f}% "
                "to stand out), so no adjustment is made.")
-    return "none", f"Measured {meas:+.0f}% on average. Past: {spread}.{thin} {why}"
+    return "none", f"Measured {_m(meas)} on average. Past: {spread}.{thin} {why}"
 
 
 def week_callouts_html(week_dates: List[date], hours_loss: Optional[Dict[date, float]] = None) -> str:
@@ -345,6 +353,11 @@ WEEK_NOTES_CSS = """
 .wk-adjv.down{ color:#8A2419; background:rgba(191,58,43,0.10); }
 .wk-adjv.up{ color:#1E3A24; background:rgba(45,98,56,0.13); }
 .day-chip.ev-chip{ background:rgba(185,121,31,0.16); color:#6B4408; margin-right:6px; }
+.wk-tldr{ background:var(--card,#fff); border:1px solid rgba(22,34,27,0.12); border-left:3px solid var(--terracotta,#BF3A2B);
+  border-radius:8px; padding:14px 20px 12px; margin:0 0 18px 0; }
+.wk-tldr ul{ margin:6px 0 0; padding-left:18px; font-size:13px; line-height:1.55; color:var(--ink-soft,#57524C); }
+.wk-tldr li{ margin:3px 0; }
+.wk-tldr b{ color:var(--ink,#16221B); font-weight:600; }
 @media (max-width:760px){
   .wk-table thead{ display:none; }
   .wk-table, .wk-table tbody, .wk-table tr, .wk-table td{ display:block; width:100%; }
@@ -352,3 +365,206 @@ WEEK_NOTES_CSS = """
   .wk-table tr{ padding:8px 0; border-bottom:1px solid rgba(22,34,27,0.10); }
 }
 """
+
+
+# -----------------------------------------------------------------------------
+# TL;DR blurbs
+# -----------------------------------------------------------------------------
+
+def _p(x: float) -> str:
+    """Signed percent from a ratio-minus-one, e.g. 0.031 -> '+3%'."""
+    v = x * 100
+    if abs(v) < 0.5:
+        return "level"
+    return f"{v:+.0f}%" if abs(v) >= 10 else f"{v:+.1f}%"
+
+
+def _vs(x: float, what: str) -> str:
+    """'3.1% above the projection' / 'level with the projection'."""
+    v = x * 100
+    if abs(v) < 0.5:
+        return f"level with {what}"
+    return f"{abs(v):.1f}% {'above' if v > 0 else 'below'} {what}"
+
+
+def tldr_html(bullets: List[str]) -> str:
+    items = "".join(f"<li>{b}</li>" for b in bullets if b)
+    if not items:
+        return ""
+    return (f'\n<section class="wk-tldr"><div class="wk-kicker">TL;DR</div>'
+            f'<ul>{items}</ul></section>')
+
+
+def _runs(days: List[date]) -> str:
+    return ", ".join(_lab(d) for d in days)
+
+
+def tldr_week(label: str, week_dates: List[date], uploads_dir: Path, proj_d: Dict[date, float],
+              base_d: Dict[date, float], labor: dict, adj: Dict[date, str]) -> str:
+    import goals
+    from csv_analyzer import actual_sales_by_date, actual_labor_by_date
+    from forward_projection import CLOSED_DATES, SPECIAL_HOURS
+    acts = actual_sales_by_date(uploads_dir)
+    lab = actual_labor_by_date(uploads_dir)
+    open_days = [d for d in week_dates if d not in CLOSED_DATES]
+    done = [d for d in open_days if acts.get(d) is not None and acts.get(d, 0) > 0]
+    b: List[str] = []
+    goal = goals.REVENUE
+
+    if label == "previous week":
+        rev_a = sum(acts[d] for d in done)
+        rev_p = sum(proj_d[d] for d in done)
+        rev_b = sum(base_d[d] for d in done)
+        if not done or not rev_p:
+            return ""
+        b.append(f"<b>Revenue ${rev_a:,.0f}</b>, {_vs(rev_a / rev_p - 1, f'the ${rev_p:,.0f} projected when the week began')} "
+                 f"and {_vs(rev_a / rev_b - 1, f'the ${rev_b:,.0f} baseline')}. That is {rev_a / goal * 100:.0f}% of the ${goal:,.0f} target.")
+        miss = sorted(((acts[d] / proj_d[d] - 1, d) for d in done if proj_d[d]), key=lambda t: -abs(t[0]))
+        big = [(m, d) for m, d in miss if abs(m) >= 0.10][:3]
+        if big:
+            b.append("<b>Furthest from projection:</b> " + "; ".join(
+                f"{_lab(d)} {_p(m)} (${acts[d]:,.0f} against ${proj_d[d]:,.0f})" for m, d in big) + ".")
+        else:
+            b.append("<b>Every day landed within 10% of its projection.</b>")
+        ld = [d for d in done if d in lab and lab[d].get("foh_cost") is not None]
+        over = 0.0
+        if ld:
+            foh = sum(lab[d]["foh_cost"] or 0 for d in ld)
+            boh = sum(lab[d]["boh_cost"] or 0 for d in ld)
+            rv = sum(acts[d] for d in ld)
+            hourly = (foh + boh) / rv
+            over = hourly - goals.HOURLY
+            b.append(f"<b>Hourly labor {hourly * 100:.1f}% of sales</b> against the {goals.HOURLY * 100:.0f}% goal: "
+                     f"FOH {foh / rv * 100:.1f}% (goal {goals.FOH * 100:.1f}%), BOH {boh / rv * 100:.1f}% (goal {goals.BOH * 100:.1f}%)."
+                     + (f" That is about ${(foh + boh) - goals.HOURLY * rv:,.0f} over goal for the week." if over > 0.005 else ""))
+            worst = max(ld, key=lambda d: ((lab[d]["foh_cost"] or 0) + (lab[d]["boh_cost"] or 0)) / acts[d])
+            wp = ((lab[worst]["foh_cost"] or 0) + (lab[worst]["boh_cost"] or 0)) / acts[worst] * 100
+        gap = rev_a / rev_p - 1
+        if over > 0.01 and abs(gap) < 0.05:
+            look = "sales landed where projected, so the labor overage came from the hours scheduled, not from a slow week"
+        elif over > 0.01 and gap <= -0.05:
+            look = "sales fell short of projection, which explains part of the labor overage; the rest is hours"
+        elif gap >= 0.05:
+            look = "sales beat projection; check whether the busy days were covered"
+        else:
+            look = "sales and labor both tracked the plan"
+        if ld:
+            look += f". Highest labor day: {_lab(worst)} at {wp:.1f}%"
+        b.append(f"<b>What to look at:</b> {look}.")
+        return tldr_html(b)
+
+    total_p, total_b = sum(proj_d.values()), sum(base_d.values())
+    if not total_b:
+        return ""
+    drivers, nudged = [], []
+    for d in week_dates:
+        if d in CLOSED_DATES:
+            drivers.append(f"{_lab(d)} closed ({escape(CLOSED_DATES[d])})")
+        elif base_d[d] and abs(proj_d[d] / base_d[d] - 1) >= 0.03:
+            why = re.sub(r"\s*\([+-]?\d+%\)", "", adj.get(d) or "")
+            if why:
+                drivers.append(f"{_lab(d)} {_p(proj_d[d] / base_d[d] - 1)} ({escape(why)})")
+            else:
+                nudged.append(proj_d[d] / base_d[d] - 1)
+    if nudged:
+        drivers.append(f"the remaining days {_p(sum(nudged) / len(nudged))} (mid-week correction from how the finished days ran)")
+    head = (f"<b>Projected ${total_p:,.0f}</b> for the week, {_vs(total_p / total_b - 1, f'the ${total_b:,.0f} weighted baseline')}")
+    head += (": " + "; ".join(drivers) + "." if drivers else ", with no adjustments this week.")
+    b.append(head + f" That is {total_p / goal * 100:.0f}% of the ${goal:,.0f} target.")
+
+    if label == "current week" and done:
+        try:
+            from projection_lock import get_week_lock
+            locked = (get_week_lock(uploads_dir, week_dates[0]) or {}).get("days", {})
+        except Exception:
+            locked = {}
+        a = sum(acts[d] for d in done)
+        p = sum(locked.get(d.isoformat(), proj_d[d]) for d in done)
+        if p:
+            b.append(f"<b>So far:</b> ${a:,.0f} actual through {_lab(done[-1])}, {_vs(a / p - 1, f'the ${p:,.0f} projected for those days')}.")
+
+    wp, tp, trim, tol = labor["week_pct"], labor["target_pct"], labor["trim"], labor["tol"]
+    if wp - tp > tol:
+        b.append(f"<b>Labor {wp:.1f}% of projected sales</b> against the {tp:.0f}% target, including managers: about ${trim:,.0f} over for the week.")
+    elif wp - tp < -tol:
+        b.append(f"<b>Labor {wp:.1f}% of projected sales</b>, under the {tp:.0f}% target by about ${-trim:,.0f}.")
+    else:
+        b.append(f"<b>Labor {wp:.1f}% of projected sales</b>, on the {tp:.0f}% target.")
+
+    watch = []
+    short = [d for d in week_dates if d in SPECIAL_HOURS]
+    if short:
+        watch.append("short hours " + _runs(short) + " (schedule ends at close)")
+    rain, heat, storm = [], [], []
+    for d in open_days:
+        if d in done:
+            continue
+        for n in weather.day_notes(d):
+            (storm if n["what"].startswith("Major storm") else heat if n["what"].startswith("Heat") else rain).append(d)
+    if storm:
+        watch.append("major storm forecast " + _runs(storm))
+    if heat:
+        watch.append("heat " + _runs(heat))
+    if rain:
+        watch.append("rain forecast " + _runs(rain) + " (not adjusted; past rain days swung both ways)")
+    unadj = sorted({e["name"] for d in open_days for e in demand_model.events_on(d) if e["mult"] == 1.0})
+    if unadj:
+        watch.append(f"{len(unadj)} calendar item{'s' if len(unadj) != 1 else ''} with no adjustment (see the table below)")
+    try:
+        import social_watch
+        sn = social_watch.week_note(week_dates)
+        if sn and sn["flag"] == "watch":
+            watch.append(escape(sn["what"]))
+    except Exception:
+        pass
+    b.append("<b>What to watch:</b> " + ("; ".join(watch) + "." if watch else "nothing unusual on the calendar or in the forecast."))
+    return tldr_html(b)
+
+
+def tldr_trends(weeks: List[dict]) -> str:
+    import goals
+    if not weeks:
+        return ""
+    b: List[str] = []
+    first, last = weeks[0], weeks[-1]
+    avg = sum(w["revenue"] for w in weeks) / len(weeks)
+    chg = last["revenue"] / first["revenue"] - 1 if first["revenue"] else 0
+    word = "flat" if abs(chg) < 0.02 else ("edging up" if 0 < chg < 0.06 else "rising" if chg > 0 else "slipping" if chg > -0.06 else "falling")
+    b.append(f"<b>Revenue is {word}:</b> ${first['revenue']:,.0f} to ${last['revenue']:,.0f} over {len(weeks)} weeks ({_p(chg)}), "
+             f"averaging ${avg:,.0f} a week, {avg / goals.REVENUE * 100:.0f}% of the ${goals.REVENUE:,.0f} target.")
+    lw = [w for w in weeks if w["rev_basis"]]
+    if lw:
+        rb = sum(w["rev_basis"] for w in lw)
+        tot = sum(w["foh"] + w["boh"] + w["mgr"] for w in lw)
+        pct = tot / rb
+        over_weeks = sum(1 for w in lw if (w["foh"] + w["boh"] + w["mgr"]) / w["rev_basis"] > goals.TOTAL)
+        parts = [("FOH", sum(w["foh"] for w in lw) / rb, goals.FOH), ("BOH", sum(w["boh"] for w in lw) / rb, goals.BOH),
+                 ("managers", sum(w["mgr"] for w in lw) / rb, goals.MGR)]
+        b.append(f"<b>Total labor averaged {pct * 100:.1f}%</b> against the {goals.TOTAL * 100:.0f}% target, over target in "
+                 f"{over_weeks} of {len(lw)} weeks. Against goal: " + ", ".join(
+                     f"{n} {v * 100:.1f}% ({(v - g) * 100:+.1f} pts)" for n, v, g in sorted(parts, key=lambda t: -(t[1] - t[2]))) + ".")
+        wk_lab, wk_rev = tot / len(lw), rb / len(lw)
+        if pct > goals.TOTAL:
+            b.append(f"<b>Closing the gap</b> takes about ${wk_lab - goals.TOTAL * wk_rev:,.0f} a week less labor at current sales, "
+                     f"or sales of about ${wk_lab / goals.TOTAL:,.0f} a week at current labor.")
+        moves = []
+        for i in range(1, len(lw)):
+            for key, name in (("foh", "FOH"), ("boh", "BOH")):
+                a0, a1 = lw[i - 1][key] / lw[i - 1]["rev_basis"], lw[i][key] / lw[i]["rev_basis"]
+                moves.append((a1 - a0, name, lw[i], a0, a1))
+        look = []
+        if moves:
+            m = max(moves, key=lambda t: abs(t[0]))
+            if abs(m[0]) >= 0.015:
+                rv = m[2]["revenue"] / m[2]["prev_revenue"] - 1 if m[2].get("prev_revenue") else 0
+                look.append(f"{m[1]} moved from {m[3] * 100:.1f}% to {m[4] * 100:.1f}% in the week of {m[2]['start']:%b} {m[2]['start'].day} "
+                            f"while revenue was {_p(rv)}")
+        latest = lw[-1]
+        lp = [("FOH", latest["foh"] / latest["rev_basis"], goals.FOH), ("BOH", latest["boh"] / latest["rev_basis"], goals.BOH)]
+        worst = max(lp, key=lambda t: t[1] - t[2])
+        look.append(f"last week {worst[0]} was the further of the two from goal at {worst[1] * 100:.1f}% ({(worst[1] - worst[2]) * 100:+.1f} pts)")
+        closed = [w for w in weeks if w["notes"]]
+        if closed:
+            look.append(f"the week of {closed[0]['start']:%b} {closed[0]['start'].day} had a closure or short day, so judge it on average per open day")
+        b.append("<b>What to look at:</b> " + "; ".join(look) + ".")
+    return tldr_html(b)
