@@ -292,6 +292,7 @@ CLOSED_DATES: Dict[date, str] = {
 SPECIAL_HOURS: Dict[date, Tuple[int, int]] = {
     date(2026, 12, 24): (8, 17),   # Christmas Eve — 8a–5p
     date(2026, 12, 31): (8, 17),   # New Year's Eve — 8a–5p
+    date(2027, 7, 4): (8, 17),     # July 4: 2026 took only 11% of its sales after 5pm
     date(2027, 12, 24): (8, 17),   # same pattern as 2026
     date(2027, 12, 31): (8, 17),
 }
