@@ -1,9 +1,8 @@
 {
-  "ran_at": "2026-12-21T21:54:14",
+  "ran_at": "2026-12-22T00:21:07",
   "toast": {
-    "orders": 7151,
+    "orders": 6983,
     "days": [
-      "2026-11-15",
       "2026-11-16",
       "2026-11-17",
       "2026-11-18",
@@ -38,21 +37,22 @@
       "2026-12-17",
       "2026-12-18",
       "2026-12-19",
-      "2026-12-20"
+      "2026-12-20",
+      "2026-12-21"
     ],
-    "net_total": 126615.68
+    "net_total": 123663.07
   },
   "toast_labor": {
-    "days": 7,
-    "foh_cost": 3945.88,
-    "boh_cost": 3676.41,
-    "total_hours": 377.5
+    "days": 8,
+    "foh_cost": 4154.02,
+    "boh_cost": 3744.87,
+    "total_hours": 392.1
   },
   "derived_wages": {
     "foh_wage": 19.12,
-    "foh_hours": 1650.0,
-    "boh_wage": 21.6,
-    "boh_hours": 1345.5
+    "foh_hours": 1633.0,
+    "boh_wage": 21.63,
+    "boh_hours": 1321.9
   },
   "sevenshifts": {
     "days": 7,
@@ -64,6 +64,24 @@
     "forecast_through": "2027-01-05",
     "baseline_exclude": [
       "2026-12-01"
+    ]
+  },
+  "demand_model": {
+    "ok": true,
+    "days": 384,
+    "heat_per_f": -0.00706,
+    "storm_mult": 0.74,
+    "event_kinds_applied": {
+      "holiday_major_monday": 72.2,
+      "holiday_weekday": 22.1,
+      "new_year_weekend": -16.5,
+      "thanksgiving_eve": 35.5,
+      "yom_kippur": 27.7
+    },
+    "baseline_exclude": [
+      "2026-11-11",
+      "2026-11-24",
+      "2026-11-25"
     ]
   },
   "outputs": [
