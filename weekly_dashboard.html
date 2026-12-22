@@ -948,6 +948,13 @@ svg.tr-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow
 
 
 /* ---------------- Attendance tabs ---------------- */
+/* tabs 6-7 are the people side of the dashboard: pine instead of terracotta */
+.tab-btn.tab-labor { background: rgba(47,75,60,0.10); margin-left: 4px; }
+.tab-btn.tab-labor:hover { background: rgba(47,75,60,0.16); }
+.tab-btn.tab-labor .tab-title { color: var(--pine,#2F4B3C); }
+.tab-btn.tab-labor .tab-num { color: var(--pine,#2F4B3C); }
+.tab-btn.tab-labor.active { background: var(--pine,#2F4B3C); }
+.tab-btn.tab-labor.active .tab-title, .tab-btn.tab-labor.active .tab-num { color: var(--on-dark,#F9F0EA); }
 section.att { background: var(--card,#fff); border: 1px solid rgba(22,34,27,0.12);
   border-left: 3px solid var(--terracotta,#BF3A2B); border-radius: 6px; padding: 18px 20px; margin: 18px 0; }
 .att-h { font-family: var(--label,'Inter',sans-serif); font-size: 12px; font-weight: 600;
@@ -1080,22 +1087,20 @@ table.att-ledger td.att-when { white-space: nowrap; }
     <span class="tab-title">Forward Projection</span>
     <span class="tab-sub">DEC 28 – JAN 3, 2027</span>
   </button>
-  <button class="tab-btn" data-tab="attendance" role="tab" aria-selected="false">
+  <button class="tab-btn tab-labor" data-tab="attendance" role="tab" aria-selected="false">
     <span class="tab-num">6</span>
     <span class="tab-title">Attendance</span>
-    <span class="tab-sub">23 team members</span>
   </button>
-  <button class="tab-btn" data-tab="ledger" role="tab" aria-selected="false">
+  <button class="tab-btn tab-labor" data-tab="ledger" role="tab" aria-selected="false">
     <span class="tab-num">7</span>
     <span class="tab-title">Incident Ledger</span>
-    <span class="tab-sub">341 scored incidents</span>
   </button>
 </nav>
 
 <div id="tab-baseline-a" class="tab-panel active" role="tabpanel">
 <header class="masthead">
   <h1>Knotted AD <em>— Baseline</em></h1>
-  <div class="sub">Baseline schedule + early donut prep (3am&ndash;11:30am)</div>
+  <div class="sub">Baseline schedule</div>
 </header>
 
 <section class="wk-method">
@@ -2340,7 +2345,7 @@ table.att-ledger td.att-when { white-space: nowrap; }
     <ul class="proj-factor-list">
 <li>Baseline model. Each day is projected from the last 4 open occurrences of that weekday, weighted toward the most recent (50% / 30% / 15% / 5%, newest first). Closures, holiday days and major-storm days are left out of the average. Measured holiday effects and the heat / storm weather adjustments are applied on top. Once a day of this week finalizes, the remaining days are nudged by half of how the finished days ran against projection (capped at 15%).</li>
 <li>Holidays & events: On the calendar with no adjustment — Mon-Wed before Christmas (Dec 21–Dec 23; measured +12%, inside normal day-to-day noise); Christmas Eve (Thu Dec 24; no clean past occurrence to measure yet); Days after Christmas (Dec 26–Dec 29; measured -14%, inside normal day-to-day noise).</li>
-<li class="factor-with-subs">Weather (Open-Meteo, refreshed Tue Dec 22; observed through yesterday, forecast for the rest): highs 62–68°F, lows 37–58°F, warmest Sun Dec 27 (68°). Dry all week (max rain chance 10%). No major storm or hot day, so no weather multiplier is applied.<ul class="factor-subs"><li>Weather rules, fitted to 384 days of Knotted's own sales against the weather at the store: heat costs about 0.7% of sales per degree above 88°F (81 hot days; 95° ≈ -5%, 100° ≈ -8%); a major storm (≥2 in of rain) → -26% all day (3 storm days so far); ordinary rain is reported but not adjusted — 18 rain days ran from -16% to +35% with a median of 0%.</li><li>Storm day(s) left out of the day-of-week baseline so a washed-out day does not drag this week's projection: Tue Dec 1.</li></ul></li>
+<li class="factor-with-subs">Weather (Open-Meteo, refreshed Tue Dec 22; observed through yesterday, forecast for the rest): highs 61–68°F, lows 37–58°F, warmest Sun Dec 27 (68°). Dry all week (max rain chance 10%). No major storm or hot day, so no weather multiplier is applied.<ul class="factor-subs"><li>Weather rules, fitted to 384 days of Knotted's own sales against the weather at the store: heat costs about 0.7% of sales per degree above 88°F (81 hot days; 95° ≈ -5%, 100° ≈ -8%); a major storm (≥2 in of rain) → -26% all day (3 storm days so far); ordinary rain is reported but not adjusted — 18 rain days ran from -16% to +35% with a median of 0%.</li><li>Storm day(s) left out of the day-of-week baseline so a washed-out day does not drag this week's projection: Tue Dec 1.</li></ul></li>
     </ul>
   </div>
 
@@ -2466,7 +2471,7 @@ table.att-ledger td.att-when { white-space: nowrap; }
   <div class="day-head">
     <div class="day-title">
       <h2>Tue <span class="dlabel">Tuesday 12/22</span></h2>
-      <span class="day-chip wx-chip">62° / 45° · dry</span><span class="day-chip ev-chip" title="On the calendar; no adjustment applied">Mon-Wed before Christmas</span>
+      <span class="day-chip wx-chip">61° / 45° · dry</span><span class="day-chip ev-chip" title="On the calendar; no adjustment applied">Mon-Wed before Christmas</span>
     </div>
     <div class="stats">
       <div class="stat"><span class="lbl">Adjusted sales</span><span class="val">$2,968</span></div>

@@ -2,7 +2,7 @@
  "source": "open-meteo.com",
  "latitude": 34.0395,
  "longitude": -118.233,
- "fetched_at": "2026-12-22T18:39:54",
+ "fetched_at": "2026-12-22T19:28:24",
  "as_of": "2026-12-22",
  "days": {
   "2026-11-20": {
@@ -262,7 +262,7 @@
    "kind": "observed"
   },
   "2026-12-22": {
-   "hi": 62,
+   "hi": 61,
    "lo": 45,
    "precip_in": 0.0,
    "pop": 2,
@@ -361,7 +361,7 @@
    "hi": 56,
    "lo": 48,
    "precip_in": 1.52,
-   "pop": 14,
+   "pop": 23,
    "code": 81,
    "kind": "forecast"
   },
@@ -369,7 +369,7 @@
    "hi": 60,
    "lo": 48,
    "precip_in": 0.03,
-   "pop": 16,
+   "pop": 22,
    "code": 51,
    "kind": "forecast"
   },
@@ -377,7 +377,7 @@
    "hi": 64,
    "lo": 52,
    "precip_in": 0.0,
-   "pop": 13,
+   "pop": 23,
    "code": 1,
    "kind": "forecast"
   },
@@ -385,7 +385,7 @@
    "hi": 65,
    "lo": 55,
    "precip_in": 0.0,
-   "pop": 7,
+   "pop": 14,
    "code": 3,
    "kind": "forecast"
   }
