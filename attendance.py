@@ -11,10 +11,10 @@ engine in labor_audit.py) and keeps three things under data/attendance/:
   responses.csv   what a manager answered about an incident (reply-all to the
                   daily email, recorded with `python attendance.py answer ...`)
 
-Only lateness of 1-60 minutes is scored automatically. Everything that needs a
+Only lateness under 30 minutes is scored automatically. Everything that needs a
 person's judgment - an absence, leaving early, a meal-break finding, overtime, a
-61+ minute "late" that may really be a schedule change - is listed as awaiting an
-answer and carries no points until a manager answers.
+"late" of 30+ minutes that may really be a schedule change - is listed as
+awaiting an answer and carries no points until a manager answers.
 
 Decay: days 1-90 full points, days 91-180 half, day 181+ zero (stays on record).
 
@@ -62,6 +62,13 @@ TYPE_ORDER = list(TYPES)
 # three weeks before it. People who are scheduled but never punch (salaried, or
 # not on the time clock) would otherwise be an "absence" every single day.
 CLOCK_USER_DAYS = 21
+# A "late" of this many minutes or more is confirmed with a manager before it
+# is scored: in the history most of them are exact 30 / 60 / 120 minute offsets,
+# which is a changed schedule or a hand-entered time card, not a late arrival.
+ASK_LATE_MIN = 30
+# Toast shows a clock-in before its 4:00 AM day start as exactly 4:00 AM, so a
+# 3:00 AM shift always looks 60 minutes late. That is never raised as lateness.
+TOAST_DAY_START = "4:00 AM"
 EARLY_DEPARTURE_UNDER_HALF = 2.0          # left before working half the shift
 
 FULL_DAYS, HALF_DAYS = 90, 180
@@ -309,6 +316,16 @@ def _meal_type(msg: str):
     return None            # short meal / second meal: in the audit email, not a point type
 
 
+def _before_day_start(scheduled: str) -> bool:
+    """True when the scheduled start is between midnight and 4:00 AM."""
+    start = scheduled.split("–")[0].strip()
+    try:
+        hour = int(start.split(":")[0])
+    except ValueError:
+        return False
+    return start.endswith("AM") and (hour == 12 or hour < 4)
+
+
 def rebuild(data_dir: Path) -> list:
     """shifts.csv + responses.csv -> incidents.csv."""
     out = att_dir(Path(data_dir))
@@ -367,9 +384,11 @@ def rebuild(data_dir: Path) -> list:
             continue
         late = int(_num(s["late_min"]))
         lt = late_type(late)
+        if lt and s["actual"].startswith(TOAST_DAY_START + "–") and _before_day_start(s["scheduled"]):
+            lt = None
         if lt:
             add(s, "late", lt, f"Clocked in {late} min after scheduled start", minutes=late,
-                default_status="pending" if lt == "late_egregious" else "auto")
+                default_status="pending" if late >= ASK_LATE_MIN else "auto")
         early = int(_num(s["early_out_min"]))
         if early:
             under_half = _num(s["sched_hrs"]) > 0 and _num(s["worked_hrs"]) < _num(s["sched_hrs"]) / 2
@@ -513,7 +532,7 @@ def _answer_text(r: dict) -> str:
 
 _SECTIONS = [("meal", "Meal breaks — check the sign-out clipboard"),
              ("ot", "Overtime"), ("absent", "Did not show up"),
-             ("early", "Left early"), ("late", "Arrived more than an hour after scheduled start")]
+             ("early", "Left early"), ("late", "Clocked in 30+ minutes after the scheduled start")]
 _P = 'style="margin:6px 0"'
 _H = 'style="margin:18px 0 4px;font-size:15px"'
 

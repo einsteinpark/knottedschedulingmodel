@@ -43,8 +43,8 @@ def _rules_html() -> str:
         for key, (label, pts, _), how in [
             ("late_grace", att.TYPES["late_grace"], "Automatic — logged, not counted as an instance"),
             ("late_minor", att.TYPES["late_minor"], "Automatic"),
-            ("late_significant", att.TYPES["late_significant"], "Automatic"),
-            ("late_major", att.TYPES["late_major"], "Automatic"),
+            ("late_significant", att.TYPES["late_significant"], "Automatic (exactly 30 min: after a manager confirms)"),
+            ("late_major", att.TYPES["late_major"], "After a manager confirms the schedule had not changed"),
             ("late_egregious", att.TYPES["late_egregious"], "After a manager confirms the schedule had not changed"),
             ("early_departure", att.TYPES["early_departure"], "After a manager says it was not approved"),
             ("callout_proper", att.TYPES["callout_proper"], "From the manager's answer about an absence"),
@@ -65,7 +65,8 @@ def _rules_html() -> str:
   <p class="att-note">Decay: days 1–{att.FULL_DAYS} count in full, days {att.FULL_DAYS + 1}–{att.HALF_DAYS}
   count half, day {att.HALF_DAYS + 1} onward counts zero and stays on record. Late minutes are the first
   clock-in in Toast against the scheduled start in 7shifts. Anything that needs a person's judgment carries
-  no points until a manager answers the daily email.</p>
+  no points until a manager answers the daily email. A shift scheduled before 4:00 AM whose time card
+  starts at exactly 4:00 AM is not treated as late: Toast records earlier clock-ins as 4:00 AM.</p>
 </details>"""
 
 
@@ -217,7 +218,7 @@ def render_attendance(uploads_dir: Path, today: date = None) -> Tuple[str, str, 
   <button type="button" id="att-more" hidden>Show more</button>
   <p class="att-note">"Points" is the original value; "counting now" is after decay. "Awaiting answer" and
   "Not reviewed" lines carry no points: they need a manager's answer (absences, leaving early, meal-break
-  findings, overtime, arrivals more than an hour after the scheduled start). "Not reviewed" lines are from
+  findings, overtime, clock-ins 30 or more minutes after the scheduled start). "Not reviewed" lines are from
   before the daily review began on {_bd(att.REVIEW_START)}.</p>
 </section>
 <script type="application/json" id="att-data">{blob}</script>
