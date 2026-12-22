@@ -23,6 +23,8 @@ Decay: days 1-90 full points, days 91-180 half, day 181+ zero (stays on record).
   python attendance.py daily-email [--date D]     write the daily email files
   python attendance.py weekly-email [--week MON]  write the weekly check files
   python attendance.py answer ID RESOLUTION [--sick-hours N] [--note ..] [--by ..]
+  python attendance.py payroll ID submitted|verified|not_submitted
+  python attendance.py open                       list what still awaits an answer
 """
 from __future__ import annotations
 
@@ -402,7 +404,10 @@ def rebuild(data_dir: Path) -> list:
                 add(s, "meal", mt, msg)
                 break
         if s["ot"]:
-            add(s, "ot", "unauth_ot", s["ot"])
+            over = ""
+            if "DAILY OT" in s["ot"] or "DOUBLE TIME" in s["ot"]:
+                over = max(int(round((_num(s["worked_hrs"]) - 8.0) * 60)), 1)
+            add(s, "ot", "unauth_ot", s["ot"], minutes=over)
 
     rows.sort(key=lambda r: (r["date"], r["employee"], r["kind"]), reverse=True)
     _write(out / "incidents.csv", INCIDENT_COLS, rows)
@@ -436,6 +441,21 @@ def record_answer(data_dir: Path, incident_id: str, resolution: str, sick_hours=
     _write(out / "responses.csv", RESPONSE_COLS, rows)
     rebuild(data_dir)
     return row
+
+
+def record_payroll(data_dir: Path, incident_id: str, payroll: str) -> dict:
+    """Mark a recorded sick-pay request as submitted / verified / not_submitted."""
+    if payroll not in ("submitted", "verified", "not_submitted"):
+        raise SystemExit("payroll status must be submitted, verified or not_submitted")
+    out = att_dir(Path(data_dir))
+    rows = _read(out / "responses.csv")
+    hit = [r for r in rows if r["incident_id"] == incident_id and r["resolution"] == "sick"]
+    if not hit:
+        raise SystemExit(f"No recorded sick-leave answer for {incident_id}")
+    hit[0]["payroll"] = payroll
+    _write(out / "responses.csv", RESPONSE_COLS, rows)
+    rebuild(data_dir)
+    return hit[0]
 
 
 # ----------------------------------------------------------------- summary
@@ -507,7 +527,8 @@ def _question(r: dict) -> str:
                 f"was this a true meal-break miss, or a time-card entry error? If it was real, "
                 f"was it the employee's choice?")
     if r["kind"] == "ot":
-        return f"{who} — {_esc(r['detail'])} ({span}). Was the overtime authorized?"
+        over = f" — {r['minutes']} min past 8 hours" if str(r.get("minutes") or "") not in ("", "0") else ""
+        return f"{who} — {_esc(r['detail'])}{over} ({span}). Was the overtime authorized?"
     if r["kind"] == "absent":
         return (f"{who} — did not clock in for the {_esc(r['scheduled'])} shift. Did they call out? "
                 f"If yes, about what time (4+ hours before the shift, or less)? Did they request "
@@ -616,7 +637,8 @@ def build_daily_email(data_dir: Path, day: date) -> dict:
                         f"had changed and this should come off.</p>")
 
     report_html = la.render_html(report)
-    wrap = ('<div style="font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;'
+    wrap = ('<meta charset="utf-8">\n'
+            '<div style="font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;'
             'max-width:820px;margin:auto;color:#1a1a1a;font-size:14px">')
     html_doc = (wrap + "<!--NARRATIVE-->" + "\n".join(body) + "</div>\n"
                 + '<hr style="border:none;border-top:1px solid #ddd;margin:24px 0">\n' + report_html)
@@ -682,7 +704,8 @@ def build_weekly_email(data_dir: Path, monday: date) -> dict:
                     f'<span style="white-space:nowrap">{_esc(r["actual"])}</span></td>'
                     f'<td {td}>{status}</td><td {td}>{pts}</td></tr>')
 
-    parts = ['<div style="font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;'
+    parts = ['<meta charset="utf-8">',
+             '<div style="font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;'
              'max-width:900px;margin:auto;color:#1a1a1a;font-size:14px">',
              f'<h2 style="margin-bottom:4px">Weekly attendance double check — {monday:%b} {monday.day} '
              f'to {sunday:%b} {sunday.day}</h2>',
@@ -769,6 +792,14 @@ def main(argv) -> int:
                             note=_arg(argv, "--note", ""), by=_arg(argv, "--by", ""),
                             payroll=_arg(argv, "--payroll", ""))
         print(f"recorded: {row['incident_id']} -> {row['resolution']}")
+    elif cmd == "payroll" and len(argv) >= 3:
+        row = record_payroll(DATA, argv[1], argv[2])
+        print(f"recorded: {row['incident_id']} payroll -> {row['payroll']}")
+    elif cmd == "open":
+        # what is still waiting for an answer (for whoever reads the replies)
+        for r in load(DATA)["incidents"]:
+            if r["status"] == "pending":
+                print(f"{r['id']}  {r['date']}  {r['employee']}  {r['kind']}  {r['scheduled']} / {r['actual']}")
     else:
         print(__doc__)
         return 2
