@@ -153,6 +153,14 @@ def run(args) -> dict:
     summary["weather"] = weather.refresh_cache()
     print(f"[weather] {summary['weather']}")
 
+    # 3c) Demand model -> data/demand_model.json. Refits the heat line, the
+    #     storm effect and every holiday/event kind from the full sales and
+    #     weather history, so each run learns from the days that just landed.
+    #     Also before the render import (it feeds the baseline exclusions).
+    import demand_model
+    summary["demand_model"] = demand_model.refit(DATA)
+    print(f"[demand-model] {summary['demand_model']}")
+
     # 4) Render
     from weekly_dashboard import render_dashboard
     render_dashboard(DATA, OUT_HTML)

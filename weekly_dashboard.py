@@ -288,7 +288,7 @@ def donut_prep_shifts(dow: int) -> List[BOHShift]:
 # Hourly demand data (orders + sales)
 # ---------------------------------------------------------------------------
 
-def build_hourly_metrics(uploads_dir: Path) -> Tuple[
+def build_hourly_metrics(uploads_dir: Path, straight_weeks: int = None) -> Tuple[
     Dict[Tuple[int, int], float],   # orders by (dow, hour)
     Dict[Tuple[int, int], float],   # sales by (dow, hour)
 ]:
@@ -317,7 +317,7 @@ def build_hourly_metrics(uploads_dir: Path) -> Tuple[
     # intra-day SHAPE from the full Time-of-day sample; only the day LEVEL is
     # recency-weighted.
     from csv_analyzer import weighted_dow_baseline
-    avg_s_by_dow, avg_o_by_dow = weighted_dow_baseline(uploads_dir)
+    avg_s_by_dow, avg_o_by_dow = weighted_dow_baseline(uploads_dir, straight_weeks)
 
     orders_proj: Dict[Tuple[int, int], float] = {}
     sales_proj: Dict[Tuple[int, int], float] = {}
@@ -472,11 +472,14 @@ def render_dashboard(uploads_dir: Path, output_path: Path) -> None:
         sales_category=uploads_dir / "Sales_category_summary.csv",
     )
     projection, _, metadata = build_projection_from_csvs(files)
-    orders_proj, sales_proj = build_hourly_metrics(uploads_dir)
+    # Tab 1 is the plain baseline: straight average of the last
+    # BASELINE_TAB_WEEKS weeks (the forward tabs use the recency-weighted view).
+    tab_weeks = int(getattr(config, "BASELINE_TAB_WEEKS", 8))
+    orders_proj, sales_proj = build_hourly_metrics(uploads_dir, straight_weeks=tab_weeks)
 
     # Item-level hourly data (Breakfast Sandwich, Chicken Caesar Wrap)
     from item_hourly import load_item_hourly, TRACKED_ITEMS, ITEM_LABELS
-    item_hourly = load_item_hourly(uploads_dir)
+    item_hourly = load_item_hourly(uploads_dir, straight_weeks=tab_weeks)
 
     # Pre-compute global scale for orders/sales heatmaps (so colors are comparable across days)
     max_orders = max(orders_proj.values()) if orders_proj else 1.0
@@ -652,15 +655,19 @@ def _build_html(day_data, max_orders, max_sales, max_per_item,
 
     # Date range subtitle
     if date_min and date_max:
-        baseline_wks = getattr(config, "BASELINE_WEEKS", 4)
-        # The weighted baseline uses the most recent `baseline_wks` occurrences
-        # of each DOW, i.e. a window starting ~baseline_wks weeks before the last
-        # data day — not the full data span.
-        from datetime import timedelta as _td
-        baseline_min = max(date_min, date_max - _td(weeks=baseline_wks) + _td(days=1))
+        baseline_wks = int(getattr(config, "BASELINE_TAB_WEEKS", 8))
+        # Straight average of the last `baseline_wks` completed weeks: the
+        # window ends the day before the current week starts.
+        from datetime import timedelta as _td, date as _dt
+        try:
+            _end = _dt.fromisoformat(config.BASELINE_HISTORY_CUTOFF) - _td(days=1)
+        except (TypeError, ValueError, AttributeError):
+            _end = date_max
+        _end = min(_end, date_max)
+        baseline_min = max(date_min, _end - _td(weeks=baseline_wks) + _td(days=1))
         date_range_str = (
-            f"based on the most recent {baseline_wks} weeks of Toast POS data, "
-            f"recency-weighted ({_bd(baseline_min)} – {_bdy(date_max)})"
+            f"straight {baseline_wks}-week average of Toast POS data "
+            f"({_bd(baseline_min)} – {_bdy(_end)})"
         )
         tab1_dates = f"{_bd(date_min).upper()} – {_bdy(date_max).upper()}"
     else:

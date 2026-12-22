@@ -40,9 +40,13 @@ def load_item_hourly(
     data_dir: Path,
     date_from: date = None,
     date_to: date = None,
+    straight_weeks: int = None,
 ) -> Dict[Tuple[int, int, str], float]:
     """
     Returns {(dow, hour, item): avg_qty_per_day_of_week}
+
+    straight_weeks: Baseline-tab view - plain average of the last N open
+    occurrences of each weekday instead of the recency-weighted window.
 
     Reads Item_hourly.csv and averages quantities for each (DOW, hour, item),
     excluding manually-ignored dates.
@@ -61,7 +65,7 @@ def load_item_hourly(
     # No explicit range -> the projection baseline: recency-weighted and
     # launch-aware, on the same window as the sales baseline.
     if date_from is None and date_to is None:
-        return _weighted_item_baseline(file)
+        return _weighted_item_baseline(file, straight_weeks)
 
     ignored = _ignored_dates()
 
@@ -104,7 +108,8 @@ def load_item_hourly(
     return result
 
 
-def _weighted_item_baseline(file: Path) -> Dict[Tuple[int, int, str], float]:
+def _weighted_item_baseline(file: Path, straight_weeks: int = None
+                            ) -> Dict[Tuple[int, int, str], float]:
     """Per-(dow, hour, item) baseline built the same way as the sales baseline
     (csv_analyzer.weighted_dow_baseline): the most recent config.BASELINE_WEEKS
     occurrences of each weekday before the current week, weighted most-recent
@@ -116,6 +121,10 @@ def _weighted_item_baseline(file: Path) -> Dict[Tuple[int, int, str], float]:
     ignored = _ignored_dates()
     n_weeks = int(getattr(config, "BASELINE_WEEKS", 4))
     weights = list(getattr(config, "BASELINE_DOW_WEIGHTS", [4, 3, 2, 1]))
+    if straight_weeks:            # Baseline tab: plain average, nothing excluded
+        ignored = set()
+        n_weeks = int(straight_weeks)
+        weights = [1.0] * n_weeks
     cutoff = None
     try:
         cutoff = date.fromisoformat(getattr(config, "BASELINE_HISTORY_CUTOFF", ""))

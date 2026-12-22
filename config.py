@@ -96,6 +96,14 @@ BASELINE_WEEKS = 4
 # If fewer than len() occurrences exist, the leading weights are used/renormalized.
 BASELINE_DOW_WEIGHTS = [5, 3, 1.5, 0.5]
 
+# ---- Baseline TAB (tab 1) ----
+# The Baseline tab is the plain picture of a normal week: a straight, unweighted
+# average of the last BASELINE_TAB_WEEKS open occurrences of each weekday.
+# Nothing is excluded except days the store was closed. The Current Week and
+# Forward Projection tabs keep the recency-weighted BASELINE_WEEKS window above,
+# with holiday and storm days left out.
+BASELINE_TAB_WEEKS = 8
+
 # Baseline/recency use only COMPLETED data strictly before the current week.
 # Derived from the run-date anchor so it rolls automatically.
 BASELINE_HISTORY_CUTOFF = current_week_start().isoformat()
@@ -272,6 +280,19 @@ try:
         if _iso not in MANUAL_IGNORE_DATES:
             MANUAL_IGNORE_DATES.append(_iso)
 except (OSError, ValueError):
+    pass
+
+# Event-driven exclusions: recent holiday days that the demand model measured
+# as well above or below normal (demand_model.py -> data/demand_model.json), so
+# a +45% day-before-Thanksgiving does not inflate the next month of Tuesdays.
+try:
+    _dm_doc = _json.loads(
+        (_Path(__file__).resolve().parent / "data" / "demand_model.json")
+        .read_text(encoding="utf-8"))
+    for _iso in _dm_doc.get("baseline_exclude", []):
+        if _iso not in MANUAL_IGNORE_DATES:
+            MANUAL_IGNORE_DATES.append(_iso)
+except (OSError, ValueError, NameError):
     pass
 
 

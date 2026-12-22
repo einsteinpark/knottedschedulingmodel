@@ -702,7 +702,7 @@ def render_sheet_2(uploads_dir: Path, week_config: Optional[WeekConfig] = None) 
     <div class="proj-sales-row">
       <div class="proj-sales-amount">${total_sales:,.0f}</div>
       <div class="proj-sales-vs-base">
-        Baseline ({getattr(config, 'BASELINE_WEEKS', 8)}-wk avg): ${summary.historical_baseline_sales:,.0f}
+        Before adjustments ({getattr(config, 'BASELINE_WEEKS', 4)}-wk weighted): ${summary.historical_baseline_sales:,.0f}
         &nbsp; · &nbsp;
         <span class="{'delta-down' if sales_delta < 0 else 'delta-up'}">
           {sales_delta:+,.0f} ({sales_delta_pct:+.1f}%)

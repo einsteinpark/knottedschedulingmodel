@@ -33,6 +33,7 @@ from csv_analyzer import build_projection_from_csvs, TastFiles, _parse_yyyymmdd,
 # -----------------------------------------------------------------------------
 import config as _config
 import weather as _weather
+import demand_model as _demand
 
 # Current week = week containing the as-of date (Mon-Sun)
 CURRENT_WEEK_START = _config.current_week_start()
@@ -299,7 +300,13 @@ def _build_adjustments(week_dates: List[date]) -> Dict[date, DayAdjustment]:
         if ev:
             for f in ev["factors"]:
                 adjustments[d].factors.append(f)
-        # Live weather (major storm / extreme heat only — see weather.py).
+        elif d not in CLOSED_DATES:
+            # Holiday / event effect measured from the past year's sales
+            # (demand_model.py). A hand-entered CALENDAR_EVENTS entry wins.
+            hol = _demand.event_factor(d)
+            if hol:
+                adjustments[d].factors.append((hol[0], hol[1], hol[1], "all"))
+        # Live weather (major storm / heat — see weather.py).
         if d not in CLOSED_DATES:
             wx = _weather.factor_for(d)
             if wx:
@@ -344,10 +351,51 @@ def _blurbs_for_week(week_dates: List[date], lift_intro: str) -> List[str]:
         blurbs.append(
             "LAUSD on summer break — modest weekday shape shift Mon-Fri: -3% AM "
             "(school-run thinner), +3% midday (leisure lift).")
+    blurbs.extend(_event_blurbs(week_dates))
     # Live weather for exactly this week's dates (observed and/or forecast),
     # regenerated every run from data/weather_cache.json.
     blurbs.extend(_weather.week_blurbs(week_dates))
     return blurbs
+
+
+_DOW3 = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+
+
+def _event_blurbs(week_dates: List[date]) -> List[str]:
+    """Holiday / event bullets for a week, from the fitted demand model: which
+    days carry a measured adjustment, and what else is on the calendar that
+    has shown no measurable effect."""
+    applied, quiet, seen = [], [], set()
+    for d in week_dates:
+        if d in CLOSED_DATES or CALENDAR_EVENTS.get(d):
+            continue
+        lab = f"{_DOW3[d.weekday()]} {d:%b} {d.day}"
+        rows = _demand.events_on(d)
+        live = [e for e in rows if e["mult"] != 1.0]
+        top = max(live, key=lambda e: abs(e["mult"] - 1.0)) if live else None
+        if top:
+            applied.append(
+                f"{lab} — {top['name']}: {(top['mult'] - 1) * 100:+.0f}% all day "
+                f"(this kind of day measured {top['measured_pct']:+.0f}% over "
+                f"{top['days']} past day{'s' if top['days'] != 1 else ''})")
+        for e in rows:
+            if e is top or (e["name"], e["start"]) in seen:
+                continue
+            seen.add((e["name"], e["start"]))
+            if e["days"] == 0:
+                why = "no clean past occurrence to measure yet"
+            else:
+                why = f"measured {e['measured_pct']:+.0f}%, inside normal day-to-day noise"
+            span = lab if e["start"] == e["end"] else f"{e['start']:%b} {e['start'].day}–{e['end']:%b} {e['end'].day}"
+            quiet.append(f"{e['name']} ({span}; {why})")
+    out = []
+    if applied:
+        out.append("Holidays & events, measured from Knotted's own sales since Dec 2025 "
+                   "(80% of the measured effect is applied): " + "; ".join(applied) + ".")
+    if quiet:
+        out.append(("#SUB: " if applied else "Holidays & events: ")
+                   + "On the calendar with no adjustment — " + "; ".join(quiet) + ".")
+    return out
 
 
 # -----------------------------------------------------------------------------
@@ -369,18 +417,22 @@ _BL_WEEKS, _BL_SHARES = _baseline_desc()
 _CURRENT_LIFT_INTRO = (
     f"Baseline model. Each day is projected from the last {_BL_WEEKS} open "
     f"occurrences of that weekday, weighted toward the most recent "
-    f"({_BL_SHARES}, newest first). Closures, holidays and major-storm days are "
-    "left out of the average. No separate viral lift is applied. Once a day of "
-    "this week finalizes, the remaining days are nudged by half of how the "
-    "finished days ran against projection (capped at 15%)."
+    f"({_BL_SHARES}, newest first). Closures, holiday days and major-storm days "
+    "are left out of the average. Measured holiday effects and the heat / storm "
+    "weather adjustments are applied on top. Once a day of this week finalizes, "
+    "the remaining days are nudged by half of how the finished days ran against "
+    "projection (capped at 15%)."
 )
 _FORWARD_LIFT_INTRO = (
     f"Baseline model. Each day is projected from the last {_BL_WEEKS} open "
     f"occurrences of that weekday, weighted toward the most recent "
     f"({_BL_SHARES}, newest first), using completed weeks only — this week's "
-    "days are not in the average yet. Closures, holidays and major-storm days "
-    "are left out. No viral lift, no weekend shaping, and no seasonal "
-    "(same-time-last-year) adjustment."
+    "days are not in the average yet. Closures, holiday days and major-storm "
+    "days are left out. Each day's total is spread across the hours using the "
+    "all-history time-of-day pattern. Measured holiday effects and the heat / "
+    "storm weather adjustments are applied on top; there is no blanket "
+    "same-time-last-year multiplier (see the holiday bullets for what last "
+    "year's data does and does not support)."
 )
 
 _PREVIOUS_LIFT_INTRO = (

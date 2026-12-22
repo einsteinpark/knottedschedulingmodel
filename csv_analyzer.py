@@ -75,11 +75,12 @@ def _parse_yyyymmdd(s: str) -> date:
     return datetime.strptime(s.strip(), "%Y%m%d").date()
 
 
-def _load_daily(uploads_dir: Path) -> Tuple[Dict[date, float], Dict[date, int]]:
+def _load_daily(uploads_dir: Path, honor_ignore: bool = True
+                ) -> Tuple[Dict[date, float], Dict[date, int]]:
     """Read Sales_by_day.csv -> ({date: net_sales}, {date: orders}), honoring
-    MANUAL_IGNORE_DATES."""
+    MANUAL_IGNORE_DATES unless honor_ignore is False."""
     ignored = set()
-    for s in getattr(config, "MANUAL_IGNORE_DATES", []):
+    for s in (getattr(config, "MANUAL_IGNORE_DATES", []) if honor_ignore else []):
         try:
             ignored.add(date.fromisoformat(s))
         except (ValueError, TypeError):
@@ -116,6 +117,7 @@ def _weighted(vals_recent_first: List[float], weights: List[float]) -> float:
 
 def weighted_dow_baseline(
     uploads_dir: Path,
+    straight_weeks: int = None,
 ) -> Tuple[Dict[int, float], Dict[int, float]]:
     """
     Per-day-of-week baseline using the most recent config.BASELINE_WEEKS
@@ -125,10 +127,19 @@ def weighted_dow_baseline(
     This is the single source of the day-level baseline used by both the
     hourly-metrics projection and the recency-factor denominator, so the two
     stay consistent.
+
+    straight_weeks: when given, return the Baseline-tab view instead - a plain
+    unweighted average of the last `straight_weeks` open occurrences of each
+    weekday, with nothing excluded except days the store was closed.
     """
-    sales, orders = _load_daily(uploads_dir)
+    sales, orders = _load_daily(uploads_dir, honor_ignore=not straight_weeks)
     n_weeks = int(getattr(config, "BASELINE_WEEKS", 4))
     weights = list(getattr(config, "BASELINE_DOW_WEIGHTS", [4, 3, 2, 1]))
+    if straight_weeks:
+        n_weeks = int(straight_weeks)
+        weights = [1.0] * n_weeks
+        sales = {d: v for d, v in sales.items() if v > 0}      # closed days
+        orders = {d: v for d, v in orders.items() if d in sales}
 
     # Only completed history before the current week contributes to the baseline.
     cutoff = getattr(config, "BASELINE_HISTORY_CUTOFF", None)

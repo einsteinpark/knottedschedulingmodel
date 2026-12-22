@@ -11,16 +11,18 @@ What this does
       week_blurbs()   -> the "Weather" driver-factor bullets for a week
       day_tag(d)      -> short per-day chip text ("72°/58° · dry")
 
-Why the thresholds are what they are (Knotted's own sales vs LA weather,
-Jun 1 - Dec 2 2026, each day vs dry same-weekday neighbours):
-  * Ordinary rain does NOT move sales in a consistent direction: 16 rain days
-    of 0.05-2.0 in ranged from -20% to +41% with a median near 0. So ordinary
-    rain is reported in the blurb but gets NO multiplier.
-  * A major storm does: Tue Dec 1 (3.3 in) ran about -50%. One observation, so
-    the applied multiplier is damped to -25%.
-  * Heat: 95-99F days ran a median of about -5%, 100F+ days about -14%
-    (28 days). Applied damped: -3% and -8%.
-These are estimates - tune the constants below as more weather days accrue.
+Where the numbers come from
+  The multipliers are not constants any more: demand_model.py fits them from a
+  year of Knotted's own daily sales against the observed weather at the store
+  (data/weather_history.csv, which refresh_cache() extends every run) and
+  writes them to data/demand_model.json. As of the Dec 2026 fit:
+  * Heat: sales fall about 0.7% for every degree the high goes above 88F
+    (81 hot days; 90% interval 0.4-1.0% per degree). 95F is about -5%.
+  * A major storm (>= 2 in of rain in the day): about -25% (three such days).
+  * Ordinary rain does NOT move sales in a consistent direction - rain days
+    ran anywhere from -16% to +35% with a median near zero - so it is reported
+    in the blurb but gets no multiplier. Rain during open hours, morning vs
+    afternoon rain, wind and cold were all tested and none held up.
 """
 from __future__ import annotations
 
@@ -41,15 +43,12 @@ PAST_DAYS = 14        # observed days re-pulled each run
 FORECAST_DAYS = 16    # Open-Meteo's maximum horizon
 KEEP_DAYS = 150       # history retained in the cache
 
-# ---- Adjustment rules (see module docstring for the evidence) ----
+# ---- Adjustment rules (multipliers themselves come from demand_model) ----
 STORM_RAIN_IN = 2.0       # daily rain total that counts as a major storm
 STORM_MIN_POP = 60        # forecast days also need >= this % chance of rain
-STORM_MULT = 0.75         # -25% all day
 NOTE_RAIN_IN = 0.25       # rain worth mentioning (no multiplier)
-HEAT_EXTREME_F = 100.0
-HEAT_EXTREME_MULT = 0.92  # -8% all day
-HEAT_HIGH_F = 95.0
-HEAT_HIGH_MULT = 0.97     # -3% all day
+HEAT_MIN_EFFECT = 0.02    # heat adjustments smaller than this are not shown/applied
+HISTORY_PATH = CACHE_PATH.parent / "weather_history.csv"
 
 _DAY = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 _memo: Dict[str, object] = {"mtime": None, "data": None}
@@ -137,6 +136,7 @@ def refresh_cache() -> dict:
     CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
     CACHE_PATH.write_text(json.dumps(doc, indent=1), encoding="utf-8")
     _memo["mtime"] = None
+    _append_history(days)
 
     # Keep this process's ignore list in step (config read the old file on import).
     try:
@@ -149,6 +149,31 @@ def refresh_cache() -> dict:
     last = max(days) if days else None
     return {"ok": True, "days": len(days), "forecast_through": last,
             "baseline_exclude": exclude}
+
+
+def _append_history(days: Dict[str, dict]) -> None:
+    """Fold observed days into data/weather_history.csv (date, hi, lo,
+    precip_in) - the permanent record the demand model is fitted against.
+    The cache only keeps KEEP_DAYS; this file keeps everything."""
+    import csv
+    rows: Dict[str, List[str]] = {}
+    try:
+        with HISTORY_PATH.open() as f:
+            for r in csv.DictReader(f):
+                rows[r["date"]] = [r["date"], r["hi"], r["lo"], r["precip_in"]]
+    except (OSError, KeyError):
+        pass
+    for iso, rec in days.items():
+        if rec.get("kind") == "observed":
+            rows[iso] = [iso, str(rec["hi"]), str(rec["lo"]), str(rec.get("precip_in") or 0.0)]
+    try:
+        with HISTORY_PATH.open("w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["date", "hi", "lo", "precip_in"])
+            for iso in sorted(rows):
+                w.writerow(rows[iso])
+    except OSError:
+        pass
 
 
 # -----------------------------------------------------------------------------
@@ -172,16 +197,15 @@ def factor_for(d: date) -> Optional[Tuple[str, float, float, str]]:
     rec = day(d)
     if not rec:
         return None
+    import demand_model
     verb = "forecast" if rec.get("kind") == "forecast" else "observed"
     if _is_storm(rec):
-        return (f"Major storm {verb} ({rec['precip_in']:.1f} in rain)",
-                STORM_MULT, STORM_MULT, "all")
+        m = demand_model.storm_multiplier()
+        return (f"Major storm {verb} ({rec['precip_in']:.1f} in rain)", m, m, "all")
     hi = rec.get("hi")
-    if hi is not None and hi >= HEAT_EXTREME_F:
-        return (f"Extreme heat {verb} ({hi}°F)",
-                HEAT_EXTREME_MULT, HEAT_EXTREME_MULT, "all")
-    if hi is not None and hi >= HEAT_HIGH_F:
-        return (f"Heat {verb} ({hi}°F)", HEAT_HIGH_MULT, HEAT_HIGH_MULT, "all")
+    m = round(demand_model.heat_multiplier(hi), 3)
+    if m <= 1.0 - HEAT_MIN_EFFECT:
+        return (f"Heat {verb} ({hi}°F)", m, m, "all")
     return None
 
 
@@ -262,7 +286,7 @@ def week_blurbs(week_dates: List[date]) -> List[str]:
     if applied:
         head += " Weather multiplier applied — " + "; ".join(applied) + "."
     else:
-        head += (" No major storm or 95°+ day, so no weather multiplier is "
+        head += (" No major storm or hot day, so no weather multiplier is "
                  "applied.")
     missing = [d for d, r in recs if not r]
     if missing:
@@ -270,14 +294,7 @@ def week_blurbs(week_dates: List[date]) -> List[str]:
                  "horizon and fills in automatically on later runs.")
 
     out = [head]
-    out.append(
-        "#SUB: Rules, set from Knotted's own sales vs LA weather since June: "
-        f"a major storm (≥{STORM_RAIN_IN:.0f} in of rain) → "
-        f"{(STORM_MULT - 1) * 100:+.0f}% all day; ordinary rain is reported but "
-        "not adjusted (16 rain days showed no consistent effect, median ~0%); "
-        f"{HEAT_HIGH_F:.0f}–{HEAT_EXTREME_F - 1:.0f}°F → "
-        f"{(HEAT_HIGH_MULT - 1) * 100:+.0f}%, {HEAT_EXTREME_F:.0f}°F+ → "
-        f"{(HEAT_EXTREME_MULT - 1) * 100:+.0f}%.")
+    out.append("#SUB: " + rules_text())
     recent_floor = (week_dates[0] - timedelta(days=35)).isoformat()
     excl = [e for e in doc.get("baseline_exclude", [])
             if recent_floor <= e < week_dates[0].isoformat()]
@@ -287,6 +304,30 @@ def week_blurbs(week_dates: List[date]) -> List[str]:
             f"#SUB: Storm day(s) left out of the day-of-week baseline so a "
             f"washed-out day does not drag this week's projection: {names}.")
     return out
+
+
+def rules_text() -> str:
+    """One sentence per weather rule, with the evidence, straight from the
+    fitted demand model so the dashboard text can never drift from the math."""
+    import demand_model
+    doc = demand_model.model()
+    heat, storm, rain = doc.get("heat", {}), doc.get("storm", {}), doc.get("rain", {})
+    hist = doc.get("history", {})
+    slope = abs(float(heat.get("slope_per_f", demand_model.HEAT_DEFAULT_SLOPE))) * 100
+    base = float(heat.get("base_f", demand_model.HEAT_BASE_F))
+    at = lambda t: (demand_model.heat_multiplier(t) - 1) * 100
+    txt = (f"Weather rules, fitted to {hist.get('days', 'the')} days of Knotted's "
+           f"own sales against the weather at the store: heat costs about "
+           f"{slope:.1f}% of sales per degree above {base:.0f}°F "
+           f"({heat.get('hot_days', 0)} hot days; 95° ≈ {at(95):+.0f}%, "
+           f"100° ≈ {at(100):+.0f}%); a major storm (≥{STORM_RAIN_IN:.0f} in of "
+           f"rain) → {(demand_model.storm_multiplier() - 1) * 100:+.0f}% all day "
+           f"({len(storm.get('days', []))} storm days so far)")
+    if rain.get("days"):
+        txt += (f"; ordinary rain is reported but not adjusted — {rain['days']} "
+                f"rain days ran from {rain['min_pct']:+.0f}% to {rain['max_pct']:+.0f}% "
+                f"with a median of {rain['median_pct'] + 0.0:+.0f}%".replace("-0%", "0%").replace("+0%", "0%"))
+    return txt + "."
 
 
 if __name__ == "__main__":
