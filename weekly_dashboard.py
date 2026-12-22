@@ -763,6 +763,33 @@ def _build_html(day_data, max_orders, max_sales, max_per_item,
         traceback.print_exc()
         trends_html, tab_trends_dates, trends_css = "", "", ""
 
+    # Attendance tabs (6, 7): 7shifts schedule vs Toast time cards, points ledger.
+    att_tabs = att_panels = att_css = att_js = ""
+    try:
+        from attendance_dashboard import render_attendance, ATTENDANCE_CSS, ATTENDANCE_JS
+        att_tracker, att_ledger, att_sub6, att_sub7 = render_attendance(uploads_dir)
+        if att_tracker:
+            att_css, att_js = ATTENDANCE_CSS, ATTENDANCE_JS
+            att_tabs = f"""  <button class="tab-btn" data-tab="attendance" role="tab" aria-selected="false">
+    <span class="tab-num">6</span>
+    <span class="tab-title">Attendance</span>
+    <span class="tab-sub">{att_sub6}</span>
+  </button>
+  <button class="tab-btn" data-tab="ledger" role="tab" aria-selected="false">
+    <span class="tab-num">7</span>
+    <span class="tab-title">Incident Ledger</span>
+    <span class="tab-sub">{att_sub7}</span>
+  </button>
+"""
+            att_panels = (f'<div id="tab-attendance" class="tab-panel" role="tabpanel">\n{att_tracker}\n'
+                          f'</div><!-- /tab-attendance -->\n\n'
+                          f'<div id="tab-ledger" class="tab-panel" role="tabpanel">\n{att_ledger}\n'
+                          f'</div><!-- /tab-ledger -->\n')
+    except Exception as e:
+        import traceback
+        print(f"[warning] attendance panels failed: {e}")
+        traceback.print_exc()
+
     # -- Tab 1a (Pre-DF baseline): same schedule + overnight donut prep --------
     try:
         import week_notes as _wn
@@ -826,6 +853,7 @@ def _build_html(day_data, max_orders, max_sales, max_per_item,
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
 <title>Knotted Weekly Dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1221,6 +1249,7 @@ header.masthead {{
 {sheet_2_css}
 {RESTYLE_CSS}
 {trends_css}
+{att_css}
 {week_notes_css}
 </style></head>
 <body>
@@ -1250,7 +1279,7 @@ header.masthead {{
     <span class="tab-title">Forward Projection</span>
     <span class="tab-sub">{tab_forward_dates}</span>
   </button>
-</nav>
+{att_tabs}</nav>
 
 {panel_1a}
 
@@ -1271,6 +1300,7 @@ header.masthead {{
 {sheet_forward_html}
 </div><!-- /tab-projection -->
 
+{att_panels}
 <script>
 (function() {{
   const tabs = document.querySelectorAll('.tab-btn');
@@ -1291,6 +1321,7 @@ header.masthead {{
   }});
 }})();
 </script>
+<script>{att_js}</script>
 
 </body>
 </html>

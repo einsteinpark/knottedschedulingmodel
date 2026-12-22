@@ -131,6 +131,22 @@ def run(args) -> dict:
             DATA, last_mon, last_mon + timedelta(days=6))
         print(f"[7shifts] {summary['sevenshifts']}")
 
+    # 2b) Attendance: 7shifts schedule vs Toast time cards -> points ledger
+    # (tabs 6-7) and the daily / weekly audit email files. Re-pulls 8 weeks so
+    # corrected time cards are picked up. Best-effort: never sinks the run.
+    if args.with_7shifts and not args.skip_toast:
+        try:
+            import attendance
+            summary["attendance"] = attendance.sync(DATA, yesterday - timedelta(days=56), yesterday)
+            print(f"[attendance] {summary['attendance']}")
+            mail = attendance.build_daily_email(DATA, yesterday)
+            print(f"[attendance] daily email: {len(mail['questions'])} questions")
+            if today.weekday() == 0:
+                wk = attendance.build_weekly_email(DATA, yesterday - timedelta(days=6))
+                print(f"[attendance] weekly check: {wk['items']} items, {wk['open']} open")
+        except (Exception, SystemExit) as e:
+            print(f"[attendance] skipped: {type(e).__name__}: {str(e)[:300]}")
+
     # 3) Social -> suggested lift (printed only, never auto-applied)
     if args.with_social:
         try:

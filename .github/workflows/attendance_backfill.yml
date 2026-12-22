@@ -1,0 +1,54 @@
+name: Attendance backfill
+
+# Manual. Pulls the 7shifts schedule and Toast time cards from the given date to
+# yesterday, rebuilds data/attendance/ and refreshes the dashboard. The daily run
+# only re-pulls the last 8 weeks, so use this for the first load or to repair
+# older history. The log shows counts only, never a person's details.
+on:
+  workflow_dispatch:
+    inputs:
+      start:
+        description: "First day to pull (YYYY-MM-DD)"
+        required: true
+        default: "2025-12-01"
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: attendance-backfill
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Pull and rebuild
+        env:
+          TZ: America/Los_Angeles
+          TOAST_HOSTNAME:        ${{ secrets.TOAST_HOSTNAME }}
+          TOAST_CLIENT_ID:       ${{ secrets.TOAST_CLIENT_ID }}
+          TOAST_CLIENT_SECRET:   ${{ secrets.TOAST_CLIENT_SECRET }}
+          TOAST_RESTAURANT_GUID: ${{ secrets.TOAST_RESTAURANT_GUID }}
+          SEVENSHIFTS_API_KEY:     ${{ secrets.SEVENSHIFTS_API_KEY }}
+          SEVENSHIFTS_COMPANY_ID:  ${{ secrets.SEVENSHIFTS_COMPANY_ID }}
+          SEVENSHIFTS_LOCATION_ID: ${{ secrets.SEVENSHIFTS_LOCATION_ID }}
+          START: ${{ inputs.start }}
+        run: python attendance.py sync --from "$START"
+      - name: Commit
+        run: |
+          git config user.name  "knotted-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/attendance
+          git commit -m "attendance backfill $(date -u +%F)" || echo "nothing to commit"
+          git pull -q --rebase
+          git push
+      - name: Refresh the dashboard
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run weekly_dashboard.yml --ref main
