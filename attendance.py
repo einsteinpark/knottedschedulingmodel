@@ -58,6 +58,10 @@ TYPES = {
     "absence":          ("Absent — did not clock in", 0.0, False),
 }
 TYPE_ORDER = list(TYPES)
+# An absence is only raised for someone who clocked in at least once in the
+# three weeks before it. People who are scheduled but never punch (salaried, or
+# not on the time clock) would otherwise be an "absence" every single day.
+CLOCK_USER_DAYS = 21
 EARLY_DEPARTURE_UNDER_HALF = 2.0          # left before working half the shift
 
 FULL_DAYS, HALF_DAYS = 90, 180
@@ -161,27 +165,38 @@ def late_type(minutes: int):
 
 
 # ------------------------------------------------------------------- sync
-def _canonical_people(la, toast_emps: dict, entries: list):
-    """A person who was removed and re-added in Toast has two employee records
-    with the same email. Fold them into one (the active one) so that time cards
-    punched under either record count for the same person."""
-    by_email = {}
-    for guid, e in toast_emps.items():
-        if e.get("email"):
-            by_email.setdefault(e["email"], []).append(guid)
-    alias = {}
-    for guids in by_email.values():
-        if len(guids) < 2:
-            continue
-        guids.sort(key=lambda g: (toast_emps[g].get("deleted", False), g))
-        for g in guids[1:]:
-            alias[g] = guids[0]
-    people = {g: e for g, e in toast_emps.items() if g not in alias}
+def _match_people(la, toast_emps: dict, ss_users: dict, entries: list):
+    """Toast employee records <-> 7shifts users, one PERSON per 7shifts user.
+
+    A person can have more than one Toast employee record (removed and re-added,
+    or a second record created later). The audit's matcher is one-to-one, so the
+    extra record - sometimes the one they actually clock in on - would be left
+    out and every scheduled shift would look like an absence. Here the matcher
+    runs repeatedly, current records first: every record that matches a 7shifts
+    user already taken is folded into that person, and its time cards are
+    re-pointed to them."""
+    owner, alias = {}, {}
+    pools = [{g: e for g, e in toast_emps.items() if not e.get("deleted")},
+             {g: e for g, e in toast_emps.items() if e.get("deleted")}]
+    for pool in pools:
+        remaining = dict(pool)
+        while remaining:
+            fwd, _ = la.build_email_map(remaining, ss_users)
+            if not fwd:
+                break
+            for tg, uid in fwd.items():
+                if uid in owner:
+                    alias[tg] = owner[uid]
+                else:
+                    owner[uid] = tg
+                remaining.pop(tg)
     for e in entries:
         ref = e.get("employeeReference") or {}
         if ref.get("guid") in alias:
             ref["guid"] = alias[ref["guid"]]
-    return people
+    fwd = {tg: uid for uid, tg in owner.items()}
+    people = {tg: toast_emps[tg] for tg in fwd}
+    return people, fwd, owner, len(alias)
 
 
 def sync(data_dir: Path, start: date, end: date, report_days: int = 8) -> dict:
@@ -205,8 +220,7 @@ def sync(data_dir: Path, start: date, end: date, report_days: int = 8) -> dict:
     ss_users = la.sevenshifts_users(company)
     shifts = la.sevenshifts_shifts_range(company, ss_loc, start, end)
 
-    people = _canonical_people(la, toast_emps, entries)
-    fwd, rev = la.build_email_map(people, ss_users)
+    people, fwd, rev, n_folded = _match_people(la, toast_emps, ss_users, entries)
     idx = la.build_index(entries, shifts)
 
     # roster: everyone who exists in both systems
@@ -262,8 +276,9 @@ def sync(data_dir: Path, start: date, end: date, report_days: int = 8) -> dict:
 
     # keep people who have history but are no longer matched (left both systems)
     known = {r["emp_id"] for r in roster}
+    with_history = {r["emp_id"] for r in all_shifts}
     for r in _read(out / "roster.csv"):
-        if r["emp_id"] not in known:
+        if r["emp_id"] not in known and r["emp_id"] in with_history:
             roster.append({"emp_id": r["emp_id"], "employee": r["employee"], "active": "0"})
     _write(out / "roster.csv", ROSTER_COLS, roster)
 
@@ -280,6 +295,7 @@ def sync(data_dir: Path, start: date, end: date, report_days: int = 8) -> dict:
 
     n_inc = len(rebuild(data_dir))
     return {"range": [lo, hi], "toast_employees": len(toast_emps), "matched": len(fwd),
+            "extra_records_folded": n_folded,
             "time_entries": len(entries), "scheduled_shifts": len(shifts),
             "shift_rows": len(new_shifts), "incidents": n_inc}
 
@@ -298,6 +314,13 @@ def rebuild(data_dir: Path) -> list:
     out = att_dir(Path(data_dir))
     answers = {r["incident_id"]: r for r in _read(out / "responses.csv")}
     rows = []
+    punched = {}
+    for h in _read(out / "hours.csv"):
+        punched.setdefault(h["emp_id"], []).append(h["date"])
+
+    def uses_clock(emp_id, day):
+        lo = (date.fromisoformat(day) - timedelta(days=CLOCK_USER_DAYS)).isoformat()
+        return any(lo <= d < day for d in punched.get(emp_id, ()))
 
     def add(s, kind, typ, detail, minutes="", default_status="pending", points=None):
         base = f"{s['date'].replace('-', '')}-{s['emp_id']}-{kind}"
@@ -339,7 +362,8 @@ def rebuild(data_dir: Path) -> list:
         if not s.get("emp_id"):
             continue
         if s["no_show"] == "1":
-            add(s, "absent", "absence", "Scheduled, no clock-in")
+            if uses_clock(s["emp_id"], s["date"]):
+                add(s, "absent", "absence", "Scheduled, no clock-in")
             continue
         late = int(_num(s["late_min"]))
         lt = late_type(late)
@@ -588,6 +612,21 @@ def build_daily_email(data_dir: Path, day: date) -> dict:
     return result
 
 
+def not_on_clock(data_dir: Path, first: date, last: date) -> list:
+    """[(name, shifts)] scheduled in the period but with no recent time cards."""
+    out = att_dir(Path(data_dir))
+    have = {r["id"] for r in _read(out / "incidents.csv") if r["kind"] == "absent"}
+    counts = {}
+    for s in _read(out / "shifts.csv"):
+        if s["no_show"] != "1" or not (first.isoformat() <= s["date"] <= last.isoformat()):
+            continue
+        base = f"{s['date'].replace('-', '')}-{s['emp_id']}-absent"
+        iid = base if str(s.get("n", "1")) in ("1", "") else f"{base}-{s['n']}"
+        if iid not in have:
+            counts[s["employee"]] = counts.get(s["employee"], 0) + 1
+    return sorted(counts.items())
+
+
 def build_weekly_email(data_dir: Path, monday: date) -> dict:
     """End-of-week double check: every item of the week, answered or not, plus
     the week's sick-pay requests to confirm against payroll."""
@@ -655,6 +694,13 @@ def build_weekly_email(data_dir: Path, monday: date) -> dict:
     else:
         parts.append("<p>None recorded. If anyone asked for sick pay this week and it is not listed, "
                      "reply with the name, the day and the hours.</p>")
+    off_clock = not_on_clock(data_dir, monday, sunday)
+    if off_clock:
+        parts.append('<h3 style="margin:22px 0 4px">Scheduled, but no time cards</h3><p>'
+                     + ", ".join(f"<b>{_esc(n)}</b> ({c} shifts)" for n, c in off_clock)
+                     + f" — on the 7shifts schedule this week with no Toast time cards in the "
+                       f"{CLOCK_USER_DAYS} days before. They are not tracked for attendance. Reply if "
+                       f"any of them should be clocking in.</p>")
     parts.append("</div>")
 
     subject = (f"Labor Audit — Knotted weekly check {monday.isoformat()} to {sunday.isoformat()} — "
