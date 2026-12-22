@@ -1,0 +1,74 @@
+name: Merge social log
+
+# A scheduled Claude task reads the daily "social log" email and pushes the
+# updated data/social_posts.csv to a claude/* branch. This job takes ONLY that
+# one file from the branch, treats it as text, and passes it through
+# import_social_log.py on main - so nothing else on the branch can reach main,
+# and only valid data rows are kept. It then rebuilds the dashboard.
+on:
+  push:
+    branches: ["claude/**"]
+    paths: ["data/social_posts.csv"]
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "Branch to read data/social_posts.csv from"
+        required: true
+        default: "main"
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: social-log-merge
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    env:
+      BRANCH: ${{ github.event.inputs.branch || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+
+      - name: Read the incoming log as text
+        run: |
+          git fetch --no-tags --depth=1 origin "refs/heads/$BRANCH"
+          git show FETCH_HEAD:data/social_posts.csv > "$RUNNER_TEMP/incoming.txt"
+          wc -l "$RUNNER_TEMP/incoming.txt"
+
+      - name: Merge valid rows into main's log
+        id: merge
+        run: |
+          python3 import_social_log.py "$RUNNER_TEMP/incoming.txt" | tee "$RUNNER_TEMP/result.txt"
+          added=$(python3 -c "import ast,sys; print(ast.literal_eval(open(sys.argv[1]).read().strip())['added'])" "$RUNNER_TEMP/result.txt")
+          if [ "$added" -gt 60 ]; then
+            echo "::error::$added new posts in one day is not plausible; nothing merged."
+            git checkout -- data/social_posts.csv
+            exit 1
+          fi
+          if git diff --quiet -- data/social_posts.csv; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Nothing new to merge."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Commit to main and rebuild the dashboard
+        if: steps.merge.outputs.changed == 'true'
+        run: |
+          git config user.name  "knotted-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/social_posts.csv
+          git commit -m "Social log update $(date -u +%F)"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          gh workflow run weekly_dashboard.yml --ref main
+
+      - name: Remove the working branch
+        if: startsWith(env.BRANCH, 'claude/')
+        run: git push origin --delete "$BRANCH" || echo "branch already gone"
