@@ -1,0 +1,51 @@
+name: Attendance answers
+
+# Started from the dashboard's "Awaiting answer" cards (tab 6): records what a
+# manager answered, rebuilds the ledger and refreshes the page. Starting it needs
+# an access key with permission on this repository - a visitor cannot.
+on:
+  workflow_dispatch:
+    inputs:
+      answers:
+        description: 'JSON list: [{"id": "...", "resolution": "...", "sick_hours": 6, "note": "..."}]'
+        required: true
+      by:
+        description: "Who answered (first name)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Record answers
+        env:
+          TZ: America/Los_Angeles
+          ANSWERS: ${{ inputs.answers }}
+          ANSWERED_BY: ${{ inputs.by }}
+        run: |
+          git config user.name  "knotted-bot"
+          git config user.email "actions@users.noreply.github.com"
+          for attempt in 1 2 3 4 5; do
+            python attendance.py answer-batch
+            git add data/attendance/responses.csv data/attendance/incidents.csv
+            if git diff --cached --quiet; then echo "nothing to record"; exit 0; fi
+            git commit -q -m "attendance answers from the dashboard $(date +%F)"
+            if git push -q; then echo "published"; exit 0; fi
+            echo "main moved - retrying on top of it"
+            git fetch -q origin main
+            git reset -q --hard origin/main
+          done
+          echo "could not publish after 5 attempts"; exit 1
+      - name: Refresh the dashboard
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run weekly_dashboard.yml --ref main

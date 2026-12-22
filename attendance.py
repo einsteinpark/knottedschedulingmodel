@@ -443,6 +443,20 @@ def record_answer(data_dir: Path, incident_id: str, resolution: str, sick_hours=
     return row
 
 
+def answer_batch(data_dir: Path, answers: list, by: str = "") -> dict:
+    """Answers submitted from the dashboard: [{id, resolution, sick_hours?, note?}].
+    Each one is validated like a single answer; a bad one is skipped, not fatal."""
+    done, skipped = 0, []
+    for a in answers[:100]:
+        try:
+            record_answer(data_dir, str(a.get("id", "")), str(a.get("resolution", "")),
+                          sick_hours=a.get("sick_hours", ""), note=a.get("note", ""), by=by)
+            done += 1
+        except (SystemExit, ValueError, TypeError) as e:
+            skipped.append(f"{a.get('id', '?')}: {e}")
+    return {"recorded": done, "skipped": skipped}
+
+
 def record_payroll(data_dir: Path, incident_id: str, payroll: str) -> dict:
     """Mark a recorded sick-pay request as submitted / verified / not_submitted."""
     if payroll not in ("submitted", "verified", "not_submitted"):
@@ -792,6 +806,18 @@ def main(argv) -> int:
                             note=_arg(argv, "--note", ""), by=_arg(argv, "--by", ""),
                             payroll=_arg(argv, "--payroll", ""))
         print(f"recorded: {row['incident_id']} -> {row['resolution']}")
+    elif cmd == "answer-batch":
+        import os
+        try:
+            answers = json.loads(os.environ.get("ANSWERS", "") or "[]")
+            assert isinstance(answers, list) and all(isinstance(a, dict) for a in answers)
+        except (ValueError, AssertionError):
+            print("ANSWERS is not a JSON list of answers")
+            return 2
+        res = answer_batch(DATA, answers, by=os.environ.get("ANSWERED_BY", ""))
+        print(f"recorded: {res['recorded']}  skipped: {len(res['skipped'])}")
+        for line in res["skipped"]:
+            print("  skipped", line)
     elif cmd == "payroll" and len(argv) >= 3:
         row = record_payroll(DATA, argv[1], argv[2])
         print(f"recorded: {row['incident_id']} payroll -> {row['payroll']}")

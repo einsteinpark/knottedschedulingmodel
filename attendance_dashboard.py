@@ -70,6 +70,102 @@ def _rules_html() -> str:
 </details>"""
 
 
+GITHUB_REPO = "einsteinpark/knottedschedulingmodel"
+ANSWER_WORKFLOW = "attendance_answer.yml"
+
+KIND_CHIP = {"absent": "Did not show up", "early": "Left early", "meal": "Meal break",
+             "ot": "Overtime", "late": "Late clock-in"}
+
+
+def _ask_question(r) -> str:
+    k = r["kind"]
+    if k == "absent":
+        return "Scheduled but never clocked in. What happened?"
+    if k == "early":
+        return f"{r['detail']}. Was it approved?"
+    if k == "meal":
+        return f"{r['detail']}. Check the sign-out clipboard — what happened?"
+    if k == "ot":
+        over = f" ({r['minutes']} min past 8 hours)" if str(r.get("minutes") or "") not in ("", "0") else ""
+        return f"{r['detail']}{over}. Was the overtime authorized?"
+    return f"{r['detail']}. Was the schedule changed, or is this a late arrival?"
+
+
+def _ask_options(r) -> list:
+    """[(resolution, label, what it does, note saved with it)]"""
+    k = r["kind"]
+    pts = lambda v: f"{_g(v)} point{'' if v == 1 else 's'}"
+    sick = ("sick", "Sick — requested sick pay", "No points · hours come off the sick balance", "")
+    if k == "absent":
+        return [("callout_proper", "Called out 4+ hours before the shift", pts(att.TYPES["callout_proper"][1]), ""),
+                ("callout_short", "Called out less than 4 hours before", pts(att.TYPES["callout_short"][1]), ""),
+                ("ncns", "No call, no show", pts(att.TYPES["ncns"][1]), ""),
+                sick,
+                ("dismissed", "Schedule changed or day off approved", "Not an incident", "schedule changed")]
+    if k == "early":
+        p = att.EARLY_DEPARTURE_UNDER_HALF if "under half" in r["detail"] else att.TYPES["early_departure"][1]
+        return [("dismissed", "Manager approved it or sent them home", "Not an incident", "approved"),
+                ("confirmed", "Left without approval", pts(p), ""),
+                sick]
+    if k == "meal":
+        return [("dismissed", "Entry error — the break was taken", "Not an incident · fix the time card in Toast", "entry error"),
+                ("dismissed", "The business kept them working", "No points for the employee", "business need"),
+                ("confirmed", "It happened and it was the employee's choice", pts(att.TYPES[r["type"]][1]), "")]
+    if k == "ot":
+        return [("dismissed", "Authorized", "Not an incident", "authorized"),
+                ("confirmed", "Not asked for or not approved", pts(att.TYPES["unauth_ot"][1]), "")]
+    return [("dismissed", "The schedule had changed", "Not an incident", "schedule changed"),
+            ("confirmed", "Late arrival", pts(att.TYPES[r["type"]][1]), "")]
+
+
+def _ask_html(incidents) -> str:
+    pend = sorted([r for r in incidents if r["status"] == "pending"],
+                  key=lambda r: (r["date"], r["employee"], r["kind"]))
+    if not pend:
+        return ('<section class="att att-ask"><h2 class="att-h">Awaiting answer</h2>'
+                '<p class="att-note" style="margin-top:0">Nothing is waiting for an answer.</p></section>')
+    cards = []
+    for r in pend:
+        d = date.fromisoformat(r["date"])
+        opts = "".join(
+            f'<button type="button" class="ask-opt" role="radio" aria-checked="false" '
+            f'data-res="{res}" data-note="{_e(note)}"><span class="ask-key">{i}</span>'
+            f'<span class="ask-txt"><span class="ask-l">{_e(label)}</span>'
+            f'<span class="ask-d">{_e(desc)}</span></span></button>'
+            for i, (res, label, desc, note) in enumerate(_ask_options(r), 1))
+        cards.append(f"""
+  <div class="ask-card" data-id="{_e(r['id'])}">
+    <div class="ask-head"><span class="ask-chip">{KIND_CHIP[r['kind']]}</span>
+      <span class="ask-who">{_e(r['employee'])}</span>
+      <span class="ask-meta">{d:%a} {d:%b} {d.day} · scheduled {_e(r['scheduled'])} · actual {_e(r['actual'])}</span>
+      <span class="ask-done" hidden>Submitted · updates in a few minutes</span></div>
+    <div class="ask-q">{_e(_ask_question(r))}</div>
+    <div class="ask-opts" role="radiogroup" aria-label="Answer for {_e(r['employee'])}">{opts}</div>
+    <label class="ask-hours" hidden>Sick hours requested
+      <input type="number" min="0.5" max="24" step="0.5" placeholder="scheduled hours"></label>
+  </div>""")
+    return f"""
+<section class="att att-ask" id="att-ask" data-repo="{GITHUB_REPO}" data-workflow="{ANSWER_WORKFLOW}">
+  <h2 class="att-h">Awaiting answer <span class="att-count">· {len(pend)} item{'' if len(pend) == 1 else 's'} · no points until answered</span></h2>
+  {''.join(cards)}
+  <div class="ask-bar">
+    <label>Answered by <input type="text" id="ask-by" maxlength="40" placeholder="Your first name" autocomplete="off"></label>
+    <button type="button" id="ask-submit" disabled>Submit answers</button>
+    <span id="ask-status" role="status"></span>
+    <button type="button" id="ask-setup-btn" class="ask-link">Set up this browser</button>
+  </div>
+  <div class="ask-setup" id="ask-setup" hidden>
+    <p><b>One-time setup for this browser.</b> This page is public, so submitting needs an access key.
+    Paste the key once; it is kept only in this browser and is sent only to GitHub when you submit.</p>
+    <label>Access key <input type="password" id="ask-token" autocomplete="off" spellcheck="false"></label>
+    <button type="button" id="ask-token-save">Save key</button>
+    <button type="button" id="ask-token-clear" class="ask-link">Forget key</button>
+  </div>
+  <p class="att-note">Pick one answer per item, then submit. Answers show on this page with the name of
+  who answered; reasons are never recorded. An item you skip stays here and in the daily email.</p>
+</section>"""
+
+
 def render_attendance(uploads_dir: Path, today: date = None) -> Tuple[str, str, str, str]:
     """-> (tracker_html, ledger_html, tracker_tab_label, ledger_tab_label)."""
     state = att.load(Path(uploads_dir), today=today)
@@ -119,9 +215,6 @@ def render_attendance(uploads_dir: Path, today: date = None) -> Tuple[str, str, 
   <div class="att-scroll"><table class="att-table att-life">{life_head}<tbody>{lifetime_rows(former)}</tbody></table></div>
 </details>"""
 
-    tot_points = sum(p["points_current"] for p in active)
-    tot_inst = sum(p["instances_current"] for p in active)
-    tot_pending = sum(p["pending"] for p in active)
     bal_note = ("" if state["have_balances"] else
                 " Sick hours remaining shows a dash until starting balances are entered in "
                 "<code>data/attendance/sick_balances.csv</code>.")
@@ -132,16 +225,7 @@ def render_attendance(uploads_dir: Path, today: date = None) -> Tuple[str, str, 
   <div class="sub">As of {_bd(today)} · 7shifts schedule vs Toast time cards · since {_bd(first)}</div>
 </header>
 
-<section class="summary">
-  <div class="col"><div class="k">Team members</div><div class="v">{len(active)}</div>
-    <div class="meta">in both 7shifts and Toast</div></div>
-  <div class="col"><div class="k">Points on the books</div><div class="v">{_g(round(tot_points, 2))}</div>
-    <div class="meta">current, after decay</div></div>
-  <div class="col"><div class="k">Attendance instances</div><div class="v">{tot_inst}</div>
-    <div class="meta">last {att.HALF_DAYS} days</div></div>
-  <div class="col"><div class="k">Awaiting answer</div><div class="v">{tot_pending}</div>
-    <div class="meta">no points until a manager answers</div></div>
-</section>
+{_ask_html(incidents)}
 
 <section class="att">
   <h2 class="att-h">Current standing</h2>
@@ -284,6 +368,52 @@ table.att-ledger td.att-when { white-space: nowrap; }
 #att-summary tbody tr.is-zero td { color: var(--ink-hint,#69635D); }
 #att-summary tbody tr.is-total td { font-weight: 700; border-top: 2px solid var(--ink,#16221B); cursor: default; }
 @media print { .att-filters, #att-more { display: none; } }
+/* awaiting-answer cards: one question, pick one option */
+section.att-ask { border-left-color: #B9791F; }
+.ask-card { border: 1px solid rgba(22,34,27,0.14); border-radius: 10px; padding: 14px 16px; margin: 12px 0;
+  background: var(--bg,#FAF3F0); }
+.ask-card.is-done { opacity: 0.55; }
+.ask-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 12.5px; }
+.ask-chip { padding: 2px 9px; border-radius: 999px; background: #FBEBCB; color: #583904;
+  font-size: 11px; font-weight: 600; white-space: nowrap; }
+.ask-who { font-weight: 700; font-size: 14px; color: var(--ink,#16221B); }
+.ask-meta { color: var(--ink-soft,#57524C); }
+.ask-done { margin-left: auto; font-weight: 600; color: var(--good,#2D6238); }
+.ask-q { margin: 8px 0 10px; font-size: 13.5px; color: var(--ink,#16221B); }
+.ask-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; }
+.ask-opt { display: flex; align-items: flex-start; gap: 10px; text-align: left; font: inherit; cursor: pointer;
+  padding: 9px 12px; border: 1px solid rgba(22,34,27,0.22); border-radius: 8px;
+  background: var(--card,#fff); color: var(--ink,#16221B); }
+.ask-opt:hover { border-color: var(--pine,#2F4B3C); }
+.ask-opt[aria-checked="true"] { border-color: var(--pine,#2F4B3C); background: rgba(47,75,60,0.10);
+  box-shadow: inset 0 0 0 1px var(--pine,#2F4B3C); }
+.ask-key { flex: none; width: 20px; height: 20px; border-radius: 5px; font-size: 11px; font-weight: 600;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(22,34,27,0.07); color: var(--ink-soft,#57524C); }
+.ask-opt[aria-checked="true"] .ask-key { background: var(--pine,#2F4B3C); color: #fff; }
+.ask-txt { display: flex; flex-direction: column; gap: 2px; }
+.ask-l { font-size: 13px; font-weight: 600; }
+.ask-d { font-size: 11.5px; color: var(--ink-soft,#57524C); }
+.ask-hours { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 12.5px; }
+.ask-hours[hidden], .ask-setup[hidden], .ask-done[hidden] { display: none; }
+.ask-hours input { width: 130px; }
+.ask-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 16px; font-size: 12.5px; }
+.ask-bar label, .ask-setup label { display: inline-flex; align-items: center; gap: 8px; }
+.att-ask input { font: inherit; font-size: 13px; padding: 6px 10px; border: 1px solid rgba(22,34,27,0.25);
+  border-radius: 4px; background: var(--card,#fff); color: var(--ink,#16221B); }
+#ask-submit, #ask-token-save { font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; padding: 8px 16px;
+  border: none; border-radius: 6px; background: var(--pine,#2F4B3C); color: #fff; }
+#ask-submit:disabled { background: rgba(22,34,27,0.18); cursor: default; }
+#ask-status { color: var(--ink-soft,#57524C); }
+#ask-status.is-error { color: var(--bad,#AF3528); font-weight: 600; }
+#ask-status.is-ok { color: var(--good,#2D6238); font-weight: 600; }
+.ask-link { font: inherit; font-size: 12px; background: none; border: none; padding: 0; cursor: pointer;
+  color: var(--ink-soft,#57524C); text-decoration: underline; margin-left: auto; }
+.ask-setup { margin-top: 12px; padding: 12px 14px; border-radius: 8px; background: var(--surface,#F4EAE6); font-size: 12.5px; }
+.ask-setup p { margin: 0 0 10px; max-width: 760px; line-height: 1.5; }
+.ask-setup .ask-link { margin-left: 10px; }
+#ask-token { width: 280px; }
+@media print { .ask-bar, .ask-setup { display: none; } }
 """
 
 ATTENDANCE_JS = r"""
@@ -384,5 +514,103 @@ ATTENDANCE_JS = r"""
     });
   });
   refresh();
+})();
+
+(function () {
+  var box = document.getElementById('att-ask');
+  if (!box) return;
+  var KEY = 'knotted_att_key', BY = 'knotted_att_by', SENT = 'knotted_att_sent', HOLD = 45 * 60 * 1000;
+  var submit = document.getElementById('ask-submit'), status = document.getElementById('ask-status'),
+      setup = document.getElementById('ask-setup'), by = document.getElementById('ask-by'),
+      tokenIn = document.getElementById('ask-token');
+  var store = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+                set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+                del: function (k) { try { localStorage.removeItem(k); } catch (e) {} } };
+  var cards = [].slice.call(box.querySelectorAll('.ask-card'));
+  by.value = store.get(BY) || '';
+
+  function say(text, cls) { status.textContent = text; status.className = cls || ''; }
+  function sent() { try { return JSON.parse(store.get(SENT) || '{}'); } catch (e) { return {}; } }
+  function markDone(card) {
+    card.classList.add('is-done'); card.querySelector('.ask-done').hidden = false;
+    [].forEach.call(card.querySelectorAll('button, input'), function (b) { b.disabled = true; });
+  }
+  function chosen() {
+    return cards.filter(function (c) { return !c.classList.contains('is-done') &&
+      c.querySelector('.ask-opt[aria-checked="true"]'); });
+  }
+  function update() {
+    var n = chosen().length;
+    submit.disabled = !n;
+    submit.textContent = n ? 'Submit ' + n + ' answer' + (n === 1 ? '' : 's') : 'Submit answers';
+  }
+
+  // answers already sent from this browser stay greyed until the page is rebuilt
+  var s = sent(), live = {}, now = Date.now();
+  cards.forEach(function (c) {
+    var t = s[c.dataset.id];
+    if (t && now - t < HOLD) { live[c.dataset.id] = t; markDone(c); }
+  });
+  store.set(SENT, JSON.stringify(live));
+
+  cards.forEach(function (card) {
+    var opts = [].slice.call(card.querySelectorAll('.ask-opt')), hours = card.querySelector('.ask-hours');
+    opts.forEach(function (o) {
+      o.addEventListener('click', function () {
+        var was = o.getAttribute('aria-checked') === 'true';
+        opts.forEach(function (x) { x.setAttribute('aria-checked', 'false'); });
+        if (!was) o.setAttribute('aria-checked', 'true');
+        hours.hidden = !(!was && o.dataset.res === 'sick');
+        say(''); update();
+      });
+    });
+  });
+
+  document.getElementById('ask-setup-btn').addEventListener('click', function () { setup.hidden = !setup.hidden; });
+  document.getElementById('ask-token-save').addEventListener('click', function () {
+    var v = tokenIn.value.trim(); if (!v) return;
+    store.set(KEY, v); tokenIn.value = ''; setup.hidden = true; say('Key saved in this browser.', 'is-ok');
+  });
+  document.getElementById('ask-token-clear').addEventListener('click', function () {
+    store.del(KEY); tokenIn.value = ''; say('Key removed from this browser.');
+  });
+
+  submit.addEventListener('click', function () {
+    var token = store.get(KEY);
+    if (!token) { setup.hidden = false; say('Add the access key below, then submit again.', 'is-error'); tokenIn.focus(); return; }
+    var picked = chosen(), answers = [], bad = null;
+    picked.forEach(function (c) {
+      var o = c.querySelector('.ask-opt[aria-checked="true"]'), a = { id: c.dataset.id, resolution: o.dataset.res };
+      if (o.dataset.note) a.note = o.dataset.note;
+      if (o.dataset.res === 'sick') {
+        var h = c.querySelector('.ask-hours input').value.trim();
+        if (h) { if (!(+h > 0 && +h <= 24)) bad = c; a.sick_hours = +h; }
+      }
+      answers.push(a);
+    });
+    if (bad) { say('Sick hours must be between 0.5 and 24.', 'is-error'); return; }
+    store.set(BY, by.value.trim());
+    submit.disabled = true; say('Submitting…');
+    fetch('https://api.github.com/repos/' + box.dataset.repo + '/actions/workflows/' + box.dataset.workflow + '/dispatches', {
+      method: 'POST',
+      headers: { 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + token,
+                 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ref: 'main', inputs: { answers: JSON.stringify(answers), by: by.value.trim() } })
+    }).then(function (r) {
+      if (r.status === 204) {
+        var m = sent(), t = Date.now();
+        picked.forEach(function (c) { m[c.dataset.id] = t; markDone(c); });
+        store.set(SENT, JSON.stringify(m));
+        say(answers.length + ' answer' + (answers.length === 1 ? '' : 's') +
+            ' submitted. The page updates in about 3 minutes — refresh then.', 'is-ok');
+      } else if (r.status === 401 || r.status === 403 || r.status === 404) {
+        say('The access key was not accepted (' + r.status + '). Check it under "Set up this browser".', 'is-error');
+      } else {
+        say('Could not submit (' + r.status + '). Nothing was recorded — try again.', 'is-error');
+      }
+      update();
+    }).catch(function () { say('Could not reach GitHub. Nothing was recorded — try again.', 'is-error'); update(); });
+  });
+  update();
 })();
 """
