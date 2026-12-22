@@ -1074,7 +1074,7 @@
   },
   "pre_christmas": {
    "days": 3,
-   "measured_pct": 1.9,
+   "measured_pct": 5.5,
    "bar_pct": 24.8,
    "applied_mult": 1.0,
    "applied_pct": 0.0,
@@ -1094,7 +1094,7 @@
     {
      "date": "2026-12-21",
      "name": "Mon-Wed before Christmas",
-     "pct": 2.6,
+     "pct": 8.0,
      "yardstick": "T"
     }
    ]
