@@ -1,5 +1,5 @@
 {
-  "ran_at": "2026-12-22T17:14:49",
+  "ran_at": "2026-12-22T18:29:44",
   "toast": {
     "orders": 7012,
     "days": [
@@ -59,10 +59,22 @@
     "days": 7,
     "total_hours": 521.5
   },
+  "attendance": {
+    "range": [
+      "2026-10-26",
+      "2026-12-21"
+    ],
+    "toast_employees": 82,
+    "matched": 64,
+    "time_entries": 480,
+    "scheduled_shifts": 559,
+    "shift_rows": 553,
+    "incidents": 2250
+  },
   "weather": {
     "ok": true,
-    "days": 47,
-    "forecast_through": "2027-01-05",
+    "days": 48,
+    "forecast_through": "2027-01-06",
     "baseline_exclude": [
       "2026-12-01"
     ]

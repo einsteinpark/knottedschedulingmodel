@@ -1,0 +1,104 @@
+{
+ "kind": "daily",
+ "date": "2026-12-21",
+ "subject": "Labor Audit — Knotted 2026-12-21 — 0 MBP / 1 OT shifts / 8 other flags",
+ "totals": {
+  "mbp": 0,
+  "ot_shifts": 1,
+  "other_flags": 8
+ },
+ "questions": [
+  {
+   "q": 1,
+   "incident_id": "20261221-ada707-ot",
+   "employee": "Aura Velasquez Perez",
+   "date": "2026-12-21",
+   "kind": "ot",
+   "allowed": [
+    "confirmed",
+    "dismissed"
+   ]
+  },
+  {
+   "q": 2,
+   "incident_id": "20261221-3a325a-absent",
+   "employee": "Andrea Jeong",
+   "date": "2026-12-21",
+   "kind": "absent",
+   "allowed": [
+    "callout_proper",
+    "callout_short",
+    "dismissed",
+    "ncns",
+    "sick"
+   ]
+  },
+  {
+   "q": 3,
+   "incident_id": "20261221-3f8c96-absent",
+   "employee": "Christine Harsono",
+   "date": "2026-12-21",
+   "kind": "absent",
+   "allowed": [
+    "callout_proper",
+    "callout_short",
+    "dismissed",
+    "ncns",
+    "sick"
+   ]
+  },
+  {
+   "q": 4,
+   "incident_id": "20261221-ad2d19-absent",
+   "employee": "Hannah Devera",
+   "date": "2026-12-21",
+   "kind": "absent",
+   "allowed": [
+    "callout_proper",
+    "callout_short",
+    "dismissed",
+    "ncns",
+    "sick"
+   ]
+  },
+  {
+   "q": 5,
+   "incident_id": "20261221-bfb8c2-absent",
+   "employee": "Rubidia Guiterrez",
+   "date": "2026-12-21",
+   "kind": "absent",
+   "allowed": [
+    "callout_proper",
+    "callout_short",
+    "dismissed",
+    "ncns",
+    "sick"
+   ]
+  },
+  {
+   "q": 6,
+   "incident_id": "20261221-10704f-early",
+   "employee": "Alyssa Carrera",
+   "date": "2026-12-21",
+   "kind": "early",
+   "allowed": [
+    "confirmed",
+    "dismissed",
+    "sick"
+   ]
+  },
+  {
+   "q": 7,
+   "incident_id": "20261221-0b3f3e-late",
+   "employee": "Lynnette Choi",
+   "date": "2026-12-21",
+   "kind": "late",
+   "allowed": [
+    "confirmed",
+    "dismissed"
+   ]
+  }
+ ],
+ "auto_points": 1,
+ "action_items": 0
+}
