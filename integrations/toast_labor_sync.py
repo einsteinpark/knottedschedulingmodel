@@ -240,8 +240,8 @@ def _shift_rows(entries: List[dict], jobs: Dict[str, str], tz) -> Dict[date, Lis
         if te.get("deleted"):
             continue
         a, b = _ts(te.get("inDate")), _ts(te.get("outDate"))
-        if not a or not b or b <= a or (b - a).total_seconds() > 20 * 3600:
-            continue                       # still clocked in, or a forgotten clock-out
+        if not a or not b or not (300 <= (b - a).total_seconds() <= 20 * 3600):
+            continue      # still clocked in, a clock-in slip, or a forgotten clock-out
         bd = te.get("businessDate")
         try:
             d = datetime.strptime(str(bd), "%Y%m%d").date() if bd else a.astimezone(tz).date()

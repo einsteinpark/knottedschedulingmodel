@@ -1135,7 +1135,8 @@ def _render_day_block(
     if week_label in ("previous week", "current week"):
         try:
             from csv_analyzer import actual_shifts_by_date
-            actual_rows = actual_shifts_by_date(uploads_dir).get(d, [])
+            actual_rows = [r for r in actual_shifts_by_date(uploads_dir).get(d, [])
+                           if r["end"] - r["start"] >= 5]      # drop clock-in slips
         except Exception:
             actual_rows = []
     CH0, CH1 = 6 * 60, 24 * 60       # the chart runs 6a to midnight
@@ -1371,9 +1372,10 @@ def _render_day_block(
         seen: Dict[str, int] = {}
         bars = []
         for r in sorted(actual_rows, key=lambda r: ({"foh": 0, "boh": 1}.get(r["dept"], 2), r["start"])):
-            seen[r["job"]] = seen.get(r["job"], 0) + 1
-            job_short = r["job"].replace("Production Cook", "Cook")   # fits the label column
-            bars.append(render_actual_bar(r, f'{job_short} {seen[r["job"]]}'))
+            # Short role label that fits the label column (no names: the page is public).
+            role = {"foh": "FOH", "boh": "Cook"}.get(r["dept"], r["job"][:12])
+            seen[role] = seen.get(role, 0) + 1
+            bars.append(render_actual_bar(r, f'{role} {seen[role]}'))
         shifts_html = (
             '  <div class="shifts">\n'
             '<div class="shift-mode actual"><strong>Actual</strong>Clock-in to clock-out from Toast. '
