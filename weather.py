@@ -48,6 +48,8 @@ STORM_RAIN_IN = 2.0       # daily rain total that counts as a major storm
 STORM_MIN_POP = 60        # forecast days also need >= this % chance of rain
 NOTE_RAIN_IN = 0.25       # rain worth mentioning (no multiplier)
 HEAT_MIN_EFFECT = 0.02    # heat adjustments smaller than this are not shown/applied
+RAIN_NOTE_IN = 0.10       # rain that earns a line in the week's callout table
+RAIN_NOTE_POP = 30        # ...when a forecast, with at least this % chance
 HISTORY_PATH = CACHE_PATH.parent / "weather_history.csv"
 
 _DAY = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
@@ -304,6 +306,90 @@ def week_blurbs(week_dates: List[date]) -> List[str]:
             f"#SUB: Storm day(s) left out of the day-of-week baseline so a "
             f"washed-out day does not drag this week's projection: {names}.")
     return out
+
+
+def _small(n: int) -> str:
+    return " A small sample, so read the range rather than the average." if n < 10 else ""
+
+
+def day_notes(d: date) -> List[dict]:
+    """Weather callouts for one day: [{what, adj_pct, detail}] for a major
+    storm, ordinary rain, or heat. Each says what adjustment was made (if any),
+    how it was calculated, and how widely past days like it actually varied -
+    'no adjustment' is not the same as 'no effect' when the past swung both ways."""
+    rec = day(d)
+    if not rec:
+        return []
+    import demand_model
+    doc = demand_model.model()
+    notes: List[dict] = []
+    fc = rec.get("kind") == "forecast"
+    verb = "forecast" if fc else "observed"
+    rain = rec.get("precip_in") or 0.0
+    pop = rec.get("pop") or 0
+    storm_m = demand_model.storm_multiplier()
+    sdays = doc.get("storm", {}).get("days", [])
+    storm_past = ", ".join(f"{x['pct']:+.0f}%" for x in sdays) or "none yet"
+    rstat = doc.get("rain", {})
+
+    if _is_storm(rec):
+        notes.append({
+            "what": f"Major storm {verb}: {rain:.1f} in of rain" + (f", {pop}% chance" if fc else ""),
+            "adj_pct": (storm_m - 1) * 100,
+            "detail": (f"A day with {STORM_RAIN_IN:.0f}+ in of rain"
+                       + (f" and at least a {STORM_MIN_POP}% chance" if fc else "")
+                       + " gets 80% of the average drop on past storm days. "
+                       f"Past storm days ran {storm_past} ({len(sdays)} days)."
+                       + _small(len(sdays))
+                       + " The size of the drop is rough: one storm day barely moved."),
+        })
+    elif rain >= RAIN_NOTE_IN and (not fc or pop >= RAIN_NOTE_POP):
+        b = next((x for x in rstat.get("bins", []) if x["lo_in"] <= rain < x["hi_in"]), None)
+        if rain >= STORM_RAIN_IN:   # storm-size total, but the chance is below the bar
+            b = (rstat.get("bins") or [None])[-1]
+        detail = ("Ordinary rain gets no adjustment, because past rain days did not move "
+                  "sales in one direction. ")
+        if b and b.get("days"):
+            detail += (f"Past days with {b['lo_in']:g}–{b['hi_in']:g} in of rain: {b['days']} days, "
+                       f"from {b['min_pct']:+.0f}% to {b['max_pct']:+.0f}% "
+                       f"({b['down']} down, {b['up']} up, median {b['median_pct']:+.0f}%)."
+                       + _small(b["days"]) + " ")
+        overall = ""
+        if rstat.get("days"):
+            overall = (f"All {rstat['days']} ordinary rain days: {rstat['min_pct']:+.0f}% to "
+                       f"{rstat['max_pct']:+.0f}%, {rstat['down']} down and {rstat['up']} up. "
+                       "So expect a swing either way rather than a flat day; the direction "
+                       "has not been predictable.")
+        if fc and rain >= STORM_RAIN_IN:
+            detail += (f"This forecast is storm-size ({rain:.1f} in) but only a {pop}% chance. "
+                       f"If the chance reaches {STORM_MIN_POP}% it becomes a major-storm day "
+                       f"({(storm_m - 1) * 100:+.0f}%; past storm days ran {storm_past}). ")
+        notes.append({
+            "what": f"Rain {verb}: {rain:.1f} in" + (f", {pop}% chance" if fc else ""),
+            "adj_pct": 0.0, "detail": detail.strip(), "overall": overall,
+        })
+
+    hi = rec.get("hi")
+    m = round(demand_model.heat_multiplier(hi), 3)
+    if hi is not None and m <= 1.0 - HEAT_MIN_EFFECT:
+        heat = doc.get("heat", {})
+        slope = abs(float(heat.get("slope_per_f", demand_model.HEAT_DEFAULT_SLOPE))) * 100
+        base = float(heat.get("base_f", demand_model.HEAT_BASE_F))
+        ci = heat.get("ci90_per_f")
+        detail = (f"{slope:.1f}% of sales per degree above {base:.0f}°F, a line fitted to "
+                  f"{heat.get('hot_days', 0)} hot days")
+        if ci:
+            detail += f" (likely range {abs(ci[1]) * 100:.1f}–{abs(ci[0]) * 100:.1f}% per degree)"
+        detail += "."
+        b = next((x for x in heat.get("bins", []) if x["lo_f"] <= hi < x["hi_f"] and x.get("n")), None)
+        if b:
+            top = "+" if b["hi_f"] >= 120 else f"–{b['hi_f'] - 1:g}"
+            detail += (f" Past days at {b['lo_f']:g}{top}°F: {b['n']} days averaged "
+                       f"{b['avg_pct']:+.0f}%, but ranged from {b['min_pct']:+.0f}% to "
+                       f"{b['max_pct']:+.0f}% ({b['down']} down, {b['up']} up)." + _small(b["n"])
+                       + " Heat shifts the odds; it does not decide the day.")
+        notes.append({"what": f"Heat {verb}: high of {hi}°F", "adj_pct": (m - 1) * 100, "detail": detail})
+    return notes
 
 
 def rules_text() -> str:

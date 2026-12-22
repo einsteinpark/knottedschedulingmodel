@@ -22,24 +22,48 @@
   ],
   "hot_days": 81,
   "ordinary_days": 330,
-  "bins": {
-   "under_88": {
-    "n": 246,
-    "avg_pct": 0.7
+  "bins": [
+   {
+    "lo_f": 88,
+    "hi_f": 92,
+    "n": 35,
+    "avg_pct": -1.9,
+    "min_pct": -29.1,
+    "max_pct": 25.1,
+    "down": 15,
+    "up": 20
    },
-   "88_to_95": {
-    "n": 54,
-    "avg_pct": -2.9
+   {
+    "lo_f": 92,
+    "hi_f": 95,
+    "n": 19,
+    "avg_pct": -4.7,
+    "min_pct": -22.0,
+    "max_pct": 17.9,
+    "down": 12,
+    "up": 7
    },
-   "95_to_100": {
+   {
+    "lo_f": 95,
+    "hi_f": 100,
     "n": 22,
-    "avg_pct": -6.1
+    "avg_pct": -6.1,
+    "min_pct": -43.8,
+    "max_pct": 13.6,
+    "down": 11,
+    "up": 11
    },
-   "100_plus": {
+   {
+    "lo_f": 100,
+    "hi_f": 120,
     "n": 8,
-    "avg_pct": -9.3
+    "avg_pct": -9.3,
+    "min_pct": -24.3,
+    "max_pct": 2.7,
+    "down": 6,
+    "up": 2
    }
-  }
+  ]
  },
  "storm": {
   "rain_in": 2.0,
@@ -66,7 +90,51 @@
   "days": 18,
   "median_pct": -0.3,
   "min_pct": -15.6,
-  "max_pct": 34.9
+  "max_pct": 34.9,
+  "down": 9,
+  "up": 9,
+  "bins": [
+   {
+    "lo_in": 0.1,
+    "hi_in": 0.25,
+    "days": 5,
+    "median_pct": -7.1,
+    "min_pct": -15.6,
+    "max_pct": 9.7,
+    "down": 3,
+    "up": 2
+   },
+   {
+    "lo_in": 0.25,
+    "hi_in": 0.5,
+    "days": 7,
+    "median_pct": 0.7,
+    "min_pct": -3.7,
+    "max_pct": 34.9,
+    "down": 3,
+    "up": 4
+   },
+   {
+    "lo_in": 0.5,
+    "hi_in": 1.0,
+    "days": 4,
+    "median_pct": 1.1,
+    "min_pct": -7.5,
+    "max_pct": 14.5,
+    "down": 2,
+    "up": 2
+   },
+   {
+    "lo_in": 1.0,
+    "hi_in": 2.0,
+    "days": 2,
+    "median_pct": 12.7,
+    "min_pct": -2.0,
+    "max_pct": 29.8,
+    "down": 1,
+    "up": 1
+   }
+  ]
  },
  "kinds": {
   "anime_expo": {
@@ -184,17 +252,89 @@
     }
    ]
   },
-  "dodgers_opener": {
-   "days": 1,
-   "measured_pct": -6.1,
-   "bar_pct": -21.0,
+  "dodgers_opening_weekend": {
+   "days": 3,
+   "measured_pct": -0.2,
+   "bar_pct": -12.7,
    "applied_mult": 1.0,
    "applied_pct": 0.0,
    "observations": [
     {
      "date": "2026-03-26",
-     "name": "Dodgers home opener",
+     "name": "Dodgers opening series at home (Thu-Sat)",
      "pct": -6.1,
+     "yardstick": "B"
+    },
+    {
+     "date": "2026-03-27",
+     "name": "Dodgers opening series at home (Thu-Sat)",
+     "pct": 15.2,
+     "yardstick": "B"
+    },
+    {
+     "date": "2026-03-28",
+     "name": "Dodgers opening series at home (Thu-Sat)",
+     "pct": -8.0,
+     "yardstick": "B"
+    }
+   ]
+  },
+  "dodgers_playoff_away": {
+   "days": 3,
+   "measured_pct": 7.1,
+   "bar_pct": 14.6,
+   "applied_mult": 1.0,
+   "applied_pct": 0.0,
+   "observations": [
+    {
+     "date": "2026-10-06",
+     "name": "Dodgers playoff road games (NLDS 3-4)",
+     "pct": 2.4,
+     "yardstick": "B"
+    },
+    {
+     "date": "2026-10-07",
+     "name": "Dodgers playoff road games (NLDS 3-4)",
+     "pct": 7.4,
+     "yardstick": "B"
+    },
+    {
+     "date": "2026-10-11",
+     "name": "Dodgers playoff road games (NLCS 1-2)",
+     "pct": 11.5,
+     "yardstick": "B"
+    }
+   ]
+  },
+  "dodgers_playoff_home": {
+   "days": 4,
+   "measured_pct": 3.0,
+   "bar_pct": 12.5,
+   "applied_mult": 1.0,
+   "applied_pct": 0.0,
+   "observations": [
+    {
+     "date": "2026-10-03",
+     "name": "Dodgers playoff home games (NLDS 1-2)",
+     "pct": 4.8,
+     "yardstick": "B"
+    },
+    {
+     "date": "2026-10-04",
+     "name": "Dodgers playoff home games (NLDS 1-2)",
+     "pct": 9.6,
+     "yardstick": "B"
+    },
+    {
+     "date": "2026-10-14",
+     "name": "Dodgers playoff home games (NLCS 3-4)",
+     "pct": -14.9,
+     "yardstick": "B"
+    },
+    {
+     "date": "2026-10-15",
+     "name": "Dodgers playoff home games (NLCS 3-4)",
+     "pct": 15.8,
      "yardstick": "B"
     }
    ]
@@ -367,16 +507,16 @@
   },
   "holiday_weekday": {
    "days": 6,
-   "measured_pct": 28.3,
-   "bar_pct": 11.1,
-   "applied_mult": 1.221,
-   "applied_pct": 22.1,
+   "measured_pct": 30.3,
+   "bar_pct": 8.4,
+   "applied_mult": 1.236,
+   "applied_pct": 23.6,
    "observations": [
     {
      "date": "2026-01-19",
      "name": "Martin Luther King Jr. Day",
-     "pct": 0.5,
-     "yardstick": "B"
+     "pct": 19.8,
+     "yardstick": "A"
     },
     {
      "date": "2026-02-16",

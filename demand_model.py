@@ -292,15 +292,19 @@ def fit(data_dir: Path = DATA_DIR, today: Optional[date] = None) -> dict:
 
     def bins(lo: float, hi: float) -> dict:
         xs = [r for _, r, t in ordinary if lo <= t < hi]
-        return {"n": len(xs), "avg_pct": _pct(sum(xs) / len(xs)) if xs else None}
+        if not xs:
+            return {"n": 0, "avg_pct": None}
+        return {"n": len(xs), "avg_pct": _pct(sum(xs) / len(xs)),
+                "min_pct": _pct(min(xs)), "max_pct": _pct(max(xs)),
+                "down": sum(1 for x in xs if x < 0), "up": sum(1 for x in xs if x >= 0)}
 
     heat = {
         "base_f": HEAT_BASE_F, "cap_f": HEAT_CAP_F,
         "slope_per_f": round(slope, 5), "fitted": fitted,
         "ci90_per_f": [round(lo_ci, 5), round(hi_ci, 5)] if lo_ci is not None else None,
         "hot_days": n_hot, "ordinary_days": len(ordinary),
-        "bins": {"under_88": bins(-99, 88), "88_to_95": bins(88, 95),
-                 "95_to_100": bins(95, 100), "100_plus": bins(100, 999)},
+        "bins": [dict(lo_f=lo, hi_f=hi, **bins(lo, hi))
+                 for lo, hi in ((88, 92), (92, 95), (95, 100), (100, 120))],
     }
 
     # ---- Noise on ordinary days (after the heat line) ------------------------
@@ -319,11 +323,18 @@ def fit(data_dir: Path = DATA_DIR, today: Optional[date] = None) -> dict:
           "W": _mad_sd([sum(v) / len(v) for v in by_week.values() if len(v) >= 5])}
 
     # ---- Rain: evidence only (no multiplier unless it is a major storm) ------
-    wet = [r for d, r, _ in ordinary if 0.10 <= wx[d]["precip_in"] < STORM_RAIN_IN]
-    rain = {"days": len(wet),
-            "median_pct": _pct(st.median(wet)) if wet else None,
-            "min_pct": _pct(min(wet)) if wet else None,
-            "max_pct": _pct(max(wet)) if wet else None}
+    def rain_stats(lo: float, hi: float) -> dict:
+        xs = [r for d, r, _ in ordinary if lo <= wx[d]["precip_in"] < hi]
+        if not xs:
+            return {"days": 0, "median_pct": None, "min_pct": None, "max_pct": None,
+                    "down": 0, "up": 0}
+        return {"days": len(xs), "median_pct": _pct(st.median(xs)),
+                "min_pct": _pct(min(xs)), "max_pct": _pct(max(xs)),
+                "down": sum(1 for x in xs if x < 0), "up": sum(1 for x in xs if x >= 0)}
+
+    rain = rain_stats(0.10, STORM_RAIN_IN)
+    rain["bins"] = [dict(lo_in=lo, hi_in=hi, **rain_stats(lo, hi))
+                    for lo, hi in ((0.10, 0.25), (0.25, 0.50), (0.50, 1.00), (1.00, STORM_RAIN_IN))]
 
     storms = []
     for d in sorted(storm_days):
@@ -354,7 +365,12 @@ def fit(data_dir: Path = DATA_DIR, today: Optional[date] = None) -> dict:
                 continue
             if kind not in SPECIAL_KINDS and d in special:
                 continue
-            if long_run and kind not in SPECIAL_KINDS:
+            forced = ev["flag"].lower().replace(" ", "")
+            if forced.startswith("yardstick:a"):
+                # The day's own week is not a fair comparison (e.g. a launch or a
+                # viral post landed in it): compare to the same weekday either side.
+                base, yard = exp_a(d), "A"
+            elif long_run and kind not in SPECIAL_KINDS:
                 base, yard = exp_a(d), "A"
             else:
                 b = exp_b(d)
@@ -488,7 +504,8 @@ def events_on(d: date) -> List[dict]:
         if ev["start"] <= d <= ev["end"]:
             k = kinds.get(ev["kind"], {})
             out.append({**ev, "mult": float(k.get("applied_mult", 1.0)),
-                        "measured_pct": k.get("measured_pct"), "days": int(k.get("days", 0))})
+                        "measured_pct": k.get("measured_pct"), "days": int(k.get("days", 0)),
+                        "bar_pct": k.get("bar_pct"), "obs": k.get("observations", [])})
     return out
 
 

@@ -764,11 +764,20 @@ def _build_html(day_data, max_orders, max_sales, max_per_item,
         trends_html, tab_trends_dates, trends_css = "", "", ""
 
     # -- Tab 1a (Pre-DF baseline): same schedule + overnight donut prep --------
+    try:
+        import week_notes as _wn
+        baseline_method_html = _wn.method_baseline_html(uploads_dir)
+        week_notes_css = _wn.WEEK_NOTES_CSS
+    except Exception as e:
+        print(f"[warning] baseline method banner failed: {e}")
+        baseline_method_html, week_notes_css = "", ""
+
     panel_1a = f"""<div id="tab-baseline-a" class="tab-panel active" role="tabpanel">
 <header class="masthead">
   <h1>Knotted AD <em>— Baseline</em></h1>
   <div class="sub">Baseline schedule + early donut prep (3am&ndash;11:30am)</div>
 </header>
+{baseline_method_html}
 <section class="summary">
   <div class="col">
     <div class="k">Projected Weekly Sales</div>
@@ -1212,6 +1221,7 @@ header.masthead {{
 {sheet_2_css}
 {RESTYLE_CSS}
 {trends_css}
+{week_notes_css}
 </style></head>
 <body>
 <nav class="tabs" role="tablist">

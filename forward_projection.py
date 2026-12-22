@@ -133,8 +133,14 @@ class DayAdjustment:
     def summary(self) -> str:
         """One-line summary like 'Memorial Day (-15%), sunny (+0%)'."""
         parts = []
-        for name, sales_mult, orders_mult, _ in self.factors:
+        for name, sales_mult, orders_mult, scope in self.factors:
             if sales_mult == 1.0 and orders_mult == 1.0:
+                continue
+            # Closures and holiday hours read as a plain label ("Holiday hours
+            # 8a-5p"), once, not as a pair of "-100%" factors.
+            if isinstance(scope, tuple) or (sales_mult == 0.0 and scope == "all"):
+                if name not in parts:
+                    parts.append(name)
                 continue
             # Show sales mult by default; if orders mult differs noticeably, show both
             sales_pct = (sales_mult - 1.0) * 100

@@ -689,11 +689,33 @@ def render_sheet_2(uploads_dir: Path, week_config: Optional[WeekConfig] = None) 
         except Exception:
             labor_section_html = ""
 
+    # Top-of-tab explanation: the method, then everything that is different
+    # about this particular week (hours, holidays, events, weather).
+    method_html = callouts_html = ""
+    if not is_previous:
+        try:
+            import week_notes as _wn
+            from forward_projection import SPECIAL_HOURS as _SH
+            hours_loss = {}
+            for _d in week_dates:
+                if _d in _SH:
+                    _o, _c = _SH[_d]
+                    _all = sum(projection[(_d, h)].historical_sales for h in range(6, 24))
+                    _in = sum(projection[(_d, h)].historical_sales for h in range(6, 24) if _o <= h < _c)
+                    if _all:
+                        hours_loss[_d] = (_in / _all - 1) * 100
+            method_html = _wn.method_forward_html(uploads_dir, total_sales, is_current)
+            callouts_html = _wn.week_callouts_html(week_dates, hours_loss)
+        except Exception as _e:
+            print(f"[warning] week notes failed: {_e}")
+
     return f"""
 <header class="masthead">
   <h1>Knotted AD <em>— {masthead_title}</em></h1>
   <div class="sub">{masthead_sub} &middot; {week_range}</div>
 </header>
+{method_html}
+{callouts_html}
 {accuracy_section_html}
 {labor_section_html}
 <section class="projection-summary">
@@ -1236,6 +1258,12 @@ def _render_day_block(
     day_adj_summary = all_adj[d].summary()
     has_adj = all_adj[d].has_adjustment()
     adj_chip = f'<span class="day-chip">{day_adj_summary}</span>' if has_adj else ''
+    # Calendar events on this day that change nothing still get a chip.
+    try:
+        import week_notes as _wn
+        adj_chip = _wn.event_chips_html(d, day_adj_summary if has_adj else "") + adj_chip
+    except Exception:
+        pass
     # Weather chip (observed for past days, forecast for upcoming ones).
     import weather as _weather
     _wx_tag = _weather.day_tag(d)
