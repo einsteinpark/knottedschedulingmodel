@@ -1,4 +1,9 @@
 id,date,emp_id,employee,kind,type,detail,scheduled,actual,minutes,points,status,resolution,sick_hours,note,answered_by,answered_on,payroll
+20261222-af0721-late,2026-12-22,af0721,Sean Sharif,late,late_grace,Clocked in 5 min after scheduled start,12:30 PM–9:00 PM,12:35 PM–8:52 PM,5,0.0,auto,,,,,,
+20261222-bfb8c2-absent,2026-12-22,bfb8c2,Rubidia Guiterrez,absent,absence,"Scheduled, no clock-in",7:00 AM–3:30 PM,no clock-in,,0.0,pending,,,,,,
+20261222-0b3f3e-late,2026-12-22,0b3f3e,Lynnette Choi,late,late_egregious,Clocked in 212 min after scheduled start,2:30 AM–11:00 AM,6:02 AM–11:00 AM,212,0.0,pending,,,,,,
+20261222-4504fe-meal,2026-12-22,4504fe,Joyce Yi,meal,no_meal_waiver,"MBP: scheduled 6.0 h (waiver range) but worked 6.0 h past 6 with no meal by hour 5 — waiver void, 1 hr premium pay",9:00 AM–3:00 PM,9:00 AM–3:02 PM,,0.0,pending,,,,,,
+20261222-ada707-late,2026-12-22,ada707,Aura Velasquez Perez,late,late_grace,Clocked in 1 min after scheduled start,4:30 PM–1:00 AM,4:31 PM–12:45 AM,1,0.0,auto,,,,,,
 20261221-bfb8c2-absent,2026-12-21,bfb8c2,Rubidia Guiterrez,absent,absence,"Scheduled, no clock-in",7:00 AM–3:30 PM,no clock-in,,0.0,pending,,,,,,
 20261221-7d7262-late,2026-12-21,7d7262,Megan Lo,late,late_grace,Clocked in 1 min after scheduled start,2:30 PM–8:30 PM,2:31 PM–8:15 PM,1,0.0,auto,,,,,,
 20261221-0b3f3e-late,2026-12-21,0b3f3e,Lynnette Choi,late,late_egregious,Clocked in 284 min after scheduled start,2:30 AM–11:00 AM,7:14 AM–11:00 AM,284,0.0,pending,,,,,,

@@ -1,9 +1,9 @@
 {
- "fitted_on": "2026-12-22",
+ "fitted_on": "2026-12-23",
  "history": {
   "from": "2025-12-01",
-  "to": "2026-12-21",
-  "days": 384
+  "to": "2026-12-22",
+  "days": 385
  },
  "noise_sd_pct": {
   "A": 15.1,
@@ -1309,9 +1309,9 @@
   },
   "pre_christmas": {
    "watch": null,
-   "days": 3,
-   "measured_pct": 11.6,
-   "bar_pct": 24.8,
+   "days": 4,
+   "measured_pct": 9.3,
+   "bar_pct": 20.0,
    "applied_mult": 1.0,
    "applied_pct": 0.0,
    "observations": [
@@ -1331,6 +1331,12 @@
      "date": "2026-12-21",
      "name": "Mon-Wed before Christmas",
      "pct": 17.5,
+     "yardstick": "T"
+    },
+    {
+     "date": "2026-12-22",
+     "name": "Mon-Wed before Christmas",
+     "pct": 5.9,
      "yardstick": "T"
     }
    ]

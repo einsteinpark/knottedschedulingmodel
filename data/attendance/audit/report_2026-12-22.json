@@ -1,0 +1,120 @@
+{
+ "audit_date": "2026-12-22",
+ "generated_at": "2026-12-23T11:46:23-08:00",
+ "locations": [
+  {
+   "location": "Cafe Knotted — Arts District",
+   "short": "AD",
+   "totals": {
+    "mbp": 2,
+    "ot_shifts": 0
+   },
+   "rows": [
+    {
+     "employee": "Lynnette Choi",
+     "scheduled": "2:30 AM–11:00 AM",
+     "actual": "6:02 AM–11:00 AM",
+     "hours": 4.46,
+     "week_hours": 7.7,
+     "breaks": [
+      {
+       "start": "7:08 AM",
+       "end": "7:38 AM",
+       "minutes": 30,
+       "paid": false
+      },
+      {
+       "start": "11:00 AM",
+       "end": "11:00 AM",
+       "minutes": 0,
+       "paid": false
+      }
+     ],
+     "break_total_unpaid_min": 31,
+     "flags": [
+      {
+       "severity": "RED",
+       "message": "Clocked in 212 min late — 6th time >5 min, 6th time >15 min, 6th time >30 min late in past 8 wks"
+      },
+      {
+       "severity": "RED",
+       "message": "MBP: unpaid meal break only 0 min (<30 min = full penalty) — 1 hr premium pay"
+      }
+     ],
+     "worst": "RED"
+    },
+    {
+     "employee": "Joyce Yi",
+     "scheduled": "9:00 AM–3:00 PM",
+     "actual": "9:00 AM–3:02 PM",
+     "hours": 6.04,
+     "week_hours": 6.0,
+     "breaks": [],
+     "break_total_unpaid_min": 0,
+     "flags": [
+      {
+       "severity": "RED",
+       "message": "MBP: scheduled 6.0 h (waiver range) but worked 6.0 h past 6 with no meal by hour 5 — waiver void, 1 hr premium pay"
+      }
+     ],
+     "worst": "RED"
+    },
+    {
+     "employee": "Rubidia Guiterrez",
+     "scheduled": "7:00 AM–3:30 PM",
+     "actual": "no clock-in",
+     "hours": null,
+     "week_hours": 0.0,
+     "breaks": [],
+     "break_total_unpaid_min": 0,
+     "flags": [
+      {
+       "severity": "RED",
+       "message": "NO-SHOW: scheduled but never clocked in"
+      }
+     ],
+     "worst": "RED"
+    },
+    {
+     "employee": "Andrea Jeong",
+     "scheduled": "11:30 AM–7:30 PM",
+     "actual": "no clock-in",
+     "hours": null,
+     "week_hours": 0.0,
+     "breaks": [],
+     "break_total_unpaid_min": 0,
+     "flags": [
+      {
+       "severity": "RED",
+       "message": "NO-SHOW: scheduled but never clocked in"
+      }
+     ],
+     "worst": "RED"
+    },
+    {
+     "employee": "Sean Sharif",
+     "scheduled": "12:30 PM–9:00 PM",
+     "actual": "12:35 PM–8:52 PM",
+     "hours": 7.77,
+     "week_hours": 7.8,
+     "breaks": [
+      {
+       "start": "2:34 PM",
+       "end": "3:05 PM",
+       "minutes": 31,
+       "paid": false
+      }
+     ],
+     "break_total_unpaid_min": 31,
+     "flags": [
+      {
+       "severity": "YELLOW",
+       "message": "Clocked in 6 min late — 1st time >5 min late in past 8 wks"
+      }
+     ],
+     "worst": "YELLOW"
+    }
+   ]
+  }
+ ]
+}
