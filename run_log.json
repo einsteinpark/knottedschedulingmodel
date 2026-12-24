@@ -1,9 +1,8 @@
 {
-  "ran_at": "2026-12-23T19:44:45",
+  "ran_at": "2026-12-24T17:27:13",
   "toast": {
-    "orders": 7012,
+    "orders": 7082,
     "days": [
-      "2026-11-17",
       "2026-11-18",
       "2026-11-19",
       "2026-11-20",
@@ -38,22 +37,23 @@
       "2026-12-19",
       "2026-12-20",
       "2026-12-21",
-      "2026-12-22"
+      "2026-12-22",
+      "2026-12-23"
     ],
-    "net_total": 124438.33
+    "net_total": 126300.24
   },
   "toast_labor": {
-    "days": 9,
-    "foh_cost": 4905.36,
-    "boh_cost": 4185.69,
-    "total_hours": 450.6,
-    "shifts": "71 shifts over 9 days"
+    "days": 10,
+    "foh_cost": 5412.64,
+    "boh_cost": 4527.35,
+    "total_hours": 491.6,
+    "shifts": "77 shifts over 10 days"
   },
   "derived_wages": {
     "foh_wage": 19.12,
-    "foh_hours": 1643.1,
+    "foh_hours": 1645.9,
     "boh_wage": 21.63,
-    "boh_hours": 1315.7
+    "boh_hours": 1314.7
   },
   "sevenshifts": {
     "days": 7,
@@ -62,27 +62,27 @@
   "attendance": {
     "range": [
       "2026-10-26",
-      "2026-12-22"
+      "2026-12-23"
     ],
     "toast_employees": 82,
     "matched": 64,
     "extra_records_folded": 5,
-    "time_entries": 486,
-    "scheduled_shifts": 567,
-    "shift_rows": 561,
-    "incidents": 1932
+    "time_entries": 492,
+    "scheduled_shifts": 575,
+    "shift_rows": 569,
+    "incidents": 1938
   },
   "weather": {
     "ok": true,
-    "days": 49,
-    "forecast_through": "2027-01-07",
+    "days": 50,
+    "forecast_through": "2027-01-08",
     "baseline_exclude": [
       "2026-12-01"
     ]
   },
   "demand_model": {
     "ok": true,
-    "days": 385,
+    "days": 386,
     "heat_per_f": -0.00706,
     "storm_mult": 0.74,
     "event_kinds_applied": {
@@ -90,13 +90,17 @@
       "holiday_weekday": 23.6,
       "new_year_hangover": -16.8,
       "new_year_weekend": -16.5,
+      "pre_christmas": 17.5,
       "thanksgiving_eve": 35.5,
       "yom_kippur": 27.7
     },
     "baseline_exclude": [
       "2026-11-11",
       "2026-11-24",
-      "2026-11-25"
+      "2026-11-25",
+      "2026-12-21",
+      "2026-12-22",
+      "2026-12-23"
     ]
   },
   "outputs": [

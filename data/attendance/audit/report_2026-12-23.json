@@ -1,0 +1,122 @@
+{
+ "audit_date": "2026-12-23",
+ "generated_at": "2026-12-24T09:28:45-08:00",
+ "locations": [
+  {
+   "location": "Cafe Knotted — Arts District",
+   "short": "AD",
+   "totals": {
+    "mbp": 1,
+    "ot_shifts": 1
+   },
+   "rows": [
+    {
+     "employee": "Emma Lee",
+     "scheduled": "3:00 AM–11:30 AM",
+     "actual": "4:00 AM–11:30 AM",
+     "hours": 6.99,
+     "week_hours": 7.0,
+     "breaks": [
+      {
+       "start": "8:29 AM",
+       "end": "9:00 AM",
+       "minutes": 31,
+       "paid": false
+      }
+     ],
+     "break_total_unpaid_min": 31,
+     "flags": [
+      {
+       "severity": "RED",
+       "message": "Clocked in 60 min late — 30th time >5 min, 27th time >15 min, 27th time >30 min late in past 8 wks"
+      }
+     ],
+     "worst": "RED"
+    },
+    {
+     "employee": "Joyce Yi",
+     "scheduled": "12:30 PM–9:00 PM",
+     "actual": "12:35 PM–9:36 PM",
+     "hours": 8.45,
+     "week_hours": 14.5,
+     "breaks": [
+      {
+       "start": "2:36 PM",
+       "end": "3:09 PM",
+       "minutes": 34,
+       "paid": false
+      }
+     ],
+     "break_total_unpaid_min": 34,
+     "flags": [
+      {
+       "severity": "YELLOW",
+       "message": "Clocked in 6 min late — 8th time >5 min late in past 8 wks"
+      },
+      {
+       "severity": "RED",
+       "message": "DAILY OT: 8.5 h today (0.5 h at 1.5x)"
+      },
+      {
+       "severity": "YELLOW",
+       "message": "Clocked out 37 min PAST scheduled end (unapproved labor creep — check who authorized)"
+      }
+     ],
+     "worst": "RED"
+    },
+    {
+     "employee": "ANDREA CORTEZ",
+     "scheduled": "2:30 PM–8:30 PM",
+     "actual": "2:41 PM–8:44 PM",
+     "hours": 6.05,
+     "week_hours": 6.1,
+     "breaks": [],
+     "break_total_unpaid_min": 0,
+     "flags": [
+      {
+       "severity": "YELLOW",
+       "message": "Clocked in 12 min late — 5th time >5 min late in past 8 wks"
+      },
+      {
+       "severity": "RED",
+       "message": "MBP: scheduled 6.0 h (waiver range) but worked 6.1 h past 6 with no meal by hour 5 — waiver void, 1 hr premium pay"
+      }
+     ],
+     "worst": "RED"
+    },
+    {
+     "employee": "Rubidia Guiterrez",
+     "scheduled": "7:00 AM–3:30 PM",
+     "actual": "no clock-in",
+     "hours": null,
+     "week_hours": 0.0,
+     "breaks": [],
+     "break_total_unpaid_min": 0,
+     "flags": [
+      {
+       "severity": "RED",
+       "message": "NO-SHOW: scheduled but never clocked in"
+      }
+     ],
+     "worst": "RED"
+    },
+    {
+     "employee": "Andrea Jeong",
+     "scheduled": "2:00 PM–10:00 PM",
+     "actual": "no clock-in",
+     "hours": null,
+     "week_hours": 0.0,
+     "breaks": [],
+     "break_total_unpaid_min": 0,
+     "flags": [
+      {
+       "severity": "RED",
+       "message": "NO-SHOW: scheduled but never clocked in"
+      }
+     ],
+     "worst": "RED"
+    }
+   ]
+  }
+ ]
+}

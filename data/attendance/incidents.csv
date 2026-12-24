@@ -1,4 +1,10 @@
 id,date,emp_id,employee,kind,type,detail,scheduled,actual,minutes,points,status,resolution,sick_hours,note,answered_by,answered_on,payroll
+20261223-bfb8c2-absent,2026-12-23,bfb8c2,Rubidia Guiterrez,absent,absence,"Scheduled, no clock-in",7:00 AM–3:30 PM,no clock-in,,0.0,pending,,,,,,
+20261223-43d80a-late,2026-12-23,43d80a,Judybelle Camangyan,late,late_grace,Clocked in 4 min after scheduled start,7:00 AM–12:30 PM,7:04 AM–12:40 PM,4,0.0,auto,,,,,,
+20261223-4504fe-ot,2026-12-23,4504fe,Joyce Yi,ot,unauth_ot,DAILY OT: 8.5 h today (0.5 h at 1.5x),12:30 PM–9:00 PM,12:35 PM–9:36 PM,27,0.0,pending,,,,,,
+20261223-4504fe-late,2026-12-23,4504fe,Joyce Yi,late,late_grace,Clocked in 5 min after scheduled start,12:30 PM–9:00 PM,12:35 PM–9:36 PM,5,0.0,auto,,,,,,
+20261223-80bd38-meal,2026-12-23,80bd38,ANDREA CORTEZ,meal,no_meal_waiver,"MBP: scheduled 6.0 h (waiver range) but worked 6.1 h past 6 with no meal by hour 5 — waiver void, 1 hr premium pay",2:30 PM–8:30 PM,2:41 PM–8:44 PM,,0.0,pending,,,,,,
+20261223-80bd38-late,2026-12-23,80bd38,ANDREA CORTEZ,late,late_minor,Clocked in 11 min after scheduled start,2:30 PM–8:30 PM,2:41 PM–8:44 PM,11,0.5,auto,,,,,,
 20261222-af0721-late,2026-12-22,af0721,Sean Sharif,late,late_grace,Clocked in 5 min after scheduled start,12:30 PM–9:00 PM,12:35 PM–8:52 PM,5,0.0,auto,,,,,,
 20261222-bfb8c2-absent,2026-12-22,bfb8c2,Rubidia Guiterrez,absent,absence,"Scheduled, no clock-in",7:00 AM–3:30 PM,no clock-in,,0.0,pending,,,,,,
 20261222-0b3f3e-late,2026-12-22,0b3f3e,Lynnette Choi,late,late_egregious,Clocked in 212 min after scheduled start,2:30 AM–11:00 AM,6:02 AM–11:00 AM,212,0.0,pending,,,,,,

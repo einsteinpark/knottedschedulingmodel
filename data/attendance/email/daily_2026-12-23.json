@@ -1,0 +1,148 @@
+{
+ "kind": "daily",
+ "date": "2026-12-23",
+ "subject": "Labor Audit — Knotted 2026-12-23 — 1 MBP / 1 OT shifts / 6 other flags",
+ "totals": {
+  "mbp": 1,
+  "ot_shifts": 1,
+  "other_flags": 6
+ },
+ "questions": [
+  {
+   "q": 1,
+   "incident_id": "20261223-80bd38-meal",
+   "employee": "ANDREA CORTEZ",
+   "date": "2026-12-23",
+   "kind": "meal",
+   "allowed": [
+    "confirmed",
+    "dismissed"
+   ]
+  },
+  {
+   "q": 2,
+   "incident_id": "20261223-4504fe-ot",
+   "employee": "Joyce Yi",
+   "date": "2026-12-23",
+   "kind": "ot",
+   "allowed": [
+    "confirmed",
+    "dismissed"
+   ]
+  },
+  {
+   "q": 3,
+   "incident_id": "20261223-bfb8c2-absent",
+   "employee": "Rubidia Guiterrez",
+   "date": "2026-12-23",
+   "kind": "absent",
+   "allowed": [
+    "callout_proper",
+    "callout_short",
+    "dismissed",
+    "ncns",
+    "sick"
+   ]
+  },
+  {
+   "q": 4,
+   "incident_id": "20261221-10704f-early",
+   "employee": "Alyssa Carrera",
+   "date": "2026-12-21",
+   "kind": "early",
+   "allowed": [
+    "confirmed",
+    "dismissed",
+    "sick"
+   ]
+  },
+  {
+   "q": 5,
+   "incident_id": "20261221-ada707-ot",
+   "employee": "Aura Velasquez Perez",
+   "date": "2026-12-21",
+   "kind": "ot",
+   "allowed": [
+    "confirmed",
+    "dismissed"
+   ]
+  },
+  {
+   "q": 6,
+   "incident_id": "20261221-ad2d19-absent",
+   "employee": "Hannah Devera",
+   "date": "2026-12-21",
+   "kind": "absent",
+   "allowed": [
+    "callout_proper",
+    "callout_short",
+    "dismissed",
+    "ncns",
+    "sick"
+   ]
+  },
+  {
+   "q": 7,
+   "incident_id": "20261221-0b3f3e-late",
+   "employee": "Lynnette Choi",
+   "date": "2026-12-21",
+   "kind": "late",
+   "allowed": [
+    "confirmed",
+    "dismissed"
+   ]
+  },
+  {
+   "q": 8,
+   "incident_id": "20261221-bfb8c2-absent",
+   "employee": "Rubidia Guiterrez",
+   "date": "2026-12-21",
+   "kind": "absent",
+   "allowed": [
+    "callout_proper",
+    "callout_short",
+    "dismissed",
+    "ncns",
+    "sick"
+   ]
+  },
+  {
+   "q": 9,
+   "incident_id": "20261222-4504fe-meal",
+   "employee": "Joyce Yi",
+   "date": "2026-12-22",
+   "kind": "meal",
+   "allowed": [
+    "confirmed",
+    "dismissed"
+   ]
+  },
+  {
+   "q": 10,
+   "incident_id": "20261222-0b3f3e-late",
+   "employee": "Lynnette Choi",
+   "date": "2026-12-22",
+   "kind": "late",
+   "allowed": [
+    "confirmed",
+    "dismissed"
+   ]
+  },
+  {
+   "q": 11,
+   "incident_id": "20261222-bfb8c2-absent",
+   "employee": "Rubidia Guiterrez",
+   "date": "2026-12-22",
+   "kind": "absent",
+   "allowed": [
+    "callout_proper",
+    "callout_short",
+    "dismissed",
+    "ncns",
+    "sick"
+   ]
+  }
+ ],
+ "auto_points": 1,
+ "action_items": 0
+}

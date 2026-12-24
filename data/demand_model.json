@@ -1,9 +1,9 @@
 {
- "fitted_on": "2026-12-23",
+ "fitted_on": "2026-12-24",
  "history": {
   "from": "2025-12-01",
-  "to": "2026-12-22",
-  "days": 385
+  "to": "2026-12-23",
+  "days": 386
  },
  "noise_sd_pct": {
   "A": 15.1,
@@ -1309,11 +1309,11 @@
   },
   "pre_christmas": {
    "watch": null,
-   "days": 4,
-   "measured_pct": 9.3,
-   "bar_pct": 20.0,
-   "applied_mult": 1.0,
-   "applied_pct": 0.0,
+   "days": 5,
+   "measured_pct": 22.3,
+   "bar_pct": 17.1,
+   "applied_mult": 1.175,
+   "applied_pct": 17.5,
    "observations": [
     {
      "date": "2025-12-22",
@@ -1337,6 +1337,12 @@
      "date": "2026-12-22",
      "name": "Mon-Wed before Christmas",
      "pct": 5.9,
+     "yardstick": "T"
+    },
+    {
+     "date": "2026-12-23",
+     "name": "Mon-Wed before Christmas",
+     "pct": 61.8,
      "yardstick": "T"
     }
    ]
@@ -1511,6 +1517,9 @@
  "baseline_exclude": [
   "2026-11-11",
   "2026-11-24",
-  "2026-11-25"
+  "2026-11-25",
+  "2026-12-21",
+  "2026-12-22",
+  "2026-12-23"
  ]
 }
