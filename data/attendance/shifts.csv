@@ -2955,3 +2955,12 @@ date,emp_id,employee,n,scheduled,actual,sched_hrs,worked_hrs,late_min,early_out_
 2026-12-23,43d80a,Judybelle Camangyan,1,7:00 AM–12:30 PM,7:04 AM–12:40 PM,5.5,5.6,4,0,0,0,,
 2026-12-23,0b3f3e,Lynnette Choi,1,4:30 PM–1:00 AM,4:30 PM–12:58 AM,8.5,7.97,0,0,0,0,,
 2026-12-23,bfb8c2,Rubidia Guiterrez,1,7:00 AM–3:30 PM,no clock-in,8.5,0.0,0,0,1,0,,
+2026-12-24,10704f,Alyssa Carrera,1,10:00 AM–6:00 PM,10:00 AM–5:26 PM,8.0,6.86,0,33,0,0,,
+2026-12-24,3f8c96,Christine Harsono,1,8:30 AM–6:00 PM,no clock-in,9.5,0.0,0,0,1,0,,
+2026-12-24,e30d40,Emma Lee,1,3:00 AM–11:30 AM,4:00 AM–12:30 PM,8.5,8.5,60,0,0,0,MBP: worked 8.5 h on a 8.5 h scheduled shift with no compliant 30-min unpaid meal — 1 hr premium pay,DAILY OT: 8.5 h today (0.5 h at 1.5x)
+2026-12-24,ad2d19,Hannah Devera,1,10:00 AM–6:00 PM,no clock-in,8.0,0.0,0,0,1,0,,
+2026-12-24,3fedd2,Joselyn Camacho,1,8:00 AM–2:00 PM,8:01 AM–4:00 PM,6.0,7.99,1,0,0,0,"MBP: scheduled 6.0 h (waiver range) but worked 8.0 h past 6 with no meal by hour 5 — waiver void, 1 hr premium pay",
+2026-12-24,4504fe,Joyce Yi,1,11:30 AM–5:30 PM,11:30 AM–5:26 PM,6.0,5.94,0,0,0,0,,
+2026-12-24,e7418d,Luis Gomez,1,7:00 AM–12:30 PM,7:09 AM–12:30 PM,5.5,5.35,9,0,0,0,,
+2026-12-24,0b3f3e,Lynnette Choi,1,4:30 PM–1:00 AM,11:30 AM–8:25 PM,8.5,8.91,0,274,0,0,MBP: worked 8.9 h on a 8.5 h scheduled shift with no compliant 30-min unpaid meal — 1 hr premium pay,DAILY OT: 8.9 h today (0.9 h at 1.5x)
+2026-12-24,bfb8c2,Rubidia Guiterrez,1,7:00 AM–3:30 PM,no clock-in,8.5,0.0,0,0,1,0,,

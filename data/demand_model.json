@@ -1,9 +1,9 @@
 {
- "fitted_on": "2026-12-24",
+ "fitted_on": "2026-12-25",
  "history": {
   "from": "2025-12-01",
-  "to": "2026-12-23",
-  "days": 386
+  "to": "2026-12-24",
+  "days": 387
  },
  "noise_sd_pct": {
   "A": 15.1,
@@ -162,12 +162,20 @@
    ]
   },
   "christmas_eve": {
-   "days": 0,
-   "measured_pct": null,
+   "watch": null,
+   "days": 1,
+   "measured_pct": 23.3,
+   "bar_pct": 36.7,
    "applied_mult": 1.0,
    "applied_pct": 0.0,
-   "bar_pct": null,
-   "observations": []
+   "observations": [
+    {
+     "date": "2026-12-24",
+     "name": "Christmas Eve",
+     "pct": 23.3,
+     "yardstick": "T"
+    }
+   ]
   },
   "ciclavia": {
    "days": 0,
