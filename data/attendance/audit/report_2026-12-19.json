@@ -1,6 +1,6 @@
 {
  "audit_date": "2026-12-19",
- "generated_at": "2026-12-25T11:31:46-08:00",
+ "generated_at": "2026-12-26T10:35:08-08:00",
  "locations": [
   {
    "location": "Cafe Knotted — Arts District",
@@ -72,22 +72,6 @@
     {
      "employee": "Andrea Jeong",
      "scheduled": "4:00 PM–1:00 AM",
-     "actual": "no clock-in",
-     "hours": null,
-     "week_hours": 0.0,
-     "breaks": [],
-     "break_total_unpaid_min": 0,
-     "flags": [
-      {
-       "severity": "RED",
-       "message": "NO-SHOW: scheduled but never clocked in"
-      }
-     ],
-     "worst": "RED"
-    },
-    {
-     "employee": "Hannah Devera",
-     "scheduled": "7:00 AM–1:00 PM",
      "actual": "no clock-in",
      "hours": null,
      "week_hours": 0.0,

@@ -1,0 +1,15 @@
+{
+ "audit_date": "2026-12-25",
+ "generated_at": "2026-12-26T10:35:08-08:00",
+ "locations": [
+  {
+   "location": "Cafe Knotted — Arts District",
+   "short": "AD",
+   "totals": {
+    "mbp": 0,
+    "ot_shifts": 0
+   },
+   "rows": []
+  }
+ ]
+}
