@@ -1,9 +1,8 @@
 {
-  "ran_at": "2026-12-26T18:33:43",
+  "ran_at": "2026-12-27T18:39:36",
   "toast": {
-    "orders": 6925,
+    "orders": 6955,
     "days": [
-      "2026-11-20",
       "2026-11-21",
       "2026-11-22",
       "2026-11-23",
@@ -37,22 +36,23 @@
       "2026-12-21",
       "2026-12-22",
       "2026-12-23",
-      "2026-12-24"
+      "2026-12-24",
+      "2026-12-26"
     ],
-    "net_total": 124606.68
+    "net_total": 125159.7
   },
   "toast_labor": {
-    "days": 11,
-    "foh_cost": 5913.45,
-    "boh_cost": 4942.76,
-    "total_hours": 535.2,
-    "shifts": "83 shifts over 11 days"
+    "days": 12,
+    "foh_cost": 6777.18,
+    "boh_cost": 5304.73,
+    "total_hours": 598.0,
+    "shifts": "94 shifts over 12 days"
   },
   "derived_wages": {
     "foh_wage": 19.1,
-    "foh_hours": 1616.2,
-    "boh_wage": 21.66,
-    "boh_hours": 1277.2
+    "foh_hours": 1619.1,
+    "boh_wage": 21.67,
+    "boh_hours": 1259.9
   },
   "sevenshifts": {
     "days": 7,
@@ -61,27 +61,27 @@
   "attendance": {
     "range": [
       "2026-10-26",
-      "2026-12-25"
+      "2026-12-26"
     ],
     "toast_employees": 82,
     "matched": 64,
     "extra_records_folded": 5,
-    "time_entries": 498,
-    "scheduled_shifts": 580,
-    "shift_rows": 574,
-    "incidents": 1945
+    "time_entries": 509,
+    "scheduled_shifts": 594,
+    "shift_rows": 588,
+    "incidents": 1953
   },
   "weather": {
     "ok": true,
-    "days": 52,
-    "forecast_through": "2027-01-10",
+    "days": 53,
+    "forecast_through": "2027-01-11",
     "baseline_exclude": [
       "2026-12-01"
     ]
   },
   "demand_model": {
     "ok": true,
-    "days": 387,
+    "days": 388,
     "heat_per_f": -0.00706,
     "storm_mult": 0.74,
     "event_kinds_applied": {

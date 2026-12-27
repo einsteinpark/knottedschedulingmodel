@@ -1,4 +1,12 @@
 id,date,emp_id,employee,kind,type,detail,scheduled,actual,minutes,points,status,resolution,sick_hours,note,answered_by,answered_on,payroll
+20261226-43d80a-late,2026-12-26,43d80a,Judybelle Camangyan,late,late_grace,Clocked in 4 min after scheduled start,7:00 AM–1:00 PM,7:04 AM–1:00 PM,4,0.0,auto,,,,,,
+20261226-fa9a9f-absent,2026-12-26,fa9a9f,Jude Shin,absent,absence,"Scheduled, no clock-in",11:30 AM–5:30 PM,no clock-in,,0.0,pending,,,,,,
+20261226-3fedd2-meal,2026-12-26,3fedd2,Joselyn Camacho,meal,no_meal_waiver,"MBP: scheduled 6.0 h (waiver range) but worked 6.0 h past 6 with no meal by hour 5 — waiver void, 1 hr premium pay",9:00 AM–3:00 PM,9:00 AM–3:02 PM,,0.0,pending,,,,,,
+20261226-ad2d19-late,2026-12-26,ad2d19,Hannah Devera,late,late_egregious,Clocked in 158 min after scheduled start,7:00 AM–1:00 PM,9:38 AM–1:00 PM,158,0.0,pending,,,,,,
+20261226-e30d40-late,2026-12-26,e30d40,Emma Lee,late,late_egregious,Clocked in 469 min after scheduled start,1:30 AM–10:00 AM,9:19 AM–11:30 AM,469,0.0,pending,,,,,,
+20261226-4b3194-late,2026-12-26,4b3194,Davina Hefflin,late,late_grace,Clocked in 1 min after scheduled start,11:00 AM–4:30 PM,11:01 AM–4:30 PM,1,0.0,auto,,,,,,
+20261226-ada707-ot,2026-12-26,ada707,Aura Velasquez Perez,ot,unauth_ot,DAILY OT: 8.2 h today (0.2 h at 1.5x),4:30 PM–1:00 AM,4:29 PM–1:09 AM,10,0.0,pending,,,,,,
+20261226-ecf24d-late,2026-12-26,ecf24d,Antonia Gonzales Hernandez,late,late_minor,Clocked in 6 min after scheduled start,7:00 AM–2:30 PM,7:06 AM–2:59 PM,6,0.5,auto,,,,,,
 20261224-bfb8c2-absent,2026-12-24,bfb8c2,Rubidia Guiterrez,absent,absence,"Scheduled, no clock-in",7:00 AM–3:30 PM,no clock-in,,0.0,pending,,,,,,
 20261224-0b3f3e-ot,2026-12-24,0b3f3e,Lynnette Choi,ot,unauth_ot,DAILY OT: 8.9 h today (0.9 h at 1.5x),4:30 PM–1:00 AM,11:30 AM–8:25 PM,55,0.0,pending,,,,,,
 20261224-0b3f3e-meal,2026-12-24,0b3f3e,Lynnette Choi,meal,late_meal,MBP: worked 8.9 h on a 8.5 h scheduled shift with no compliant 30-min unpaid meal — 1 hr premium pay,4:30 PM–1:00 AM,11:30 AM–8:25 PM,,0.0,pending,,,,,,

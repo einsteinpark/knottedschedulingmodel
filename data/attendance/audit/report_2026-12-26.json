@@ -1,0 +1,173 @@
+{
+ "audit_date": "2026-12-26",
+ "generated_at": "2026-12-27T10:41:12-08:00",
+ "locations": [
+  {
+   "location": "Cafe Knotted — Arts District",
+   "short": "AD",
+   "totals": {
+    "mbp": 1,
+    "ot_shifts": 1
+   },
+   "rows": [
+    {
+     "employee": "Joselyn Camacho",
+     "scheduled": "9:00 AM–3:00 PM",
+     "actual": "9:00 AM–3:02 PM",
+     "hours": 6.04,
+     "week_hours": 14.0,
+     "breaks": [],
+     "break_total_unpaid_min": 0,
+     "flags": [
+      {
+       "severity": "RED",
+       "message": "MBP: scheduled 6.0 h (waiver range) but worked 6.0 h past 6 with no meal by hour 5 — waiver void, 1 hr premium pay"
+      }
+     ],
+     "worst": "RED"
+    },
+    {
+     "employee": "Emma Lee",
+     "scheduled": "1:30 AM–10:00 AM",
+     "actual": "9:19 AM–11:30 AM",
+     "hours": 1.67,
+     "week_hours": 17.2,
+     "breaks": [
+      {
+       "start": "9:19 AM",
+       "end": "9:51 AM",
+       "minutes": 31,
+       "paid": false
+      }
+     ],
+     "break_total_unpaid_min": 31,
+     "flags": [
+      {
+       "severity": "RED",
+       "message": "Clocked in 470 min late — 30th time >5 min, 28th time >15 min, 28th time >30 min late in past 8 wks"
+      },
+      {
+       "severity": "YELLOW",
+       "message": "Clocked out 91 min PAST scheduled end (unapproved labor creep — check who authorized)"
+      },
+      {
+       "severity": "ORANGE",
+       "message": "Worked only 1.7 h of a 8.5 h scheduled shift (under half) — if sent home, reporting-time pay may be owed (half of schedule, min 2 / max 4 hrs)"
+      }
+     ],
+     "worst": "RED"
+    },
+    {
+     "employee": "Hannah Devera",
+     "scheduled": "7:00 AM–1:00 PM",
+     "actual": "9:38 AM–1:00 PM",
+     "hours": 3.37,
+     "week_hours": 3.4,
+     "breaks": [],
+     "break_total_unpaid_min": 0,
+     "flags": [
+      {
+       "severity": "RED",
+       "message": "Clocked in 159 min late — 2nd time >5 min, 2nd time >15 min, 2nd time >30 min late in past 8 wks"
+      }
+     ],
+     "worst": "RED"
+    },
+    {
+     "employee": "Aura Velasquez Perez",
+     "scheduled": "4:30 PM–1:00 AM",
+     "actual": "4:29 PM–1:09 AM",
+     "hours": 8.16,
+     "week_hours": 23.9,
+     "breaks": [
+      {
+       "start": "8:56 PM",
+       "end": "9:26 PM",
+       "minutes": 30,
+       "paid": false
+      }
+     ],
+     "break_total_unpaid_min": 30,
+     "flags": [
+      {
+       "severity": "RED",
+       "message": "DAILY OT: 8.2 h today (0.2 h at 1.5x)"
+      }
+     ],
+     "worst": "RED"
+    },
+    {
+     "employee": "Christine Harsono",
+     "scheduled": "8:00 AM–4:30 PM",
+     "actual": "no clock-in",
+     "hours": null,
+     "week_hours": 0.0,
+     "breaks": [],
+     "break_total_unpaid_min": 0,
+     "flags": [
+      {
+       "severity": "RED",
+       "message": "NO-SHOW: scheduled but never clocked in"
+      }
+     ],
+     "worst": "RED"
+    },
+    {
+     "employee": "Andrea Jeong",
+     "scheduled": "7:00 AM–5:00 PM",
+     "actual": "no clock-in",
+     "hours": null,
+     "week_hours": 0.0,
+     "breaks": [],
+     "break_total_unpaid_min": 0,
+     "flags": [
+      {
+       "severity": "RED",
+       "message": "NO-SHOW: scheduled but never clocked in"
+      }
+     ],
+     "worst": "RED"
+    },
+    {
+     "employee": "Jude Shin",
+     "scheduled": "11:30 AM–5:30 PM",
+     "actual": "no clock-in",
+     "hours": null,
+     "week_hours": 0.0,
+     "breaks": [],
+     "break_total_unpaid_min": 0,
+     "flags": [
+      {
+       "severity": "RED",
+       "message": "NO-SHOW: scheduled but never clocked in"
+      }
+     ],
+     "worst": "RED"
+    },
+    {
+     "employee": "Antonia Gonzales Hernandez",
+     "scheduled": "7:00 AM–2:30 PM",
+     "actual": "7:06 AM–2:59 PM",
+     "hours": 7.33,
+     "week_hours": 7.3,
+     "breaks": [
+      {
+       "start": "11:19 AM",
+       "end": "11:52 AM",
+       "minutes": 33,
+       "paid": false
+      }
+     ],
+     "break_total_unpaid_min": 33,
+     "flags": [
+      {
+       "severity": "YELLOW",
+       "message": "Clocked in 7 min late — 11th time >5 min late in past 8 wks"
+      }
+     ],
+     "worst": "YELLOW"
+    }
+   ]
+  }
+ ]
+}

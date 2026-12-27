@@ -1,0 +1,285 @@
+{
+ "kind": "daily",
+ "date": "2026-12-26",
+ "subject": "Labor Audit — Knotted 2026-12-26 — 1 MBP / 1 OT shifts / 8 other flags",
+ "totals": {
+  "mbp": 1,
+  "ot_shifts": 1,
+  "other_flags": 8
+ },
+ "questions": [
+  {
+   "q": 1,
+   "incident_id": "20261226-3fedd2-meal",
+   "employee": "Joselyn Camacho",
+   "date": "2026-12-26",
+   "kind": "meal",
+   "allowed": [
+    "confirmed",
+    "dismissed"
+   ]
+  },
+  {
+   "q": 2,
+   "incident_id": "20261226-ada707-ot",
+   "employee": "Aura Velasquez Perez",
+   "date": "2026-12-26",
+   "kind": "ot",
+   "allowed": [
+    "confirmed",
+    "dismissed"
+   ]
+  },
+  {
+   "q": 3,
+   "incident_id": "20261226-fa9a9f-absent",
+   "employee": "Jude Shin",
+   "date": "2026-12-26",
+   "kind": "absent",
+   "allowed": [
+    "callout_proper",
+    "callout_short",
+    "dismissed",
+    "ncns",
+    "sick"
+   ]
+  },
+  {
+   "q": 4,
+   "incident_id": "20261226-e30d40-late",
+   "employee": "Emma Lee",
+   "date": "2026-12-26",
+   "kind": "late",
+   "allowed": [
+    "confirmed",
+    "dismissed"
+   ]
+  },
+  {
+   "q": 5,
+   "incident_id": "20261226-ad2d19-late",
+   "employee": "Hannah Devera",
+   "date": "2026-12-26",
+   "kind": "late",
+   "allowed": [
+    "confirmed",
+    "dismissed"
+   ]
+  },
+  {
+   "q": 6,
+   "incident_id": "20261221-10704f-early",
+   "employee": "Alyssa Carrera",
+   "date": "2026-12-21",
+   "kind": "early",
+   "allowed": [
+    "confirmed",
+    "dismissed",
+    "sick"
+   ]
+  },
+  {
+   "q": 7,
+   "incident_id": "20261221-ada707-ot",
+   "employee": "Aura Velasquez Perez",
+   "date": "2026-12-21",
+   "kind": "ot",
+   "allowed": [
+    "confirmed",
+    "dismissed"
+   ]
+  },
+  {
+   "q": 8,
+   "incident_id": "20261221-0b3f3e-late",
+   "employee": "Lynnette Choi",
+   "date": "2026-12-21",
+   "kind": "late",
+   "allowed": [
+    "confirmed",
+    "dismissed"
+   ]
+  },
+  {
+   "q": 9,
+   "incident_id": "20261221-bfb8c2-absent",
+   "employee": "Rubidia Guiterrez",
+   "date": "2026-12-21",
+   "kind": "absent",
+   "allowed": [
+    "callout_proper",
+    "callout_short",
+    "dismissed",
+    "ncns",
+    "sick"
+   ]
+  },
+  {
+   "q": 10,
+   "incident_id": "20261222-4504fe-meal",
+   "employee": "Joyce Yi",
+   "date": "2026-12-22",
+   "kind": "meal",
+   "allowed": [
+    "confirmed",
+    "dismissed"
+   ]
+  },
+  {
+   "q": 11,
+   "incident_id": "20261222-0b3f3e-late",
+   "employee": "Lynnette Choi",
+   "date": "2026-12-22",
+   "kind": "late",
+   "allowed": [
+    "confirmed",
+    "dismissed"
+   ]
+  },
+  {
+   "q": 12,
+   "incident_id": "20261222-bfb8c2-absent",
+   "employee": "Rubidia Guiterrez",
+   "date": "2026-12-22",
+   "kind": "absent",
+   "allowed": [
+    "callout_proper",
+    "callout_short",
+    "dismissed",
+    "ncns",
+    "sick"
+   ]
+  },
+  {
+   "q": 13,
+   "incident_id": "20261223-80bd38-meal",
+   "employee": "ANDREA CORTEZ",
+   "date": "2026-12-23",
+   "kind": "meal",
+   "allowed": [
+    "confirmed",
+    "dismissed"
+   ]
+  },
+  {
+   "q": 14,
+   "incident_id": "20261223-4504fe-ot",
+   "employee": "Joyce Yi",
+   "date": "2026-12-23",
+   "kind": "ot",
+   "allowed": [
+    "confirmed",
+    "dismissed"
+   ]
+  },
+  {
+   "q": 15,
+   "incident_id": "20261223-bfb8c2-absent",
+   "employee": "Rubidia Guiterrez",
+   "date": "2026-12-23",
+   "kind": "absent",
+   "allowed": [
+    "callout_proper",
+    "callout_short",
+    "dismissed",
+    "ncns",
+    "sick"
+   ]
+  },
+  {
+   "q": 16,
+   "incident_id": "20261224-10704f-early",
+   "employee": "Alyssa Carrera",
+   "date": "2026-12-24",
+   "kind": "early",
+   "allowed": [
+    "confirmed",
+    "dismissed",
+    "sick"
+   ]
+  },
+  {
+   "q": 17,
+   "incident_id": "20261224-e30d40-ot",
+   "employee": "Emma Lee",
+   "date": "2026-12-24",
+   "kind": "ot",
+   "allowed": [
+    "confirmed",
+    "dismissed"
+   ]
+  },
+  {
+   "q": 18,
+   "incident_id": "20261224-e30d40-meal",
+   "employee": "Emma Lee",
+   "date": "2026-12-24",
+   "kind": "meal",
+   "allowed": [
+    "confirmed",
+    "dismissed"
+   ]
+  },
+  {
+   "q": 19,
+   "incident_id": "20261224-3fedd2-meal",
+   "employee": "Joselyn Camacho",
+   "date": "2026-12-24",
+   "kind": "meal",
+   "allowed": [
+    "confirmed",
+    "dismissed"
+   ]
+  },
+  {
+   "q": 20,
+   "incident_id": "20261224-0b3f3e-ot",
+   "employee": "Lynnette Choi",
+   "date": "2026-12-24",
+   "kind": "ot",
+   "allowed": [
+    "confirmed",
+    "dismissed"
+   ]
+  },
+  {
+   "q": 21,
+   "incident_id": "20261224-0b3f3e-meal",
+   "employee": "Lynnette Choi",
+   "date": "2026-12-24",
+   "kind": "meal",
+   "allowed": [
+    "confirmed",
+    "dismissed"
+   ]
+  },
+  {
+   "q": 22,
+   "incident_id": "20261224-0b3f3e-early",
+   "employee": "Lynnette Choi",
+   "date": "2026-12-24",
+   "kind": "early",
+   "allowed": [
+    "confirmed",
+    "dismissed",
+    "sick"
+   ]
+  },
+  {
+   "q": 23,
+   "incident_id": "20261224-bfb8c2-absent",
+   "employee": "Rubidia Guiterrez",
+   "date": "2026-12-24",
+   "kind": "absent",
+   "allowed": [
+    "callout_proper",
+    "callout_short",
+    "dismissed",
+    "ncns",
+    "sick"
+   ]
+  }
+ ],
+ "auto_points": 1,
+ "action_items": 0
+}
