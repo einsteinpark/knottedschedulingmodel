@@ -62,34 +62,43 @@ date,dept,job,start_min,end_min,breaks
 2026-12-21,foh,Barista / Cashier,540,900,
 2026-12-21,foh,Barista / Cashier,750,1215,872-902u
 2026-12-21,foh,Barista / Cashier,872,1216,
-2026-12-21,boh,Production Cook,435,661,437-467u
-2026-12-21,boh,Production Cook,990,1504,1217-1248u
+2026-12-21,boh,Production Cook,240,750,437-467u
+2026-12-21,boh,Production Cook,990,1504,1216-1250u
 2026-12-22,foh,Barista / Cashier,420,750,
-2026-12-22,foh,Barista / Cashier,540,903,
+2026-12-22,foh,Barista / Cashier,540,900,
 2026-12-22,foh,Barista / Cashier,756,1253,874-906u
 2026-12-22,foh,Barista / Cashier,871,1231,
-2026-12-22,boh,Production Cook,362,661,428-459u;660-661u
+2026-12-22,boh,Production Cook,240,750,428-459u
 2026-12-22,boh,Production Cook,991,1485,1237-1268u
 2026-12-23,foh,Barista / Cashier,425,761,
-2026-12-23,foh,Barista / Cashier,541,901,
+2026-12-23,foh,Barista / Cashier,540,900,
 2026-12-23,foh,Barista / Cashier,756,1297,876-910u
-2026-12-23,foh,Barista / Cashier,882,1245,
-2026-12-23,boh,Production Cook,240,690,510-541u
+2026-12-23,foh,Barista / Cashier,881,1241,
+2026-12-23,boh,Production Cook,240,750,510-541u
 2026-12-23,boh,Production Cook,990,1498,1242-1272u
 2026-12-24,foh,Barista / Cashier,430,751,
-2026-12-24,foh,Barista / Cashier,482,961,
+2026-12-24,foh,Barista / Cashier,482,961,720-750u
 2026-12-24,foh,Barista / Cashier,600,1047,844-879u
 2026-12-24,foh,Barista / Cashier,690,1047,
-2026-12-24,boh,Production Cook,240,750,
-2026-12-24,boh,Production Cook,691,1225,
+2026-12-24,boh,Production Cook,240,750,300-330u
+2026-12-24,boh,Production Cook,690,1225,
 2026-12-26,foh,Barista / Cashier,425,780,
 2026-12-26,foh,Barista / Cashier,480,840,
-2026-12-26,foh,Barista / Cashier,540,902,
-2026-12-26,foh,Barista / Cashier,579,781,
+2026-12-26,foh,Barista / Cashier,540,900,
 2026-12-26,foh,Barista / Cashier,661,990,
 2026-12-26,foh,Barista / Cashier,840,1200,
-2026-12-26,foh,Barista / Cashier,901,1351,1085-1115u
+2026-12-26,foh,Barista / Cashier,900,1350,1085-1115u
 2026-12-26,foh,Barista / Cashier,991,1344,
+2026-12-26,boh,Production Cook,240,750,560-591u
 2026-12-26,boh,Production Cook,427,900,679-712u
-2026-12-26,boh,Production Cook,560,691,560-591u
-2026-12-26,boh,Production Cook,990,1510,1256-1287u
+2026-12-26,boh,Production Cook,990,1500,1256-1287u
+2026-12-26,other,Training,420,780,
+2026-12-27,foh,Barista / Cashier,420,720,
+2026-12-27,foh,Barista / Cashier,481,840,
+2026-12-27,foh,Barista / Cashier,521,872,
+2026-12-27,foh,Barista / Cashier,661,1020,
+2026-12-27,foh,Barista / Cashier,750,1228,990-1020u
+2026-12-27,foh,Barista / Cashier,872,1226,
+2026-12-27,boh,Production Cook,240,750,533-565u
+2026-12-27,boh,Production Cook,691,1049,
+2026-12-27,boh,Production Cook,991,1501,1252-1282u

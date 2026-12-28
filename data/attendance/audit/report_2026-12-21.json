@@ -1,21 +1,21 @@
 {
  "audit_date": "2026-12-21",
- "generated_at": "2026-12-27T10:41:12-08:00",
+ "generated_at": "2026-12-28T15:36:32-08:00",
  "locations": [
   {
    "location": "Cafe Knotted — Arts District",
    "short": "AD",
    "totals": {
     "mbp": 0,
-    "ot_shifts": 1
+    "ot_shifts": 0
    },
    "rows": [
     {
      "employee": "Lynnette Choi",
      "scheduled": "2:30 AM–11:00 AM",
-     "actual": "7:14 AM–11:00 AM",
-     "hours": 3.26,
-     "week_hours": 3.3,
+     "actual": "4:00 AM–12:30 PM",
+     "hours": 8.0,
+     "week_hours": 8.0,
      "breaks": [
       {
        "start": "7:16 AM",
@@ -28,34 +28,11 @@
      "flags": [
       {
        "severity": "RED",
-       "message": "Clocked in 285 min late — 5th time >5 min, 5th time >15 min, 5th time >30 min late in past 8 wks"
+       "message": "Clocked in 90 min late — 5th time >5 min, 5th time >15 min, 5th time >30 min late in past 8 wks"
       },
       {
-       "severity": "ORANGE",
-       "message": "Worked only 3.3 h of a 8.5 h scheduled shift (under half) — if sent home, reporting-time pay may be owed (half of schedule, min 2 / max 4 hrs)"
-      }
-     ],
-     "worst": "RED"
-    },
-    {
-     "employee": "Aura Velasquez Perez",
-     "scheduled": "4:30 PM–1:00 AM",
-     "actual": "4:30 PM–1:04 AM",
-     "hours": 8.04,
-     "week_hours": 8.0,
-     "breaks": [
-      {
-       "start": "8:16 PM",
-       "end": "8:47 PM",
-       "minutes": 31,
-       "paid": false
-      }
-     ],
-     "break_total_unpaid_min": 31,
-     "flags": [
-      {
-       "severity": "RED",
-       "message": "DAILY OT: 8.0 h today (0.0 h at 1.5x)"
+       "severity": "YELLOW",
+       "message": "Clocked out 90 min PAST scheduled end (unapproved labor creep — check who authorized)"
       }
      ],
      "worst": "RED"

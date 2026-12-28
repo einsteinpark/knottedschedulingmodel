@@ -1,21 +1,21 @@
 {
  "audit_date": "2026-12-23",
- "generated_at": "2026-12-27T10:41:12-08:00",
+ "generated_at": "2026-12-28T15:36:32-08:00",
  "locations": [
   {
    "location": "Cafe Knotted — Arts District",
    "short": "AD",
    "totals": {
-    "mbp": 1,
+    "mbp": 0,
     "ot_shifts": 1
    },
    "rows": [
     {
      "employee": "Emma Lee",
      "scheduled": "3:00 AM–11:30 AM",
-     "actual": "4:00 AM–11:30 AM",
-     "hours": 6.99,
-     "week_hours": 7.0,
+     "actual": "4:00 AM–12:30 PM",
+     "hours": 7.98,
+     "week_hours": 8.0,
      "breaks": [
       {
        "start": "8:29 AM",
@@ -28,7 +28,11 @@
      "flags": [
       {
        "severity": "RED",
-       "message": "Clocked in 60 min late — 30th time >5 min, 27th time >15 min, 27th time >30 min late in past 8 wks"
+       "message": "Clocked in 60 min late — 29th time >5 min, 26th time >15 min, 26th time >30 min late in past 8 wks"
+      },
+      {
+       "severity": "YELLOW",
+       "message": "Clocked out 60 min PAST scheduled end (unapproved labor creep — check who authorized)"
       }
      ],
      "worst": "RED"
@@ -65,26 +69,6 @@
      "worst": "RED"
     },
     {
-     "employee": "ANDREA CORTEZ",
-     "scheduled": "2:30 PM–8:30 PM",
-     "actual": "2:41 PM–8:44 PM",
-     "hours": 6.05,
-     "week_hours": 6.1,
-     "breaks": [],
-     "break_total_unpaid_min": 0,
-     "flags": [
-      {
-       "severity": "YELLOW",
-       "message": "Clocked in 12 min late — 5th time >5 min late in past 8 wks"
-      },
-      {
-       "severity": "RED",
-       "message": "MBP: scheduled 6.0 h (waiver range) but worked 6.1 h past 6 with no meal by hour 5 — waiver void, 1 hr premium pay"
-      }
-     ],
-     "worst": "RED"
-    },
-    {
      "employee": "Rubidia Guiterrez",
      "scheduled": "7:00 AM–3:30 PM",
      "actual": "no clock-in",
@@ -115,6 +99,22 @@
       }
      ],
      "worst": "RED"
+    },
+    {
+     "employee": "ANDREA CORTEZ",
+     "scheduled": "2:30 PM–8:30 PM",
+     "actual": "2:41 PM–8:41 PM",
+     "hours": 6.0,
+     "week_hours": 6.0,
+     "breaks": [],
+     "break_total_unpaid_min": 0,
+     "flags": [
+      {
+       "severity": "YELLOW",
+       "message": "Clocked in 11 min late — 5th time >5 min late in past 8 wks"
+      }
+     ],
+     "worst": "YELLOW"
     }
    ]
   }

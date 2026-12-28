@@ -1,6 +1,6 @@
 {
  "audit_date": "2026-12-20",
- "generated_at": "2026-12-27T10:41:12-08:00",
+ "generated_at": "2026-12-28T15:36:32-08:00",
  "locations": [
   {
    "location": "Cafe Knotted — Arts District",
@@ -13,9 +13,9 @@
     {
      "employee": "Emma Lee",
      "scheduled": "3:00 AM–11:30 AM",
-     "actual": "4:00 AM–11:30 AM",
-     "hours": 6.99,
-     "week_hours": 31.7,
+     "actual": "4:00 AM–12:30 PM",
+     "hours": 7.99,
+     "week_hours": 40.0,
      "breaks": [
       {
        "start": "8:31 AM",
@@ -28,31 +28,11 @@
      "flags": [
       {
        "severity": "RED",
-       "message": "Clocked in 60 min late — 29th time >5 min, 26th time >15 min, 26th time >30 min late in past 8 wks"
-      }
-     ],
-     "worst": "RED"
-    },
-    {
-     "employee": "Emma Lee",
-     "scheduled": "3:00 AM–11:30 AM",
-     "actual": "12:55 PM–2:03 PM",
-     "hours": 1.13,
-     "week_hours": 31.7,
-     "breaks": [],
-     "break_total_unpaid_min": 0,
-     "flags": [
-      {
-       "severity": "RED",
-       "message": "Clocked in 596 min late — 29th time >5 min, 26th time >15 min, 26th time >30 min late in past 8 wks"
+       "message": "Clocked in 60 min late — 28th time >5 min, 25th time >15 min, 25th time >30 min late in past 8 wks"
       },
       {
        "severity": "YELLOW",
-       "message": "Clocked out 154 min PAST scheduled end (unapproved labor creep — check who authorized)"
-      },
-      {
-       "severity": "ORANGE",
-       "message": "Worked only 1.1 h of a 8.5 h scheduled shift (under half) — if sent home, reporting-time pay may be owed (half of schedule, min 2 / max 4 hrs)"
+       "message": "Clocked out 60 min PAST scheduled end (unapproved labor creep — check who authorized)"
       }
      ],
      "worst": "RED"

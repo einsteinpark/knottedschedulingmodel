@@ -1,0 +1,254 @@
+{
+ "kind": "weekly",
+ "week_start": "2026-12-21",
+ "subject": "Labor Audit — Knotted weekly check 2026-12-21 to 2026-12-27 — 15 open / 0 answered / 0 sick requests",
+ "items": 20,
+ "open": 15,
+ "answered": 0,
+ "sick_requests": 0,
+ "questions": [
+  {
+   "q": 1,
+   "incident_id": "20261221-10704f-early",
+   "employee": "Alyssa Carrera",
+   "date": "2026-12-21",
+   "kind": "early",
+   "allowed": [
+    "confirmed",
+    "dismissed",
+    "sick"
+   ]
+  },
+  {
+   "q": 2,
+   "incident_id": "20261221-989ad5-late",
+   "employee": "Kristina Diaz",
+   "date": "2026-12-21",
+   "kind": "late",
+   "allowed": [
+    "confirmed",
+    "dismissed"
+   ]
+  },
+  {
+   "q": 3,
+   "incident_id": "20261221-bfb8c2-absent",
+   "employee": "Rubidia Guiterrez",
+   "date": "2026-12-21",
+   "kind": "absent",
+   "allowed": [
+    "callout_proper",
+    "callout_short",
+    "dismissed",
+    "ncns",
+    "sick"
+   ]
+  },
+  {
+   "q": 4,
+   "incident_id": "20261222-bfb8c2-absent",
+   "employee": "Rubidia Guiterrez",
+   "date": "2026-12-22",
+   "kind": "absent",
+   "allowed": [
+    "callout_proper",
+    "callout_short",
+    "dismissed",
+    "ncns",
+    "sick"
+   ]
+  },
+  {
+   "q": 5,
+   "incident_id": "20261223-80bd38-late",
+   "employee": "ANDREA CORTEZ",
+   "date": "2026-12-23",
+   "kind": "late",
+   "allowed": [
+    "confirmed",
+    "dismissed"
+   ]
+  },
+  {
+   "q": 6,
+   "incident_id": "20261223-4504fe-ot",
+   "employee": "Joyce Yi",
+   "date": "2026-12-23",
+   "kind": "ot",
+   "allowed": [
+    "confirmed",
+    "dismissed"
+   ]
+  },
+  {
+   "q": 7,
+   "incident_id": "20261223-bfb8c2-absent",
+   "employee": "Rubidia Guiterrez",
+   "date": "2026-12-23",
+   "kind": "absent",
+   "allowed": [
+    "callout_proper",
+    "callout_short",
+    "dismissed",
+    "ncns",
+    "sick"
+   ]
+  },
+  {
+   "q": 8,
+   "incident_id": "20261224-10704f-early",
+   "employee": "Alyssa Carrera",
+   "date": "2026-12-24",
+   "kind": "early",
+   "allowed": [
+    "confirmed",
+    "dismissed",
+    "sick"
+   ]
+  },
+  {
+   "q": 9,
+   "incident_id": "20261224-e7418d-late",
+   "employee": "Luis Gomez",
+   "date": "2026-12-24",
+   "kind": "late",
+   "allowed": [
+    "confirmed",
+    "dismissed"
+   ]
+  },
+  {
+   "q": 10,
+   "incident_id": "20261224-0b3f3e-early",
+   "employee": "Lynnette Choi",
+   "date": "2026-12-24",
+   "kind": "early",
+   "allowed": [
+    "confirmed",
+    "dismissed",
+    "sick"
+   ]
+  },
+  {
+   "q": 11,
+   "incident_id": "20261224-0b3f3e-meal",
+   "employee": "Lynnette Choi",
+   "date": "2026-12-24",
+   "kind": "meal",
+   "allowed": [
+    "confirmed",
+    "dismissed"
+   ]
+  },
+  {
+   "q": 12,
+   "incident_id": "20261224-0b3f3e-ot",
+   "employee": "Lynnette Choi",
+   "date": "2026-12-24",
+   "kind": "ot",
+   "allowed": [
+    "confirmed",
+    "dismissed"
+   ]
+  },
+  {
+   "q": 13,
+   "incident_id": "20261224-bfb8c2-absent",
+   "employee": "Rubidia Guiterrez",
+   "date": "2026-12-24",
+   "kind": "absent",
+   "allowed": [
+    "callout_proper",
+    "callout_short",
+    "dismissed",
+    "ncns",
+    "sick"
+   ]
+  },
+  {
+   "q": 14,
+   "incident_id": "20261226-ecf24d-late",
+   "employee": "Antonia Gonzales Hernandez",
+   "date": "2026-12-26",
+   "kind": "late",
+   "allowed": [
+    "confirmed",
+    "dismissed"
+   ]
+  },
+  {
+   "q": 15,
+   "incident_id": "20261226-e30d40-meal",
+   "employee": "Emma Lee",
+   "date": "2026-12-26",
+   "kind": "meal",
+   "allowed": [
+    "confirmed",
+    "dismissed"
+   ]
+  },
+  {
+   "q": 16,
+   "incident_id": "20261226-f71f20-early",
+   "employee": "Jinny Kim",
+   "date": "2026-12-26",
+   "kind": "early",
+   "allowed": [
+    "confirmed",
+    "dismissed",
+    "sick"
+   ]
+  },
+  {
+   "q": 17,
+   "incident_id": "20261226-fa9a9f-absent",
+   "employee": "Jude Shin",
+   "date": "2026-12-26",
+   "kind": "absent",
+   "allowed": [
+    "callout_proper",
+    "callout_short",
+    "dismissed",
+    "ncns",
+    "sick"
+   ]
+  },
+  {
+   "q": 18,
+   "incident_id": "20261227-10704f-early",
+   "employee": "Alyssa Carrera",
+   "date": "2026-12-27",
+   "kind": "early",
+   "allowed": [
+    "confirmed",
+    "dismissed",
+    "sick"
+   ]
+  },
+  {
+   "q": 19,
+   "incident_id": "20261227-989ad5-late",
+   "employee": "Kristina Diaz",
+   "date": "2026-12-27",
+   "kind": "late",
+   "allowed": [
+    "confirmed",
+    "dismissed"
+   ]
+  },
+  {
+   "q": 20,
+   "incident_id": "20261227-bfb8c2-absent",
+   "employee": "Rubidia Guiterrez",
+   "date": "2026-12-27",
+   "kind": "absent",
+   "allowed": [
+    "callout_proper",
+    "callout_short",
+    "dismissed",
+    "ncns",
+    "sick"
+   ]
+  }
+ ]
+}

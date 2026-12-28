@@ -1,35 +1,34 @@
 {
  "audit_date": "2026-12-24",
- "generated_at": "2026-12-27T10:41:12-08:00",
+ "generated_at": "2026-12-28T15:36:32-08:00",
  "locations": [
   {
    "location": "Cafe Knotted — Arts District",
    "short": "AD",
    "totals": {
-    "mbp": 3,
-    "ot_shifts": 2
+    "mbp": 1,
+    "ot_shifts": 1
    },
    "rows": [
     {
      "employee": "Emma Lee",
      "scheduled": "3:00 AM–11:30 AM",
      "actual": "4:00 AM–12:30 PM",
-     "hours": 8.5,
-     "week_hours": 15.5,
-     "breaks": [],
-     "break_total_unpaid_min": 0,
+     "hours": 8.0,
+     "week_hours": 16.0,
+     "breaks": [
+      {
+       "start": "5:00 AM",
+       "end": "5:30 AM",
+       "minutes": 30,
+       "paid": false
+      }
+     ],
+     "break_total_unpaid_min": 30,
      "flags": [
       {
        "severity": "RED",
-       "message": "Clocked in 60 min late — 31st time >5 min, 28th time >15 min, 28th time >30 min late in past 8 wks"
-      },
-      {
-       "severity": "RED",
-       "message": "MBP: worked 8.5 h on a 8.5 h scheduled shift with no compliant 30-min unpaid meal — 1 hr premium pay"
-      },
-      {
-       "severity": "RED",
-       "message": "DAILY OT: 8.5 h today (0.5 h at 1.5x)"
+       "message": "Clocked in 60 min late — 30th time >5 min, 27th time >15 min, 27th time >30 min late in past 8 wks"
       },
       {
        "severity": "YELLOW",
@@ -39,37 +38,17 @@
      "worst": "RED"
     },
     {
-     "employee": "Joselyn Camacho",
-     "scheduled": "8:00 AM–2:00 PM",
-     "actual": "8:01 AM–4:00 PM",
-     "hours": 7.99,
-     "week_hours": 8.0,
-     "breaks": [],
-     "break_total_unpaid_min": 0,
-     "flags": [
-      {
-       "severity": "RED",
-       "message": "MBP: scheduled 6.0 h (waiver range) but worked 8.0 h past 6 with no meal by hour 5 — waiver void, 1 hr premium pay"
-      },
-      {
-       "severity": "YELLOW",
-       "message": "Clocked out 121 min PAST scheduled end (unapproved labor creep — check who authorized)"
-      }
-     ],
-     "worst": "RED"
-    },
-    {
      "employee": "Lynnette Choi",
      "scheduled": "4:30 PM–1:00 AM",
      "actual": "11:30 AM–8:25 PM",
-     "hours": 8.91,
-     "week_hours": 24.6,
+     "hours": 8.92,
+     "week_hours": 32.9,
      "breaks": [],
      "break_total_unpaid_min": 0,
      "flags": [
       {
        "severity": "YELLOW",
-       "message": "Clocked in 299 min EARLY (unscheduled labor cost)"
+       "message": "Clocked in 300 min EARLY (unscheduled labor cost)"
       },
       {
        "severity": "RED",
@@ -130,6 +109,29 @@
       {
        "severity": "YELLOW",
        "message": "Clocked in 10 min late — 4th time >5 min late in past 8 wks"
+      }
+     ],
+     "worst": "YELLOW"
+    },
+    {
+     "employee": "Joselyn Camacho",
+     "scheduled": "8:00 AM–2:00 PM",
+     "actual": "8:01 AM–4:00 PM",
+     "hours": 7.49,
+     "week_hours": 7.5,
+     "breaks": [
+      {
+       "start": "12:00 PM",
+       "end": "12:30 PM",
+       "minutes": 30,
+       "paid": false
+      }
+     ],
+     "break_total_unpaid_min": 30,
+     "flags": [
+      {
+       "severity": "YELLOW",
+       "message": "Clocked out 121 min PAST scheduled end (unapproved labor creep — check who authorized)"
       }
      ],
      "worst": "YELLOW"

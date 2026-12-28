@@ -1,0 +1,98 @@
+{
+ "audit_date": "2026-12-27",
+ "generated_at": "2026-12-28T15:36:32-08:00",
+ "locations": [
+  {
+   "location": "Cafe Knotted — Arts District",
+   "short": "AD",
+   "totals": {
+    "mbp": 0,
+    "ot_shifts": 0
+   },
+   "rows": [
+    {
+     "employee": "Emma Lee",
+     "scheduled": "3:00 AM–11:30 AM",
+     "actual": "4:00 AM–12:30 PM",
+     "hours": 7.98,
+     "week_hours": 31.9,
+     "breaks": [
+      {
+       "start": "8:53 AM",
+       "end": "9:24 AM",
+       "minutes": 31,
+       "paid": false
+      }
+     ],
+     "break_total_unpaid_min": 31,
+     "flags": [
+      {
+       "severity": "RED",
+       "message": "Clocked in 60 min late — 30th time >5 min, 28th time >15 min, 28th time >30 min late in past 8 wks"
+      },
+      {
+       "severity": "YELLOW",
+       "message": "Clocked out 60 min PAST scheduled end (unapproved labor creep — check who authorized)"
+      }
+     ],
+     "worst": "RED"
+    },
+    {
+     "employee": "Rubidia Guiterrez",
+     "scheduled": "7:00 AM–3:30 PM",
+     "actual": "no clock-in",
+     "hours": null,
+     "week_hours": 0.0,
+     "breaks": [],
+     "break_total_unpaid_min": 0,
+     "flags": [
+      {
+       "severity": "RED",
+       "message": "NO-SHOW: scheduled but never clocked in"
+      }
+     ],
+     "worst": "RED"
+    },
+    {
+     "employee": "Kristina Diaz",
+     "scheduled": "8:30 AM–2:30 PM",
+     "actual": "8:40 AM–2:31 PM",
+     "hours": 5.85,
+     "week_hours": 23.1,
+     "breaks": [],
+     "break_total_unpaid_min": 0,
+     "flags": [
+      {
+       "severity": "YELLOW",
+       "message": "Clocked in 11 min late — 14th time >5 min late in past 8 wks"
+      }
+     ],
+     "worst": "YELLOW"
+    },
+    {
+     "employee": "Alyssa Carrera",
+     "scheduled": "12:30 PM–9:00 PM",
+     "actual": "12:30 PM–8:27 PM",
+     "hours": 7.44,
+     "week_hours": 27.6,
+     "breaks": [
+      {
+       "start": "4:29 PM",
+       "end": "5:00 PM",
+       "minutes": 31,
+       "paid": false
+      }
+     ],
+     "break_total_unpaid_min": 31,
+     "flags": [
+      {
+       "severity": "YELLOW",
+       "message": "Clocked out 32 min BEFORE scheduled end"
+      }
+     ],
+     "worst": "YELLOW"
+    }
+   ]
+  }
+ ]
+}
