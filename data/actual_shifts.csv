@@ -102,3 +102,10 @@ date,dept,job,start_min,end_min,breaks
 2026-12-27,boh,Production Cook,240,750,533-565u
 2026-12-27,boh,Production Cook,691,1049,
 2026-12-27,boh,Production Cook,991,1501,1252-1282u
+2026-12-28,foh,Barista / Cashier,420,751,
+2026-12-28,foh,Barista / Cashier,541,901,
+2026-12-28,foh,Barista / Cashier,750,1237,876-907u
+2026-12-28,foh,Barista / Cashier,871,1230,
+2026-12-28,boh,Production Cook,413,665,439-469u
+2026-12-28,boh,Production Cook,990,1501,1254-1284u
+2026-12-28,other,Training,904,1238,

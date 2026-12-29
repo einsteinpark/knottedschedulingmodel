@@ -1,0 +1,91 @@
+{
+ "audit_date": "2026-12-28",
+ "generated_at": "2026-12-29T13:01:36-08:00",
+ "locations": [
+  {
+   "location": "Cafe Knotted — Arts District",
+   "short": "AD",
+   "totals": {
+    "mbp": 0,
+    "ot_shifts": 0
+   },
+   "rows": [
+    {
+     "employee": "Lynnette Choi",
+     "scheduled": "3:00 AM–11:30 AM",
+     "actual": "6:53 AM–11:04 AM",
+     "hours": 3.69,
+     "week_hours": 3.7,
+     "breaks": [
+      {
+       "start": "7:18 AM",
+       "end": "7:48 AM",
+       "minutes": 30,
+       "paid": false
+      }
+     ],
+     "break_total_unpaid_min": 30,
+     "flags": [
+      {
+       "severity": "RED",
+       "message": "Clocked in 233 min late — 7th time >5 min, 7th time >15 min, 7th time >30 min late in past 8 wks"
+      },
+      {
+       "severity": "ORANGE",
+       "message": "Worked only 3.7 h of a 8.5 h scheduled shift (under half) — if sent home, reporting-time pay may be owed (half of schedule, min 2 / max 4 hrs)"
+      }
+     ],
+     "worst": "RED"
+    },
+    {
+     "employee": "Rubidia Guiterrez",
+     "scheduled": "7:00 AM–3:30 PM",
+     "actual": "no clock-in",
+     "hours": null,
+     "week_hours": 0.0,
+     "breaks": [],
+     "break_total_unpaid_min": 0,
+     "flags": [
+      {
+       "severity": "RED",
+       "message": "NO-SHOW: scheduled but never clocked in"
+      }
+     ],
+     "worst": "RED"
+    },
+    {
+     "employee": "Andrea Jeong",
+     "scheduled": "7:00 AM–5:00 PM",
+     "actual": "no clock-in",
+     "hours": null,
+     "week_hours": 0.0,
+     "breaks": [],
+     "break_total_unpaid_min": 0,
+     "flags": [
+      {
+       "severity": "RED",
+       "message": "NO-SHOW: scheduled but never clocked in"
+      }
+     ],
+     "worst": "RED"
+    },
+    {
+     "employee": "Christine Harsono",
+     "scheduled": "12:00 PM–9:30 PM",
+     "actual": "no clock-in",
+     "hours": null,
+     "week_hours": 0.0,
+     "breaks": [],
+     "break_total_unpaid_min": 0,
+     "flags": [
+      {
+       "severity": "RED",
+       "message": "NO-SHOW: scheduled but never clocked in"
+      }
+     ],
+     "worst": "RED"
+    }
+   ]
+  }
+ ]
+}

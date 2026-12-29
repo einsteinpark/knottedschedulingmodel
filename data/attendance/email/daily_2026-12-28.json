@@ -1,0 +1,39 @@
+{
+ "kind": "daily",
+ "date": "2026-12-28",
+ "subject": "Labor Audit — Knotted 2026-12-28 — 0 MBP / 0 OT shifts / 5 other flags",
+ "totals": {
+  "mbp": 0,
+  "ot_shifts": 0,
+  "other_flags": 5
+ },
+ "questions": [
+  {
+   "q": 1,
+   "incident_id": "20261228-bfb8c2-absent",
+   "employee": "Rubidia Guiterrez",
+   "date": "2026-12-28",
+   "kind": "absent",
+   "allowed": [
+    "callout_proper",
+    "callout_short",
+    "dismissed",
+    "ncns",
+    "sick"
+   ]
+  },
+  {
+   "q": 2,
+   "incident_id": "20261228-0b3f3e-late",
+   "employee": "Lynnette Choi",
+   "date": "2026-12-28",
+   "kind": "late",
+   "allowed": [
+    "confirmed",
+    "dismissed"
+   ]
+  }
+ ],
+ "auto_points": 0,
+ "action_items": 0
+}
