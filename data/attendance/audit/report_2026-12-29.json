@@ -1,0 +1,103 @@
+{
+ "audit_date": "2026-12-29",
+ "generated_at": "2026-12-30T15:36:18-08:00",
+ "locations": [
+  {
+   "location": "Cafe Knotted — Arts District",
+   "short": "AD",
+   "totals": {
+    "mbp": 1,
+    "ot_shifts": 1
+   },
+   "rows": [
+    {
+     "employee": "Lynnette Choi",
+     "scheduled": "3:00 AM–11:30 AM",
+     "actual": "6:50 AM–11:02 AM",
+     "hours": 3.69,
+     "week_hours": 7.4,
+     "breaks": [
+      {
+       "start": "8:00 AM",
+       "end": "8:31 AM",
+       "minutes": 31,
+       "paid": false
+      }
+     ],
+     "break_total_unpaid_min": 31,
+     "flags": [
+      {
+       "severity": "RED",
+       "message": "Clocked in 230 min late — 8th time >5 min, 8th time >15 min, 8th time >30 min late in past 8 wks"
+      },
+      {
+       "severity": "ORANGE",
+       "message": "Worked only 3.7 h of a 8.5 h scheduled shift (under half) — if sent home, reporting-time pay may be owed (half of schedule, min 2 / max 4 hrs)"
+      }
+     ],
+     "worst": "RED"
+    },
+    {
+     "employee": "Joselyn Camacho",
+     "scheduled": "9:00 AM–3:00 PM",
+     "actual": "8:59 AM–4:00 AM",
+     "hours": 19.01,
+     "week_hours": 19.0,
+     "breaks": [],
+     "break_total_unpaid_min": 0,
+     "flags": [
+      {
+       "severity": "RED",
+       "message": "MBP: scheduled 6.0 h (waiver range) but worked 19.0 h past 6 with no meal by hour 5 — waiver void, 1 hr premium pay"
+      },
+      {
+       "severity": "RED",
+       "message": "MBP: 19.0 h shift requires a SECOND meal before end of hour 10 — not taken"
+      },
+      {
+       "severity": "RED",
+       "message": "DOUBLE TIME: 19.0 h today (2x pay after hour 12)"
+      },
+      {
+       "severity": "YELLOW",
+       "message": "Clocked out 780 min PAST scheduled end (unapproved labor creep — check who authorized)"
+      }
+     ],
+     "worst": "RED"
+    },
+    {
+     "employee": "Rubidia Guiterrez",
+     "scheduled": "7:00 AM–3:30 PM",
+     "actual": "no clock-in",
+     "hours": null,
+     "week_hours": 0.0,
+     "breaks": [],
+     "break_total_unpaid_min": 0,
+     "flags": [
+      {
+       "severity": "RED",
+       "message": "NO-SHOW: scheduled but never clocked in"
+      }
+     ],
+     "worst": "RED"
+    },
+    {
+     "employee": "Andrea Jeong",
+     "scheduled": "11:30 AM–7:30 PM",
+     "actual": "no clock-in",
+     "hours": null,
+     "week_hours": 0.0,
+     "breaks": [],
+     "break_total_unpaid_min": 0,
+     "flags": [
+      {
+       "severity": "RED",
+       "message": "NO-SHOW: scheduled but never clocked in"
+      }
+     ],
+     "worst": "RED"
+    }
+   ]
+  }
+ ]
+}

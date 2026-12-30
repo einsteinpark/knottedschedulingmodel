@@ -1,4 +1,9 @@
 id,date,emp_id,employee,kind,type,detail,scheduled,actual,minutes,points,status,resolution,sick_hours,note,answered_by,answered_on,payroll
+20261229-bfb8c2-absent,2026-12-29,bfb8c2,Rubidia Guiterrez,absent,absence,"Scheduled, no clock-in",7:00 AM–3:30 PM,no clock-in,,0.0,pending,,,,,,
+20261229-0b3f3e-late,2026-12-29,0b3f3e,Lynnette Choi,late,late_egregious,Clocked in 230 min after scheduled start,3:00 AM–11:30 AM,6:50 AM–11:02 AM,230,0.0,pending,,,,,,
+20261229-3fedd2-ot,2026-12-29,3fedd2,Joselyn Camacho,ot,unauth_ot,DOUBLE TIME: 19.0 h today (2x pay after hour 12),9:00 AM–3:00 PM,8:59 AM–4:00 AM,661,0.0,pending,,,,,,
+20261229-3fedd2-meal,2026-12-29,3fedd2,Joselyn Camacho,meal,no_meal_waiver,"MBP: scheduled 6.0 h (waiver range) but worked 19.0 h past 6 with no meal by hour 5 — waiver void, 1 hr premium pay",9:00 AM–3:00 PM,8:59 AM–4:00 AM,,0.0,pending,,,,,,
+20261229-ada707-late,2026-12-29,ada707,Aura Velasquez Perez,late,late_grace,Clocked in 1 min after scheduled start,4:30 PM–1:00 AM,4:31 PM–1:00 AM,1,0.0,auto,,,,,,
 20261228-bfb8c2-absent,2026-12-28,bfb8c2,Rubidia Guiterrez,absent,absence,"Scheduled, no clock-in",7:00 AM–3:30 PM,no clock-in,,0.0,pending,,,,,,
 20261228-0b3f3e-late,2026-12-28,0b3f3e,Lynnette Choi,late,late_egregious,Clocked in 233 min after scheduled start,3:00 AM–11:30 AM,6:53 AM–11:04 AM,233,0.0,pending,,,,,,
 20261228-ad2d19-late,2026-12-28,ad2d19,Hannah Devera,late,late_grace,Clocked in 3 min after scheduled start,3:00 PM–9:00 PM,3:03 PM–8:38 PM,3,0.0,auto,,,,,,

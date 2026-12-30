@@ -1,0 +1,86 @@
+{
+ "kind": "daily",
+ "date": "2026-12-29",
+ "subject": "Labor Audit — Knotted 2026-12-29 — 1 MBP / 1 OT shifts / 5 other flags",
+ "totals": {
+  "mbp": 1,
+  "ot_shifts": 1,
+  "other_flags": 5
+ },
+ "questions": [
+  {
+   "q": 1,
+   "incident_id": "20261229-3fedd2-meal",
+   "employee": "Joselyn Camacho",
+   "date": "2026-12-29",
+   "kind": "meal",
+   "allowed": [
+    "confirmed",
+    "dismissed"
+   ]
+  },
+  {
+   "q": 2,
+   "incident_id": "20261229-3fedd2-ot",
+   "employee": "Joselyn Camacho",
+   "date": "2026-12-29",
+   "kind": "ot",
+   "allowed": [
+    "confirmed",
+    "dismissed"
+   ]
+  },
+  {
+   "q": 3,
+   "incident_id": "20261229-bfb8c2-absent",
+   "employee": "Rubidia Guiterrez",
+   "date": "2026-12-29",
+   "kind": "absent",
+   "allowed": [
+    "callout_proper",
+    "callout_short",
+    "dismissed",
+    "ncns",
+    "sick"
+   ]
+  },
+  {
+   "q": 4,
+   "incident_id": "20261229-0b3f3e-late",
+   "employee": "Lynnette Choi",
+   "date": "2026-12-29",
+   "kind": "late",
+   "allowed": [
+    "confirmed",
+    "dismissed"
+   ]
+  },
+  {
+   "q": 5,
+   "incident_id": "20261228-0b3f3e-late",
+   "employee": "Lynnette Choi",
+   "date": "2026-12-28",
+   "kind": "late",
+   "allowed": [
+    "confirmed",
+    "dismissed"
+   ]
+  },
+  {
+   "q": 6,
+   "incident_id": "20261228-bfb8c2-absent",
+   "employee": "Rubidia Guiterrez",
+   "date": "2026-12-28",
+   "kind": "absent",
+   "allowed": [
+    "callout_proper",
+    "callout_short",
+    "dismissed",
+    "ncns",
+    "sick"
+   ]
+  }
+ ],
+ "auto_points": 0,
+ "action_items": 1
+}

@@ -1,9 +1,9 @@
 {
- "fitted_on": "2026-12-29",
+ "fitted_on": "2026-12-30",
  "history": {
   "from": "2025-12-01",
-  "to": "2026-12-28",
-  "days": 390
+  "to": "2026-12-29",
+  "days": 391
  },
  "noise_sd_pct": {
   "A": 15.1,
@@ -1289,9 +1289,9 @@
   },
   "post_christmas": {
    "watch": null,
-   "days": 6,
-   "measured_pct": 0.4,
-   "bar_pct": 16.1,
+   "days": 7,
+   "measured_pct": 8.4,
+   "bar_pct": 14.4,
    "applied_mult": 1.0,
    "applied_pct": 0.0,
    "observations": [
@@ -1329,6 +1329,12 @@
      "date": "2026-12-28",
      "name": "Days after Christmas",
      "pct": 41.4,
+     "yardstick": "T"
+    },
+    {
+     "date": "2026-12-29",
+     "name": "Days after Christmas",
+     "pct": 44.5,
      "yardstick": "T"
     }
    ]
