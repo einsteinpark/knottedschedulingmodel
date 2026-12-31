@@ -1,0 +1,98 @@
+{
+ "audit_date": "2026-12-30",
+ "generated_at": "2026-12-31T12:46:05-08:00",
+ "locations": [
+  {
+   "location": "Cafe Knotted — Arts District",
+   "short": "AD",
+   "totals": {
+    "mbp": 0,
+    "ot_shifts": 1
+   },
+   "rows": [
+    {
+     "employee": "Emma Lee",
+     "scheduled": "3:00 AM–11:30 AM",
+     "actual": "4:00 AM–11:31 AM",
+     "hours": 7.01,
+     "week_hours": 7.0,
+     "breaks": [
+      {
+       "start": "7:17 AM",
+       "end": "7:48 AM",
+       "minutes": 31,
+       "paid": false
+      }
+     ],
+     "break_total_unpaid_min": 31,
+     "flags": [
+      {
+       "severity": "RED",
+       "message": "Clocked in 60 min late — 31st time >5 min, 29th time >15 min, 29th time >30 min late in past 8 wks"
+      }
+     ],
+     "worst": "RED"
+    },
+    {
+     "employee": "Lynnette Choi",
+     "scheduled": "4:30 PM–1:00 AM",
+     "actual": "4:30 PM–1:42 AM",
+     "hours": 8.69,
+     "week_hours": 16.1,
+     "breaks": [
+      {
+       "start": "9:28 PM",
+       "end": "9:58 PM",
+       "minutes": 30,
+       "paid": false
+      }
+     ],
+     "break_total_unpaid_min": 30,
+     "flags": [
+      {
+       "severity": "RED",
+       "message": "DAILY OT: 8.7 h today (0.7 h at 1.5x)"
+      },
+      {
+       "severity": "YELLOW",
+       "message": "Clocked out 42 min PAST scheduled end (unapproved labor creep — check who authorized)"
+      }
+     ],
+     "worst": "RED"
+    },
+    {
+     "employee": "Rubidia Guiterrez",
+     "scheduled": "7:00 AM–3:30 PM",
+     "actual": "no clock-in",
+     "hours": null,
+     "week_hours": 0.0,
+     "breaks": [],
+     "break_total_unpaid_min": 0,
+     "flags": [
+      {
+       "severity": "RED",
+       "message": "NO-SHOW: scheduled but never clocked in"
+      }
+     ],
+     "worst": "RED"
+    },
+    {
+     "employee": "Andrea Jeong",
+     "scheduled": "11:30 AM–7:30 PM",
+     "actual": "no clock-in",
+     "hours": null,
+     "week_hours": 0.0,
+     "breaks": [],
+     "break_total_unpaid_min": 0,
+     "flags": [
+      {
+       "severity": "RED",
+       "message": "NO-SHOW: scheduled but never clocked in"
+      }
+     ],
+     "worst": "RED"
+    }
+   ]
+  }
+ ]
+}
