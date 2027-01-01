@@ -1,9 +1,8 @@
 {
-  "ran_at": "2026-12-31T20:44:42",
+  "ran_at": "2027-01-01T21:05:33",
   "toast": {
-    "orders": 6935,
+    "orders": 6914,
     "days": [
-      "2026-11-25",
       "2026-11-26",
       "2026-11-27",
       "2026-11-28",
@@ -37,22 +36,23 @@
       "2026-12-27",
       "2026-12-28",
       "2026-12-29",
-      "2026-12-30"
+      "2026-12-30",
+      "2026-12-31"
     ],
-    "net_total": 125565.35
+    "net_total": 125118.8
   },
   "toast_labor": {
-    "days": 9,
-    "foh_cost": 5192.23,
-    "boh_cost": 3332.43,
-    "total_hours": 428.9,
-    "shifts": "63 shifts over 9 days"
+    "days": 10,
+    "foh_cost": 5670.57,
+    "boh_cost": 3679.95,
+    "total_hours": 468.8,
+    "shifts": "69 shifts over 10 days"
   },
   "derived_wages": {
-    "foh_wage": 19.1,
-    "foh_hours": 1635.0,
-    "boh_wage": 21.81,
-    "boh_hours": 1256.2
+    "foh_wage": 19.08,
+    "foh_hours": 1632.5,
+    "boh_wage": 21.82,
+    "boh_hours": 1257.4
   },
   "sevenshifts": {
     "days": 7,
@@ -61,34 +61,34 @@
   "attendance": {
     "range": [
       "2026-11-02",
-      "2026-12-30"
+      "2026-12-31"
     ],
     "toast_employees": 82,
     "matched": 64,
     "extra_records_folded": 5,
-    "time_entries": 472,
-    "scheduled_shifts": 555,
-    "shift_rows": 549,
-    "incidents": 1952
+    "time_entries": 478,
+    "scheduled_shifts": 564,
+    "shift_rows": 558,
+    "incidents": 1958
   },
   "weather": {
     "ok": true,
-    "days": 57,
-    "forecast_through": "2027-01-15",
+    "days": 58,
+    "forecast_through": "2027-01-16",
     "baseline_exclude": [
       "2026-12-01"
     ]
   },
   "demand_model": {
     "ok": true,
-    "days": 392,
+    "days": 393,
     "heat_per_f": -0.00706,
     "storm_mult": 0.74,
     "event_kinds_applied": {
       "holiday_major_monday": 72.2,
       "holiday_weekday": 23.6,
       "new_year_hangover": -16.8,
-      "new_year_run_up": 22.4,
+      "new_year_run_up": 20.1,
       "new_year_weekend": -16.5,
       "pre_christmas": 17.5,
       "thanksgiving_eve": 35.5,
@@ -101,7 +101,8 @@
       "2026-12-21",
       "2026-12-22",
       "2026-12-23",
-      "2026-12-30"
+      "2026-12-30",
+      "2026-12-31"
     ]
   },
   "outputs": [

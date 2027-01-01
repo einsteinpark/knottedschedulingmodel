@@ -1,0 +1,127 @@
+{
+ "audit_date": "2026-12-31",
+ "generated_at": "2027-01-01T13:06:54-08:00",
+ "locations": [
+  {
+   "location": "Cafe Knotted — Arts District",
+   "short": "AD",
+   "totals": {
+    "mbp": 2,
+    "ot_shifts": 0
+   },
+   "rows": [
+    {
+     "employee": "Emma Lee",
+     "scheduled": "3:00 AM–11:30 AM",
+     "actual": "4:00 AM–11:30 AM",
+     "hours": 7.5,
+     "week_hours": 14.5,
+     "breaks": [],
+     "break_total_unpaid_min": 0,
+     "flags": [
+      {
+       "severity": "RED",
+       "message": "Clocked in 60 min late — 32nd time >5 min, 30th time >15 min, 30th time >30 min late in past 8 wks"
+      },
+      {
+       "severity": "RED",
+       "message": "MBP: worked 7.5 h on a 8.5 h scheduled shift with no compliant 30-min unpaid meal — 1 hr premium pay"
+      }
+     ],
+     "worst": "RED"
+    },
+    {
+     "employee": "Judybelle Camangyan",
+     "scheduled": "8:00 AM–2:00 PM",
+     "actual": "8:01 AM–2:03 PM",
+     "hours": 6.04,
+     "week_hours": 6.0,
+     "breaks": [],
+     "break_total_unpaid_min": 0,
+     "flags": [
+      {
+       "severity": "RED",
+       "message": "MBP: scheduled 6.0 h (waiver range) but worked 6.0 h past 6 with no meal by hour 5 — waiver void, 1 hr premium pay"
+      }
+     ],
+     "worst": "RED"
+    },
+    {
+     "employee": "Rubidia Guiterrez",
+     "scheduled": "7:00 AM–3:30 PM",
+     "actual": "no clock-in",
+     "hours": null,
+     "week_hours": 0.0,
+     "breaks": [],
+     "break_total_unpaid_min": 0,
+     "flags": [
+      {
+       "severity": "RED",
+       "message": "NO-SHOW: scheduled but never clocked in"
+      }
+     ],
+     "worst": "RED"
+    },
+    {
+     "employee": "Hannah Devera",
+     "scheduled": "10:30 AM–6:30 PM",
+     "actual": "no clock-in",
+     "hours": null,
+     "week_hours": 5.6,
+     "breaks": [],
+     "break_total_unpaid_min": 0,
+     "flags": [
+      {
+       "severity": "RED",
+       "message": "NO-SHOW: scheduled but never clocked in"
+      }
+     ],
+     "worst": "RED"
+    },
+    {
+     "employee": "Christine Harsono",
+     "scheduled": "9:00 AM–6:00 PM",
+     "actual": "no clock-in",
+     "hours": null,
+     "week_hours": 0.0,
+     "breaks": [],
+     "break_total_unpaid_min": 0,
+     "flags": [
+      {
+       "severity": "RED",
+       "message": "NO-SHOW: scheduled but never clocked in"
+      }
+     ],
+     "worst": "RED"
+    },
+    {
+     "employee": "Lynnette Choi",
+     "scheduled": "4:30 PM–1:00 AM",
+     "actual": "11:30 AM–7:37 PM",
+     "hours": 7.61,
+     "week_hours": 23.7,
+     "breaks": [
+      {
+       "start": "4:07 PM",
+       "end": "4:37 PM",
+       "minutes": 30,
+       "paid": false
+      }
+     ],
+     "break_total_unpaid_min": 30,
+     "flags": [
+      {
+       "severity": "YELLOW",
+       "message": "Clocked in 300 min EARLY (unscheduled labor cost)"
+      },
+      {
+       "severity": "YELLOW",
+       "message": "Clocked out 323 min BEFORE scheduled end"
+      }
+     ],
+     "worst": "YELLOW"
+    }
+   ]
+  }
+ ]
+}
